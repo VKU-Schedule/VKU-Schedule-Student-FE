@@ -3,7 +3,7 @@ import { mockAuthAPI, mockStudentAPI, mockSearchAPI } from './mockApi'
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api'
 const SEARCH_API_URL = import.meta.env.VITE_SEARCH_API_URL || 'http://localhost:8082'
-const OPTIMIZATION_API_URL = import.meta.env.VITE_OPTIMIZATION_API_URL || 'http://localhost:5000'
+const OPTIMIZATION_API_URL = import.meta.env.VITE_OPTIMIZATION_API_URL || 'http://localhost:5001'
 const SCHEDULE_API_URL = import.meta.env.VITE_SCHEDULE_API_URL || 'http://localhost:5001'
 const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
 

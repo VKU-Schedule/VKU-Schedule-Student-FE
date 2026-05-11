@@ -7,6 +7,7 @@ import Home from './pages/Home'
 import SelectCourses from './pages/SelectCourses'
 import ManualSchedule from './pages/ManualSchedule'
 import MySchedules from './pages/MySchedules'
+import ReviewPage from './pages/ReviewPage'
 
 const ProtectedRoute = ({ children }) => {
     const { isAuthenticated, loading } = useAuth()
@@ -42,6 +43,7 @@ function App() {
                 <Route path="select-courses" element={<SelectCourses />} />
                 <Route path="manual-schedule" element={<ManualSchedule />} />
                 <Route path="my-schedules" element={<MySchedules />} />
+                <Route path="reviews" element={<ReviewPage />} />
             </Route>
         </Routes>
     )
