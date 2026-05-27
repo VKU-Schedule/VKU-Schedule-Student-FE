@@ -84,11 +84,29 @@ const ManualSchedule = () => {
         try {
             const allSchedulesPromises = courses.map(course =>
                 studentAPI.getSchedulesByCourse(course.courseName, course.subtopic)
+                    .then(result => ({ course, result }))
             )
-            const results = await Promise.all(allSchedulesPromises)
-            const combinedSchedules = results.flatMap(r => r.data)
+            const responses = await Promise.all(allSchedulesPromises)
+            console.log('[loadSchedulesForCourses] responses:', responses)
+
+            // Nếu có fallback → cập nhật subtopic của course về null để isSameCourse match đúng
+            const updatedCourses = courses.map(course => {
+                const resp = responses.find(r => r.course === course)
+                if (resp?.result?.wasFallback) {
+                    return { ...course, subtopic: null }
+                }
+                return course
+            })
+
+            const combinedSchedules = responses.flatMap(({ result }) =>
+                Array.isArray(result?.data) ? result.data : []
+            )
+            console.log('[loadSchedulesForCourses] combinedSchedules:', combinedSchedules)
+
+            setSelectedCourses(updatedCourses)
             setAllSchedules(combinedSchedules)
         } catch (error) {
+            console.error('[loadSchedulesForCourses] error:', error)
             message.error('Không thể tải lịch học')
         } finally {
             setLoading(false)
@@ -103,14 +121,18 @@ const ManualSchedule = () => {
             return
         }
 
-        setSelectedCourses([...selectedCourses, course])
-        message.success(`Đã thêm môn: ${formatCourseName(course.courseName, course.subtopic)}`)
-
         // Load schedules for this course
         setLoading(true)
         try {
-            const response = await studentAPI.getSchedulesByCourse(course.courseName, course.subtopic)
-            setAllSchedules([...allSchedules, ...response.data])
+            const result = await studentAPI.getSchedulesByCourse(course.courseName, course.subtopic)
+            const newSchedules = result.data || []
+
+            // Nếu fallback → cập nhật subtopic của course về null
+            const finalCourse = result.wasFallback ? { ...course, subtopic: null } : course
+
+            setSelectedCourses(prev => [...prev, finalCourse])
+            setAllSchedules(prev => [...prev, ...newSchedules])
+            message.success(`Đã thêm môn: ${formatCourseName(finalCourse.courseName, finalCourse.subtopic)}`)
         } catch (error) {
             message.error('Không thể tải lịch học cho môn này')
         } finally {
@@ -203,8 +225,18 @@ const ManualSchedule = () => {
         if (courseSchedules.length === 0) {
             setLoading(true)
             try {
-                const response = await studentAPI.getSchedulesByCourse(course.courseName, course.subtopic)
-                setAllSchedules([...allSchedules, ...response.data])
+                const result = await studentAPI.getSchedulesByCourse(course.courseName, course.subtopic)
+                const newSchedules = result.data || []
+
+                // Nếu fallback → cập nhật subtopic của course trong selectedCourses về null
+                if (result.wasFallback) {
+                    setSelectedCourses(prev => prev.map(c =>
+                        c.id === course.id ? { ...c, subtopic: null } : c
+                    ))
+                    setCurrentCourse(prev => prev?.id === course.id ? { ...course, subtopic: null } : prev)
+                }
+
+                setAllSchedules(prev => [...prev, ...newSchedules])
             } catch (error) {
                 message.error('Không thể tải lịch học')
             } finally {

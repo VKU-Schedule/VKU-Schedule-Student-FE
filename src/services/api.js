@@ -89,10 +89,29 @@ export const studentAPI = {
   )(),
   
   // Get schedules by course
-  getSchedulesByCourse: (courseName, subtopic) => useMockOrReal(
-    () => mockStudentAPI.getSchedulesByCourse(courseName, subtopic),
-    () => api.get('/api/student/schedules/by-course', { params: { courseName, subtopic } })
-  )(),
+  // - courseName: luôn có giá trị
+  // - subtopic: có thể có hoặc null
+  // Nếu query với cả 2 mà trả về rỗng → tự động fallback query lại chỉ với courseName (subtopic = null)
+  // Returns: { data, wasFallback } — wasFallback=true nếu đã bỏ subtopic để query lại
+  getSchedulesByCourse: async (courseName, subtopic) => {
+    if (USE_MOCK) return mockStudentAPI.getSchedulesByCourse(courseName, subtopic)
+
+    // Chuẩn hóa subtopic: null, undefined, '' đều coi là không có subtopic
+    const normalizedSubtopic = (subtopic !== null && subtopic !== undefined && subtopic !== '') ? subtopic : null
+
+    const response = await api.get('/api/student/schedules/by-course', {
+      params: { courseName, ...(normalizedSubtopic !== null && { subtopic: normalizedSubtopic }) }
+    })
+
+    // Nếu có subtopic nhưng kết quả rỗng → fallback query lại chỉ với courseName
+    if (normalizedSubtopic !== null && (!response.data || response.data.length === 0)) {
+      console.log(`[getSchedulesByCourse] Không tìm thấy kết quả với subtopic="${normalizedSubtopic}", fallback về courseName only`)
+      const fallback = await api.get('/api/student/schedules/by-course', { params: { courseName } })
+      return { ...fallback, wasFallback: true }
+    }
+
+    return { ...response, wasFallback: false }
+  },
   
   // Save schedule
   saveSchedule: (data) => useMockOrReal(
@@ -136,25 +155,7 @@ export const searchAPI = {
   searchBySubtopic: (subtopic) => useMockOrReal(
     () => mockSearchAPI.searchBySubtopic(subtopic),
     () => searchApi.get('/api/courses/search/by-subtopic', { params: { subtopic } })
-  )(),
-
-  // Tìm kiếm với fallback: thử "courseName @ subtopic" trước,
-  // nếu không có kết quả thì fallback về chỉ "courseName"
-  searchWithFallback: async (courseName, subtopic) => {
-    const hasSubtopic = subtopic && subtopic.trim() && subtopic !== 'null' && subtopic !== 'undefined'
-
-    if (hasSubtopic) {
-      const fullQuery = `${courseName} @ ${subtopic}`
-      const response = await searchApi.get('/api/courses/search', { params: { query: fullQuery } })
-      if (response.data && response.data.length > 0) {
-        return response.data
-      }
-    }
-
-    // Fallback: chỉ query theo tên môn
-    const fallbackResponse = await searchApi.get('/api/courses/search/by-name', { params: { courseName } })
-    return fallbackResponse.data
-  }
+  )()
 }
 
 // Optimization API (NSGA-II)

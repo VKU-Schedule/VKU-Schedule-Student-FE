@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Card, Tabs, List, Button, Tag, Space, message, Modal, Spin, Empty } from 'antd'
-import { DeleteOutlined, ThunderboltOutlined, EditOutlined, CheckCircleOutlined, SearchOutlined } from '@ant-design/icons'
+import { Card, Tabs, List, Button, Tag, Space, message } from 'antd'
+import { DeleteOutlined, ThunderboltOutlined, EditOutlined, CheckCircleOutlined } from '@ant-design/icons'
 import CourseSelector from '../components/Course/CourseSelector'
 import CourseSearch from '../components/Course/CourseSearch'
 import AutoScheduleModal from '../components/Schedule/AutoScheduleModal'
 import SaveScheduleModal from '../components/Schedule/SaveScheduleModal'
 import { formatCourseName } from '../utils/courseUtils'
-import { optimizationAPI, studentAPI, searchAPI } from '../services/api'
+import { optimizationAPI, studentAPI } from '../services/api'
 import { useAuth } from '../contexts/AuthContext'
 
 const SelectCourses = () => {
@@ -48,12 +48,6 @@ const SelectCourses = () => {
     const [selectedAcademicYear, setSelectedAcademicYear] = useState(null)
     const [selectedSemester, setSelectedSemester] = useState(null)
 
-    // Course search modal (click vào chip)
-    const [chipSearchVisible, setChipSearchVisible] = useState(false)
-    const [chipSearchResults, setChipSearchResults] = useState([])
-    const [chipSearchLoading, setChipSearchLoading] = useState(false)
-    const [chipSearchTitle, setChipSearchTitle] = useState('')
-
     const handleCourseSelect = (course) => {
         // Check if course already selected
         const exists = selectedCourses.find(c => c.id === course.id)
@@ -74,23 +68,6 @@ const SelectCourses = () => {
     const handleClearAll = () => {
         setSelectedCourses([])
         message.info('Đã xóa tất cả môn học')
-    }
-
-    // Click vào chip "Môn @ Ghi chú" → search API với fallback
-    const handleChipClick = async (course) => {
-        setChipSearchTitle(formatCourseName(course.courseName, course.subtopic))
-        setChipSearchVisible(true)
-        setChipSearchResults([])
-        setChipSearchLoading(true)
-        try {
-            const results = await searchAPI.searchWithFallback(course.courseName, course.subtopic)
-            setChipSearchResults(results || [])
-        } catch (error) {
-            message.error('Không thể tìm kiếm môn học')
-            setChipSearchResults([])
-        } finally {
-            setChipSearchLoading(false)
-        }
     }
 
     const handleAutoSchedule = () => {
@@ -416,12 +393,7 @@ const SelectCourses = () => {
                         <div style={{ marginBottom: 24 }}>
                             {selectedCourses.map((course, index) => (
                                 <span key={course.id} className={`course-chip ${getChipColor(index)}`}>
-                                    <span
-                                        style={{ cursor: 'pointer' }}
-                                        onClick={() => handleChipClick(course)}
-                                    >
-                                        {formatCourseName(course.courseName, course.subtopic)}
-                                    </span>
+                                    {formatCourseName(course.courseName, course.subtopic)}
                                     <Button
                                         type="text"
                                         size="small"
@@ -544,47 +516,6 @@ const SelectCourses = () => {
                 onAcademicYearChange={handleAcademicYearChange}
                 onSemesterChange={setSelectedSemester}
             />
-
-            {/* Modal kết quả search khi click chip môn học */}
-            <Modal
-                title={
-                    <Space>
-                        <SearchOutlined />
-                        <span>Kết quả tìm kiếm: <strong>{chipSearchTitle}</strong></span>
-                    </Space>
-                }
-                open={chipSearchVisible}
-                onCancel={() => setChipSearchVisible(false)}
-                footer={null}
-                width={700}
-            >
-                {chipSearchLoading ? (
-                    <div style={{ textAlign: 'center', padding: 40 }}>
-                        <Spin size="large" />
-                    </div>
-                ) : chipSearchResults.length === 0 ? (
-                    <Empty description="Không tìm thấy môn học nào" />
-                ) : (
-                    <List
-                        dataSource={chipSearchResults}
-                        renderItem={(course) => (
-                            <List.Item>
-                                <List.Item.Meta
-                                    title={<strong>{course.courseName}</strong>}
-                                    description={
-                                        <Space wrap>
-                                            {course.subtopic && <Tag color="blue">{course.subtopic}</Tag>}
-                                            {course.theoryCredits != null && <Tag>Lý thuyết: {course.theoryCredits} TC</Tag>}
-                                            {course.practicalCredits != null && <Tag>Thực hành: {course.practicalCredits} TC</Tag>}
-                                            {course.totalCredits != null && <Tag color="green">Tổng: {course.totalCredits} TC</Tag>}
-                                        </Space>
-                                    }
-                                />
-                            </List.Item>
-                        )}
-                    />
-                )}
-            </Modal>
         </div>
     )
 }
