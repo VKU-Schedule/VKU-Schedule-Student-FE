@@ -11,157 +11,183 @@ import {
     Empty,
     Divider,
     Space,
+    Button,
 } from 'antd'
-import { CommentOutlined, BookOutlined } from '@ant-design/icons'
-import CourseSelector from '../components/review/CourseSelector'
+import {
+    CommentOutlined,
+    BookOutlined,
+    ReloadOutlined,
+} from '@ant-design/icons'
 import SummaryCard from '../components/review/SummaryCard'
 import ReviewCard from '../components/review/ReviewCard'
 import ReviewForm from '../components/review/ReviewForm'
-import { getReviews, getSummary } from '../services/reviewService'
-import { studentAPI } from '../services/api'
+import InsightPanel from '../components/review/InsightPanel'
+import SentimentStatsPanel from '../components/review/SentimentStatsPanel'
+import {
+    getReviews,
+    getSummary,
+    getAllSubjects,
+    getLecturesBySubject,
+    getAllLectures,
+    getStats,
+} from '../services/reviewService'
 
 const { Title, Text } = Typography
+const { Option } = Select
 
 const PAGE_SIZE = 20
 
 const ReviewPage = () => {
-    // Semester selection (needed by CourseSelector)
-    const [academicYears, setAcademicYears] = useState([])
-    const [semesters, setSemesters] = useState([])
-    const [selectedAcademicYear, setSelectedAcademicYear] = useState(null)
-    const [selectedSemester, setSelectedSemester] = useState(null)
-    const [loadingAcademicYears, setLoadingAcademicYears] = useState(false)
-    const [loadingSemesters, setLoadingSemesters] = useState(false)
-    const [semesterError, setSemesterError] = useState(null)
+    // ─── Filter state ─────────────────────────────────────────────────────────────
+    const [subject, setSubject] = useState(null)
+    const [lecture, setLecture] = useState(null)
 
-    // Selected course
-    const [selectedSubject, setSelectedSubject] = useState(null)
-    const [selectedLecture, setSelectedLecture] = useState(null)
+    // ─── Filter options from API ──────────────────────────────────────────────────
+    const [subjectOptions, setSubjectOptions] = useState([])
+    const [lectureOptions, setLectureOptions] = useState([])
+    const [loadingSubjects, setLoadingSubjects] = useState(false)
+    const [loadingLectures, setLoadingLectures] = useState(false)
 
-    // Reviews
+    // ─── Reviews ──────────────────────────────────────────────────────────────────
     const [reviews, setReviews] = useState([])
     const [pagination, setPagination] = useState({ page: 1, size: PAGE_SIZE, total: 0, totalPages: 0 })
     const [loadingReviews, setLoadingReviews] = useState(false)
     const [reviewsError, setReviewsError] = useState(null)
 
-    // Summary
+    // ─── Summary ──────────────────────────────────────────────────────────────────
     const [summary, setSummary] = useState(null)
     const [totalReviews, setTotalReviews] = useState(0)
     const [loadingSummary, setLoadingSummary] = useState(false)
 
-    // ─── Load academic years on mount ───────────────────────────────────────────
+    // ─── Stats ────────────────────────────────────────────────────────────────────
+    const [stats, setStats] = useState(null)
+    const [loadingStats, setLoadingStats] = useState(false)
+    const [statsError, setStatsError] = useState(null)
+
+    // ─── Load subjects on mount ───────────────────────────────────────────────────
     useEffect(() => {
-        setLoadingAcademicYears(true)
-        setSemesterError(null)
-        studentAPI
-            .getAcademicYears()
-            .then((res) => {
-                const data = res.data?.data || res.data || []
-                setAcademicYears(Array.isArray(data) ? data : [])
-            })
-            .catch(() => setSemesterError('Không thể tải danh sách năm học. Vui lòng thử lại.'))
-            .finally(() => setLoadingAcademicYears(false))
+        setLoadingSubjects(true)
+        getAllSubjects()
+            .then((res) => setSubjectOptions(res.data || []))
+            .catch(() => setSubjectOptions([]))
+            .finally(() => setLoadingSubjects(false))
     }, [])
 
-    // ─── Load semesters when academic year changes ───────────────────────────────
-    const handleAcademicYearChange = (yearId) => {
-        setSelectedAcademicYear(yearId)
-        setSelectedSemester(null)
-        setSemesters([])
-        setSelectedSubject(null)
-        setSelectedLecture(null)
+    // ─── Load lectures (cascading: theo môn nếu đã chọn, ngược lại tất cả) ────────
+    useEffect(() => {
+        setLoadingLectures(true)
+        const req = subject ? getLecturesBySubject(subject) : getAllLectures()
+        req
+            .then((res) => setLectureOptions(res.data || []))
+            .catch(() => setLectureOptions([]))
+            .finally(() => setLoadingLectures(false))
+    }, [subject])
+
+    // ─── Handle subject change ────────────────────────────────────────────────────
+    const handleSubjectChange = (value) => {
+        setSubject(value ?? null)
+        setLecture(null)
+        // Reset content
         setReviews([])
         setSummary(null)
-
-        setLoadingSemesters(true)
-        studentAPI
-            .getSemesters(yearId)
-            .then((res) => {
-                const data = res.data?.data || res.data || []
-                setSemesters(Array.isArray(data) ? data : [])
-            })
-            .catch(() => setSemesterError('Không thể tải danh sách học kỳ. Vui lòng thử lại.'))
-            .finally(() => setLoadingSemesters(false))
+        setStats(null)
+        setPagination({ page: 1, size: PAGE_SIZE, total: 0, totalPages: 0 })
     }
 
-    // ─── Load reviews ────────────────────────────────────────────────────────────
-    const loadReviews = useCallback(
-        async (subject, lecture, page = 1) => {
-            if (!subject || !lecture) return
+    const handleLectureChange = (value) => {
+        setLecture(value ?? null)
+        setReviews([])
+        setSummary(null)
+        setStats(null)
+        setPagination({ page: 1, size: PAGE_SIZE, total: 0, totalPages: 0 })
+    }
 
-            setLoadingReviews(true)
-            setReviewsError(null)
+    // ─── Load reviews ─────────────────────────────────────────────────────────────
+    const loadReviews = useCallback(async (sub, lec, page = 1) => {
+        if (!sub || !lec) return
+        setLoadingReviews(true)
+        setReviewsError(null)
+        try {
+            const res = await getReviews(sub, lec, page, PAGE_SIZE)
+            const { reviews: list = [], pagination: pag = {} } = res.data
+            setReviews(list)
+            setPagination({
+                page: pag.page || page,
+                size: pag.size || PAGE_SIZE,
+                total: pag.total || 0,
+                totalPages: pag.totalPages || 0,
+            })
+        } catch {
+            setReviewsError('Không thể tải danh sách đánh giá. Vui lòng thử lại.')
+        } finally {
+            setLoadingReviews(false)
+        }
+    }, [])
 
-            try {
-                const res = await getReviews(subject, lecture, page, PAGE_SIZE)
-                const { reviews: list = [], pagination: pag = {} } = res.data
-                setReviews(list)
-                setPagination({
-                    page: pag.page || page,
-                    size: pag.size || PAGE_SIZE,
-                    total: pag.total || 0,
-                    totalPages: pag.totalPages || 0,
-                })
-            } catch {
-                setReviewsError('Không thể tải danh sách đánh giá. Vui lòng thử lại.')
-            } finally {
-                setLoadingReviews(false)
-            }
-        },
-        []
-    )
-
-    // ─── Load summary ────────────────────────────────────────────────────────────
-    const loadSummary = useCallback(async (subject, lecture) => {
-        if (!subject || !lecture) return
-
+    // ─── Load summary ─────────────────────────────────────────────────────────────
+    const loadSummary = useCallback(async (sub, lec) => {
+        if (!sub || !lec) return
         setLoadingSummary(true)
         try {
-            const res = await getSummary(subject, lecture)
+            const res = await getSummary(sub, lec)
             setSummary(res.data?.summary || null)
             setTotalReviews(res.data?.totalReviews || 0)
         } catch {
-            // Summary failure is non-critical; silently ignore
             setSummary(null)
         } finally {
             setLoadingSummary(false)
         }
     }, [])
 
-    // ─── When course is selected ─────────────────────────────────────────────────
-    const handleCourseSelect = (subject, lecture) => {
-        setSelectedSubject(subject)
-        setSelectedLecture(lecture)
-        setReviews([])
-        setSummary(null)
-        setPagination({ page: 1, size: PAGE_SIZE, total: 0, totalPages: 0 })
+    // ─── Load stats ───────────────────────────────────────────────────────────────
+    const loadStats = useCallback(async (sub, lec) => {
+        setLoadingStats(true)
+        setStatsError(null)
+        try {
+            const res = await getStats(sub, lec)
+            setStats(res.data)
+        } catch (err) {
+            setStatsError(
+                err.response?.status === 503
+                    ? 'Dịch vụ thống kê hiện không khả dụng. Vui lòng thử lại sau.'
+                    : 'Không thể tải dữ liệu thống kê. Vui lòng thử lại.'
+            )
+        } finally {
+            setLoadingStats(false)
+        }
+    }, [])
 
+    // ─── Fetch all data when both filters are set (or stats when only subject) ────
+    useEffect(() => {
+        // Stats luôn load khi filter thay đổi (kể cả khi chưa chọn gì = tổng quan)
+        loadStats(subject, lecture)
+
+        // Reviews + Summary chỉ load khi đã chọn cả môn lẫn giảng viên
+        if (subject && lecture) {
+            loadReviews(subject, lecture, 1)
+            loadSummary(subject, lecture)
+        }
+    }, [subject, lecture, loadStats, loadReviews, loadSummary])
+
+    const handlePageChange = (page) => {
+        loadReviews(subject, lecture, page)
+    }
+
+    const handleReviewSuccess = () => {
         loadReviews(subject, lecture, 1)
         loadSummary(subject, lecture)
+        loadStats(subject, lecture)
     }
 
-    // ─── Pagination change ───────────────────────────────────────────────────────
-    const handlePageChange = (page) => {
-        loadReviews(selectedSubject, selectedLecture, page)
+    const handleRefresh = () => {
+        loadStats(subject, lecture)
+        if (subject && lecture) {
+            loadReviews(subject, lecture, pagination.page)
+            loadSummary(subject, lecture)
+        }
     }
 
-    // ─── After successful review submission ──────────────────────────────────────
-    const handleReviewSuccess = () => {
-        loadReviews(selectedSubject, selectedLecture, 1)
-        loadSummary(selectedSubject, selectedLecture)
-    }
-
-    const academicYearOptions = academicYears.map((y) => ({
-        value: y.id || y.academicYearId,
-        label: y.name || y.academicYear || y.id,
-    }))
-
-    const semesterOptions = semesters.map((s) => ({
-        value: s.id || s.semesterId,
-        label: s.name || s.semesterName || s.id,
-    }))
-
-    const courseSelected = !!selectedSubject && !!selectedLecture
+    const courseSelected = !!subject && !!lecture
 
     return (
         <div>
@@ -183,83 +209,97 @@ const ReviewPage = () => {
                             Đánh giá môn học
                         </Title>
                         <Text style={{ color: 'rgba(255,255,255,0.85)', fontSize: 14 }}>
-                            Chia sẻ trải nghiệm học tập và xem đánh giá của các sinh viên khác
+                            Chia sẻ trải nghiệm học tập và xem thống kê cảm xúc từ cộng đồng sinh viên
                         </Text>
                     </div>
                 </Space>
             </div>
 
-            {/* Semester & Course selection */}
+            {/* Filter bar */}
             <Card
                 style={{ marginBottom: 24, borderRadius: 12 }}
-                bodyStyle={{ padding: '20px 24px' }}
+                bodyStyle={{ padding: '16px 20px' }}
             >
-                <Space align="center" size={8} style={{ marginBottom: 16 }}>
-                    <BookOutlined style={{ fontSize: 18, color: 'var(--vku-red, #c0392b)' }} />
-                    <Title level={5} style={{ margin: 0 }}>
-                        Chọn môn học
-                    </Title>
+                <Space size={16} wrap style={{ width: '100%', justifyContent: 'space-between' }}>
+                    <Space size={16} wrap>
+                        <Space align="center" size={8}>
+                            <BookOutlined style={{ fontSize: 16, color: 'var(--vku-red, #E31E24)' }} />
+                            <Text strong>Lọc theo:</Text>
+                        </Space>
+
+                        <div>
+                            <Text strong style={{ display: 'block', marginBottom: 4 }}>
+                                Môn học
+                            </Text>
+                            <Select
+                                placeholder="Tất cả môn học"
+                                style={{ width: 240 }}
+                                allowClear
+                                showSearch
+                                optionFilterProp="children"
+                                value={subject}
+                                onChange={handleSubjectChange}
+                                loading={loadingSubjects}
+                            >
+                                {subjectOptions.map((s) => (
+                                    <Option key={s.subject} value={s.subject}>
+                                        {s.subject}
+                                        <Text type="secondary" style={{ fontSize: 12, marginLeft: 6 }}>
+                                            ({s.totalReviews})
+                                        </Text>
+                                    </Option>
+                                ))}
+                            </Select>
+                        </div>
+
+                        <div>
+                            <Text strong style={{ display: 'block', marginBottom: 4 }}>
+                                Giảng viên
+                            </Text>
+                            <Select
+                                placeholder={subject ? `Giảng viên dạy ${subject}` : 'Tất cả giảng viên'}
+                                style={{ width: 240 }}
+                                allowClear
+                                showSearch
+                                optionFilterProp="children"
+                                value={lecture}
+                                onChange={handleLectureChange}
+                                loading={loadingLectures}
+                            >
+                                {lectureOptions.map((l) => (
+                                    <Option key={l.lecture} value={l.lecture}>
+                                        {l.lecture}
+                                        <Text type="secondary" style={{ fontSize: 12, marginLeft: 6 }}>
+                                            ({l.totalReviews})
+                                        </Text>
+                                    </Option>
+                                ))}
+                            </Select>
+                        </div>
+                    </Space>
+
+                    <Button icon={<ReloadOutlined />} onClick={handleRefresh} loading={loadingStats || loadingReviews}>
+                        Làm mới
+                    </Button>
                 </Space>
-
-                {semesterError && (
-                    <Alert
-                        message={semesterError}
-                        type="error"
-                        showIcon
-                        closable
-                        onClose={() => setSemesterError(null)}
-                        style={{ marginBottom: 16 }}
-                    />
-                )}
-
-                {/* Academic year + Semester row */}
-                <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
-                    <Col xs={24} sm={12}>
-                        <Text strong style={{ display: 'block', marginBottom: 4 }}>
-                            Năm học
-                        </Text>
-                        <Select
-                            placeholder="Chọn năm học"
-                            style={{ width: '100%' }}
-                            options={academicYearOptions}
-                            value={selectedAcademicYear}
-                            onChange={handleAcademicYearChange}
-                            loading={loadingAcademicYears}
-                            allowClear
-                        />
-                    </Col>
-                    <Col xs={24} sm={12}>
-                        <Text strong style={{ display: 'block', marginBottom: 4 }}>
-                            Học kỳ
-                        </Text>
-                        <Select
-                            placeholder="Chọn học kỳ"
-                            style={{ width: '100%' }}
-                            options={semesterOptions}
-                            value={selectedSemester}
-                            onChange={(val) => {
-                                setSelectedSemester(val)
-                                setSelectedSubject(null)
-                                setSelectedLecture(null)
-                                setReviews([])
-                                setSummary(null)
-                            }}
-                            loading={loadingSemesters}
-                            disabled={!selectedAcademicYear || loadingSemesters}
-                            allowClear
-                        />
-                    </Col>
-                </Row>
-
-                {/* Cohort → Class → Course dropdowns */}
-                <CourseSelector
-                    semesterId={selectedSemester}
-                    onSelect={handleCourseSelect}
-                />
             </Card>
 
-            {/* Content area — only shown after course is selected */}
-            {courseSelected && (
+            {/* Stats + Insight — luôn hiển thị (tổng quan hoặc theo filter) */}
+            <Row gutter={[24, 24]} style={{ marginBottom: 24 }}>
+                <Col xs={24} lg={10}>
+                    <SentimentStatsPanel
+                        stats={stats}
+                        loading={loadingStats}
+                        error={statsError}
+                    />
+                </Col>
+                <Col xs={24} lg={14}>
+                    <InsightPanel subject={subject} lecture={lecture} />
+                </Col>
+            </Row>
+
+            {/* Reviews + Form — chỉ hiển thị khi đã chọn cả môn lẫn giảng viên */}
+            {courseSelected ? (
                 <>
                     {/* AI Summary */}
                     {loadingSummary ? (
@@ -268,8 +308,8 @@ const ReviewPage = () => {
                         <SummaryCard
                             summary={summary}
                             totalReviews={totalReviews}
-                            subject={selectedSubject}
-                            lecture={selectedLecture}
+                            subject={subject}
+                            lecture={lecture}
                         />
                     )}
 
@@ -340,27 +380,24 @@ const ReviewPage = () => {
                         {/* Review form */}
                         <Col xs={24} lg={10}>
                             <ReviewForm
-                                subject={selectedSubject}
-                                lecture={selectedLecture}
+                                subject={subject}
+                                lecture={lecture}
                                 onSuccess={handleReviewSuccess}
                             />
                         </Col>
                     </Row>
                 </>
-            )}
-
-            {/* Placeholder when no course selected */}
-            {!courseSelected && (
+            ) : (
                 <Card
                     style={{ borderRadius: 12, textAlign: 'center' }}
-                    bodyStyle={{ padding: '48px 24px' }}
+                    bodyStyle={{ padding: '40px 24px' }}
                 >
                     <Empty
-                        image={<CommentOutlined style={{ fontSize: 64, color: '#d9d9d9' }} />}
-                        imageStyle={{ height: 80 }}
+                        image={<CommentOutlined style={{ fontSize: 56, color: '#d9d9d9' }} />}
+                        imageStyle={{ height: 72 }}
                         description={
                             <Text type="secondary">
-                                Chọn môn học ở trên để xem và viết đánh giá
+                                Chọn <Text strong>môn học</Text> và <Text strong>giảng viên</Text> ở trên để xem danh sách đánh giá và viết đánh giá
                             </Text>
                         }
                     />
