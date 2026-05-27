@@ -136,7 +136,25 @@ export const searchAPI = {
   searchBySubtopic: (subtopic) => useMockOrReal(
     () => mockSearchAPI.searchBySubtopic(subtopic),
     () => searchApi.get('/api/courses/search/by-subtopic', { params: { subtopic } })
-  )()
+  )(),
+
+  // Tìm kiếm với fallback: thử "courseName @ subtopic" trước,
+  // nếu không có kết quả thì fallback về chỉ "courseName"
+  searchWithFallback: async (courseName, subtopic) => {
+    const hasSubtopic = subtopic && subtopic.trim() && subtopic !== 'null' && subtopic !== 'undefined'
+
+    if (hasSubtopic) {
+      const fullQuery = `${courseName} @ ${subtopic}`
+      const response = await searchApi.get('/api/courses/search', { params: { query: fullQuery } })
+      if (response.data && response.data.length > 0) {
+        return response.data
+      }
+    }
+
+    // Fallback: chỉ query theo tên môn
+    const fallbackResponse = await searchApi.get('/api/courses/search/by-name', { params: { courseName } })
+    return fallbackResponse.data
+  }
 }
 
 // Optimization API (NSGA-II)
