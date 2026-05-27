@@ -1,0 +1,39 @@
+FROM node:18-alpine AS builder
+
+WORKDIR /app
+
+COPY package*.json ./
+RUN npm ci
+
+COPY . .
+
+# Build args để inject env vars tại build time (Vite requires this)
+ARG VITE_GOOGLE_CLIENT_ID
+ARG VITE_API_BASE_URL=http://localhost:8081
+ARG VITE_SEARCH_API_URL=http://localhost:8082
+ARG VITE_OPTIMIZATION_API_URL=http://localhost:5000
+ARG VITE_SCHEDULE_API_URL=http://localhost:5001
+ARG VITE_USE_MOCK=false
+ARG VITE_REVIEW_BE_URL=http://localhost:8083
+ARG VITE_GUARDRAILS_URL=http://localhost:8002
+
+ENV VITE_GOOGLE_CLIENT_ID=$VITE_GOOGLE_CLIENT_ID
+ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
+ENV VITE_SEARCH_API_URL=$VITE_SEARCH_API_URL
+ENV VITE_OPTIMIZATION_API_URL=$VITE_OPTIMIZATION_API_URL
+ENV VITE_SCHEDULE_API_URL=$VITE_SCHEDULE_API_URL
+ENV VITE_USE_MOCK=$VITE_USE_MOCK
+ENV VITE_REVIEW_BE_URL=$VITE_REVIEW_BE_URL
+ENV VITE_GUARDRAILS_URL=$VITE_GUARDRAILS_URL
+
+RUN npm run build
+
+FROM nginx:alpine
+
+COPY --from=builder /app/dist /usr/share/nginx/html
+
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+
+EXPOSE 3001
+
+CMD ["nginx", "-g", "daemon off;"]
