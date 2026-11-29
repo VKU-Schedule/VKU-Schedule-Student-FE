@@ -1,6 +1,7 @@
 import axios from 'axios'
 
-const GUARDRAILS_URL = import.meta.env.VITE_GUARDRAILS_URL || 'http://localhost:8002'
+// Đi qua API Gateway
+const GUARDRAILS_URL = import.meta.env.VITE_API_GATEWAY_URL || 'http://localhost:8080'
 
 const guardrailsApi = axios.create({
   baseURL: GUARDRAILS_URL,

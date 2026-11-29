@@ -1,6 +1,7 @@
 import axios from 'axios'
 
-const REVIEW_BE_URL = import.meta.env.VITE_REVIEW_BE_URL || 'http://localhost:8083'
+// Đi qua API Gateway
+const REVIEW_BE_URL = import.meta.env.VITE_API_GATEWAY_URL || 'http://localhost:8080'
 
 const reviewApi = axios.create({
   baseURL: REVIEW_BE_URL,
