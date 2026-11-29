@@ -7,7 +7,8 @@ import {
     CalendarOutlined,
     SaveOutlined,
     UserOutlined,
-    LogoutOutlined
+    LogoutOutlined,
+    CommentOutlined
 } from '@ant-design/icons'
 import { useAuth } from '../../contexts/AuthContext'
 
@@ -39,6 +40,11 @@ const StudentLayout = () => {
             key: '/my-schedules',
             icon: <SaveOutlined />,
             label: 'Lịch của tôi'
+        },
+        {
+            key: '/reviews',
+            icon: <CommentOutlined />,
+            label: 'Đánh giá môn học'
         }
     ]
 
