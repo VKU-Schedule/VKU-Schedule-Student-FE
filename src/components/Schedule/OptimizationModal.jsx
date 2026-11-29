@@ -1,12 +1,14 @@
 import { Modal, Button, Space, Alert, Input, Tag, List, Card, Empty, Spin } from 'antd'
 import { ThunderboltOutlined } from '@ant-design/icons'
 import MyScheduleCalendar from './MyScheduleCalendar'
+import ScheduleNotices from './ScheduleNotices'
 
 const OptimizationModal = ({
     visible,
     onCancel,
     optimizing,
     optimizedSchedules,
+    notices,
     selectedOptimizedSchedule,
     onSelectOptimizedSchedule,
     onApplyOptimizedSchedule,
@@ -82,6 +84,7 @@ const OptimizationModal = ({
                         showIcon
                         style={{ marginBottom: 16 }}
                     />
+                    <ScheduleNotices notices={notices} />
 
                     <div style={{ display: 'flex', gap: 16 }}>
                         <div style={{ width: 350, flexShrink: 0 }}>
@@ -104,7 +107,7 @@ const OptimizationModal = ({
                                                 title={
                                                     <Space>
                                                         <span>Phương án {index + 1}</span>
-                                                        <Tag color="blue">Score: {schedule.score.toFixed(2)}</Tag>
+                                                        <Tag color="blue">Điểm phạt: {schedule.score}</Tag>
                                                     </Space>
                                                 }
                                                 description={
@@ -127,16 +130,13 @@ const OptimizationModal = ({
                                 <Card size="small" title="Xem trước lịch">
                                     <Alert
                                         message="Lịch hoàn chỉnh"
-                                        description="Bao gồm các lớp thành công + lớp được tối ưu"
+                                        description="Các lớp đã đăng ký thành công được giữ nguyên, các môn còn lại được xếp lại"
                                         type="info"
                                         showIcon
                                         style={{ marginBottom: 16 }}
                                     />
                                     <MyScheduleCalendar
-                                        schedules={[
-                                            ...selectedSchedule.scheduleData.filter(s => !failedClasses.includes(s.uniqueKey)),
-                                            ...selectedOptimizedSchedule.scheduleData
-                                        ]}
+                                        schedules={selectedOptimizedSchedule.scheduleData}
                                         failedClasses={[]}
                                     />
                                 </Card>

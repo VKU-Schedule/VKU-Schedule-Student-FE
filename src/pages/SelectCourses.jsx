@@ -7,7 +7,8 @@ import CourseSearch from '../components/Course/CourseSearch'
 import AutoScheduleModal from '../components/Schedule/AutoScheduleModal'
 import SaveScheduleModal from '../components/Schedule/SaveScheduleModal'
 import { formatCourseName } from '../utils/courseUtils'
-import { optimizationAPI, studentAPI } from '../services/api'
+import { schedulingAPI, studentAPI } from '../services/api'
+import { mapScheduleOptions, scheduleNotices, schedulingErrorMessage, toSchedulingCourses } from '../utils/scheduleMapper'
 import { useAuth } from '../contexts/AuthContext'
 
 const SelectCourses = () => {
@@ -37,6 +38,7 @@ const SelectCourses = () => {
     const [optimizedSchedules, setOptimizedSchedules] = useState([])
     const [selectedScheduleIndex, setSelectedScheduleIndex] = useState(null)
     const [parsedPrompt, setParsedPrompt] = useState(null) // Store parsed_prompt from API
+    const [notices, setNotices] = useState(null) // unsupported / warnings / infeasible từ API
 
     // Step 4: Save
     const [saving, setSaving] = useState(false)
@@ -88,6 +90,7 @@ const SelectCourses = () => {
             room: 3
         })
         setOptimizedSchedules([])
+        setNotices(null)
         setSelectedScheduleIndex(null)
         setAutoScheduleModalVisible(true)
     }
@@ -131,76 +134,31 @@ const SelectCourses = () => {
         setCurrentStep(2)
 
         try {
-            // Build queries array from selected courses
-            // If subTopic is empty/null/"null": just courseName
-            // If subTopic has value: courseName @ subTopic
-            const queries = [...new Set(selectedCourses.map(course => {
-                const subtopic = course.subtopic
-                if (subtopic && subtopic.trim() && subtopic !== 'null' && subtopic !== 'undefined') {
-                    return `${course.courseName} @ ${subtopic}`
-                }
-                return course.courseName
-            }))]
+            const courses = toSchedulingCourses(selectedCourses)
+            console.log('Scheduling request:', { courses, prompt })
 
-            console.log('Optimization request:', { queries, prompt })
+            // Text Processing Service: Guardrail -> model -> SA -> Scheduling Service (CP-SAT)
+            const response = await schedulingAPI.schedule(courses, prompt)
+            console.log('Scheduling response:', response.data)
 
-            // Call NSGA-II API
-            const response = await optimizationAPI.optimizeSchedule(queries, prompt)
+            const convertedSchedules = mapScheduleOptions(response.data)
+            setNotices(scheduleNotices(response.data))
+            // parsed_prompt (JSON v2, đã điền review) được lưu kèm lịch để xếp lại sau này
+            setParsedPrompt(response.data.parsed_prompt || null)
 
-            console.log('Optimization response:', response.data)
-
-            // Store parsed_prompt for later use
-            const parsedPromptFromAPI = response.data.parsed_prompt || {}
-
-            if (response.data && response.data.schedules && response.data.schedules.length > 0) {
-                // Convert API response to our schedule format
-                const convertedSchedules = response.data.schedules.map((scheduleOption, index) => {
-                    const scheduleData = scheduleOption.schedule.map((item, sessionIndex) => {
-                        // Handle both formats: [course_name, session] or just session
-                        const session = Array.isArray(item) && item.length >= 2 ? item[1] : item
-
-                        return {
-                            courseName: session.course_name || session.courseName,
-                            classNumber: session.class_index || session.classIndex,
-                            language: session.language,
-                            major: session.field,
-                            classGroup: '',
-                            subtopic: session.sub_topic || session.subTopic || '',
-                            instructor: session.teacher,
-                            dayOfWeek: session.day,
-                            periods: Array.isArray(session.periods) ? session.periods.join(',') : session.periods,
-                            location: session.area,
-                            roomNumber: session.room,
-                            weeks: '',
-                            capacity: session.class_size || session.classSize,
-                            uniqueKey: `opt-${index}-${sessionIndex}-${session.course_name || session.courseName}-${session.class_index || session.classIndex}`
-                        }
-                    })
-
-                    return {
-                        id: scheduleOption.id || `schedule-${index}`,
-                        score: scheduleOption.score,
-                        scheduleData,
-                        // Calculate stats
-                        totalClasses: scheduleData.length,
-                        daysPerWeek: [...new Set(scheduleData.map(s => s.dayOfWeek))].length,
-                        subjects: [...new Set(scheduleData.map(s => s.courseName))]
-                    }
-                })
-
+            if (convertedSchedules.length > 0) {
                 setOptimizedSchedules(convertedSchedules)
-                // Store parsed_prompt in state for saving later
-                setParsedPrompt(parsedPromptFromAPI)
                 message.success(`Đã tìm thấy ${convertedSchedules.length} phương án tối ưu`)
                 setCurrentStep(3)
             } else {
-                message.warning('Không tìm thấy phương án tối ưu nào')
+                const reasons = scheduleNotices(response.data).infeasible
+                message.warning(reasons.length ? `Không tìm thấy phương án: ${reasons.join('; ')}` : 'Không tìm thấy phương án tối ưu nào')
                 setCurrentStep(1)
             }
         } catch (error) {
             console.error('Optimization error:', error)
-            message.error('Không thể xếp lịch tự động: ' + (error.response?.data?.error || error.message))
-            setCurrentStep(1)
+            message.error({ content: 'Không thể xếp lịch tự động: ' + schedulingErrorMessage(error), duration: 8 })
+            setCurrentStep(error?.response?.status === 422 ? 0 : 1)
         } finally {
             setOptimizing(false)
         }
@@ -493,6 +451,7 @@ const SelectCourses = () => {
                 optimizing={optimizing}
                 onOptimize={handleOptimize}
                 optimizedSchedules={optimizedSchedules}
+                notices={notices}
                 selectedScheduleIndex={selectedScheduleIndex}
                 onSelectSchedule={setSelectedScheduleIndex}
                 onSave={handleOpenSaveModal}

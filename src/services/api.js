@@ -1,14 +1,12 @@
 import axios from 'axios'
 import { mockAuthAPI, mockStudentAPI, mockSearchAPI } from './mockApi'
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api'
-const SEARCH_API_URL = import.meta.env.VITE_SEARCH_API_URL || 'http://localhost:8082'
-const OPTIMIZATION_API_URL = import.meta.env.VITE_OPTIMIZATION_API_URL || 'http://localhost:5001'
-const SCHEDULE_API_URL = import.meta.env.VITE_SCHEDULE_API_URL || 'http://localhost:5001'
+// Mọi request đi qua API Gateway (VKU-Schedule-API-Gateway)
+export const API_GATEWAY_URL = import.meta.env.VITE_API_GATEWAY_URL || 'http://localhost:8080'
 const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
 
 const api = axios.create({
-  baseURL: API_BASE_URL,
+  baseURL: API_GATEWAY_URL,
   headers: {
     'Content-Type': 'application/json'
   },
@@ -16,26 +14,19 @@ const api = axios.create({
 })
 
 const searchApi = axios.create({
-  baseURL: SEARCH_API_URL,
+  baseURL: API_GATEWAY_URL,
   headers: {
     'Content-Type': 'application/json'
   }
 })
 
-const optimizationApi = axios.create({
-  baseURL: OPTIMIZATION_API_URL,
+// Xếp lịch: Guardrail -> model -> SA -> Scheduling Service (CP-SAT); model chạy CPU nên timeout dài
+const schedulingApi = axios.create({
+  baseURL: API_GATEWAY_URL,
   headers: {
     'Content-Type': 'application/json'
   },
-  timeout: 60000 // 60 seconds timeout for optimization
-})
-
-const scheduleApi = axios.create({
-  baseURL: SCHEDULE_API_URL,
-  headers: {
-    'Content-Type': 'application/json'
-  },
-  timeout: 60000 // 60 seconds timeout for scheduling
+  timeout: 180000
 })
 
 // Helper to switch between mock and real API
@@ -158,20 +149,14 @@ export const searchAPI = {
   )()
 }
 
-// Optimization API (NSGA-II)
-export const optimizationAPI = {
-  // Optimize schedule using NSGA-II algorithm (localhost:8000)
-  optimizeSchedule: (queries, prompt) => {
-    return optimizationApi.post('/api/convert', {
-      queries,
-      prompt
-    })
-  },
-  
-  // Reschedule when registration fails (localhost:5001)
-  reschedule: (data) => {
-    return scheduleApi.post('/api/reschedule', data)
-  }
+// Scheduling API (Text Processing Service)
+export const schedulingAPI = {
+  // Xếp lịch mới. courses: [{name, sub_topic?}], prompt: yêu cầu tiếng Việt
+  schedule: (courses, prompt) => schedulingApi.post('/api/scheduling/schedule', { courses, prompt }),
+
+  // Xếp lại lịch khi có lớp đăng ký thất bại.
+  // body: {courses (tất cả môn), pinned: [{course, class_index}], prompt, preferences? (parsedPrompt đã lưu, khi prompt không đổi)}
+  reschedule: (body) => schedulingApi.post('/api/scheduling/reschedule', body)
 }
 
 export default api
