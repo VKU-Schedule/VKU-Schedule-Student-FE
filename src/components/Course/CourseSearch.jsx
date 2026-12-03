@@ -5,6 +5,11 @@ import { searchAPI } from '../../services/api'
 
 const { Search } = Input
 
+const hasValue = (v) => v !== undefined && v !== null && v !== ''
+
+// Search Service trả {id, courseName, subtopic, searchText}; id ổn định theo courseName|subtopic
+const courseKey = (course) => course.id ?? `${course.courseName}|${course.subtopic ?? ''}`
+
 const CourseSearch = ({ onCourseSelect }) => {
     const [loading, setLoading] = useState(false)
     const [results, setResults] = useState([])
@@ -32,7 +37,7 @@ const CourseSearch = ({ onCourseSelect }) => {
     const handleSelectCourse = (course) => {
         if (onCourseSelect) {
             onCourseSelect({
-                id: course.courseId,
+                id: courseKey(course),
                 courseName: course.courseName,
                 subtopic: course.subtopic,
                 theoryCredits: course.theoryCredits,
@@ -64,6 +69,7 @@ const CourseSearch = ({ onCourseSelect }) => {
                     <List
                         grid={{ gutter: 16, xs: 1, sm: 2, md: 2, lg: 3, xl: 3, xxl: 4 }}
                         dataSource={results}
+                        rowKey={courseKey}
                         renderItem={(course) => (
                             <List.Item>
                                 <Card
@@ -80,13 +86,21 @@ const CourseSearch = ({ onCourseSelect }) => {
                                                         {course.subtopic}
                                                     </Tag>
                                                 )}
-                                                <div style={{ marginTop: 8 }}>
-                                                    <Tag>Lý thuyết: {course.theoryCredits} TC</Tag>
-                                                    <Tag>Thực hành: {course.practicalCredits} TC</Tag>
-                                                </div>
-                                                <div style={{ marginTop: 4 }}>
-                                                    <strong>Tổng: {course.totalCredits} tín chỉ</strong>
-                                                </div>
+                                                {(hasValue(course.theoryCredits) || hasValue(course.practicalCredits)) && (
+                                                    <div style={{ marginTop: 8 }}>
+                                                        {hasValue(course.theoryCredits) && (
+                                                            <Tag>Lý thuyết: {course.theoryCredits} TC</Tag>
+                                                        )}
+                                                        {hasValue(course.practicalCredits) && (
+                                                            <Tag>Thực hành: {course.practicalCredits} TC</Tag>
+                                                        )}
+                                                    </div>
+                                                )}
+                                                {hasValue(course.totalCredits) && (
+                                                    <div style={{ marginTop: 4 }}>
+                                                        <strong>Tổng: {course.totalCredits} tín chỉ</strong>
+                                                    </div>
+                                                )}
                                             </div>
                                         }
                                     />
