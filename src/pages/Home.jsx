@@ -20,7 +20,7 @@ const Home = () => {
         {
             icon: <BookOutlined style={{ fontSize: 40, color: 'var(--vku-red, #E31E24)' }} />,
             title: 'Chọn môn học',
-            description: 'Tìm kiếm và chọn môn học muốn đăng ký. Hỗ trợ tối ưu lịch tự động bằng thuật toán NSGA-II.',
+            description: 'Tìm kiếm và chọn môn học muốn đăng ký. Hỗ trợ tối ưu lịch tự động theo yêu cầu bằng tiếng Việt.',
             action: () => navigate('/select-courses'),
             buttonText: 'Bắt đầu chọn',
             background: 'linear-gradient(135deg, #fff1f0 0%, #ffe7e7 100%)',
@@ -74,7 +74,7 @@ const Home = () => {
             bg: '#fffbe6',
             border: '#d48806',
             title: 'Xếp lịch',
-            desc: 'Chọn xếp lịch thủ công để tự chọn từng lớp, hoặc dùng tính năng tối ưu tự động NSGA-II để hệ thống gợi ý lịch tốt nhất.',
+            desc: 'Chọn xếp lịch thủ công để tự chọn từng lớp, hoặc dùng tính năng tối ưu tự động để hệ thống gợi ý lịch tốt nhất.',
         },
         {
             number: '3',

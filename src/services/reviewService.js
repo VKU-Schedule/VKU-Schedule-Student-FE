@@ -1,14 +1,6 @@
-import axios from 'axios'
+import { clientTimeout, createClient, GATEWAY_TIMEOUT_MS } from './httpClient'
 
-const REVIEW_BE_URL = import.meta.env.VITE_REVIEW_BE_URL || 'http://localhost:8083'
-
-const reviewApi = axios.create({
-  baseURL: REVIEW_BE_URL,
-  headers: {
-    'Content-Type': 'application/json',
-  },
-  timeout: 30000,
-})
+const reviewApi = createClient({ timeout: clientTimeout(GATEWAY_TIMEOUT_MS) })
 
 /**
  * Lấy danh sách review theo môn học và giảng viên (có phân trang)

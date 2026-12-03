@@ -2,12 +2,25 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Card, List, Button, Empty, Tag, Space, Modal, message } from 'antd'
 import { DeleteOutlined, EyeOutlined, CalendarOutlined } from '@ant-design/icons'
-import { studentAPI, optimizationAPI } from '../services/api'
+import { studentAPI, schedulingAPI } from '../services/api'
+import { mapScheduleOptions, scheduleNotices, schedulingErrorMessage, toPinned, toSchedulingCourses } from '../utils/scheduleMapper'
 import { useAuth } from '../contexts/AuthContext'
 import MyScheduleCalendar from '../components/Schedule/MyScheduleCalendar'
 import OptimizationModal from '../components/Schedule/OptimizationModal'
 import EditScheduleModal from '../components/Schedule/EditScheduleModal'
 import dayjs from 'dayjs'
+import { getErrorMessage } from '../services/httpClient'
+
+// User Service lưu parsedPrompt dạng chuỗi JSON nhưng nhận vào là object (Map): đổi lại trước khi gửi
+const parsedPromptObject = (value) => {
+    if (!value) return null
+    if (typeof value !== 'string') return value
+    try {
+        return JSON.parse(value)
+    } catch {
+        return null
+    }
+}
 
 const MySchedules = () => {
     const { user } = useAuth()
@@ -26,6 +39,8 @@ const MySchedules = () => {
     const [optimizedSchedules, setOptimizedSchedules] = useState([])
     const [selectedOptimizedSchedule, setSelectedOptimizedSchedule] = useState(null)
     const [optimizing, setOptimizing] = useState(false)
+    const [optimizationNotices, setOptimizationNotices] = useState(null)
+    const [optimizedParsedPrompt, setOptimizedParsedPrompt] = useState(null) // parsed_prompt của lần xếp lại
 
     useEffect(() => {
         if (user) {
@@ -46,7 +61,7 @@ const MySchedules = () => {
             }
         } catch (error) {
             console.error('Error loading schedules:', error.response || error)
-            message.error('Không thể tải lịch học: ' + (error.response?.data || error.message))
+            message.error('Không thể tải lịch học: ' + getErrorMessage(error))
         } finally {
             setLoading(false)
         }
@@ -213,7 +228,7 @@ const MySchedules = () => {
                     capacity: s.capacity
                 })),
                 prompt: selectedSchedule.prompt, // Keep original prompt
-                parsedPrompt: selectedSchedule.parsedPrompt // Keep original parsedPrompt
+                parsedPrompt: parsedPromptObject(selectedSchedule.parsedPrompt) // Keep original parsedPrompt
             }
 
             // Update existing schedule instead of creating new one
@@ -255,11 +270,14 @@ const MySchedules = () => {
         const savedPrompt = selectedSchedule.prompt || 'Tối ưu hóa lịch học với ít ngày học nhất, tránh trùng lịch'
 
         // Open optimization modal with saved prompt
+        setOptimizedSchedules([])
+        setOptimizationNotices(null)
+        setOptimizedParsedPrompt(null)
         setOptimizationModalVisible(true)
         setOptimizationPrompt(savedPrompt)
     }
 
-    const handleOptimizeWithNSGAII = async () => {
+    const handleReschedule = async () => {
         if (!optimizationPrompt.trim()) {
             message.warning('Vui lòng nhập yêu cầu tối ưu hóa')
             return
@@ -268,139 +286,57 @@ const MySchedules = () => {
         try {
             setOptimizing(true)
 
-            // Get failed classes data
-            const failedClassesData = selectedSchedule.scheduleData.filter(
-                s => failedClasses.includes(s.uniqueKey)
-            )
-
-            // Get successful classes (not failed)
+            // Lớp đăng ký thành công được ghim; các môn có lớp thất bại được xếp lại
             const successfulClasses = selectedSchedule.scheduleData.filter(
                 s => !failedClasses.includes(s.uniqueKey)
             )
+            const failedCourseKeys = new Set(selectedSchedule.scheduleData
+                .filter(s => failedClasses.includes(s.uniqueKey))
+                .map(s => s.courseName))
+            const pinned = toPinned(successfulClasses.filter(s => !failedCourseKeys.has(s.courseName)))
 
-            // Get unique course names from failed classes
-            const failedCourseNames = [...new Set(failedClassesData.map(cls => cls.courseName))]
-
-            // Get all course names (for querying database)
-            const allCourseNames = [...new Set(failedClassesData.map(cls => cls.courseName))]
-
-            // Check if prompt has changed
+            // Prompt không đổi -> dùng lại parsedPrompt đã lưu (bỏ qua Guardrail + model)
             const originalPrompt = selectedSchedule.prompt || ''
             const promptChanged = optimizationPrompt.trim() !== originalPrompt.trim()
-
-            let response
-
-            if (promptChanged) {
-                // Prompt changed -> Call OPTIMIZATION_API (/api/convert)
-                console.log('Prompt changed, calling OPTIMIZATION_API /api/convert')
-
-                // Build queries for failed courses
-                const queries = [...new Set(failedClassesData.map(cls => {
-                    const subtopic = cls.subtopic
-                    if (subtopic && subtopic.trim() && subtopic !== 'null' && subtopic !== 'undefined') {
-                        return `${cls.courseName} @ ${subtopic}`
-                    }
-                    return cls.courseName
-                }))]
-
-                response = await optimizationAPI.optimizeSchedule(queries, optimizationPrompt)
-
-                console.log('OPTIMIZATION_API response:', response.data)
-            } else {
-                // Prompt unchanged -> Call SCHEDULE_API (/api/reschedule)
-                console.log('Prompt unchanged, calling SCHEDULE_API /api/reschedule')
-
-                // parsedPrompt should already be a JSON object from database
-                let parsedPromptObj = selectedSchedule.parsedPrompt || {}
-
-                // Handle legacy data: if it's a string (old prompt format), parse it
-                if (typeof parsedPromptObj === 'string') {
+            let preferences = null
+            if (!promptChanged && selectedSchedule.parsedPrompt) {
+                preferences = selectedSchedule.parsedPrompt
+                if (typeof preferences === 'string') {
                     try {
-                        parsedPromptObj = JSON.parse(parsedPromptObj)
+                        preferences = JSON.parse(preferences)
                     } catch (e) {
                         console.error('Failed to parse parsedPrompt:', e)
-                        parsedPromptObj = {}
+                        preferences = null
                     }
                 }
-
-                console.log('Reschedule request:', {
-                    selected_classes: successfulClasses,
-                    parsed_prompt: parsedPromptObj,
-                    failed_classes: failedCourseNames,
-                    course_names: allCourseNames
-                })
-
-                response = await optimizationAPI.reschedule({
-                    selected_classes: successfulClasses.map(cls => ({
-                        course_name: cls.courseName,
-                        class_index: cls.classNumber,
-                        language: cls.language,
-                        field: cls.major,
-                        sub_topic: cls.subtopic || '',
-                        teacher: cls.instructor,
-                        day: cls.dayOfWeek,
-                        periods: typeof cls.periods === 'string' ? cls.periods.split(',').map(Number) : cls.periods,
-                        area: cls.location,
-                        room: cls.roomNumber,
-                        class_size: cls.capacity || 0
-                    })),
-                    parsed_prompt: parsedPromptObj,
-                    failed_classes: failedCourseNames,
-                    course_names: allCourseNames
-                })
-
-                console.log('SCHEDULE_API response:', response.data)
             }
 
-            if (response.data && response.data.schedules && response.data.schedules.length > 0) {
-                // Convert API response to our schedule format
-                const convertedSchedules = response.data.schedules.map((scheduleOption, index) => {
-                    console.log(`Converting schedule option ${index}:`, scheduleOption.schedule)
+            const body = {
+                courses: toSchedulingCourses(selectedSchedule.scheduleData),
+                pinned,
+                prompt: optimizationPrompt,
+                ...(preferences && Object.keys(preferences).length > 0 && { preferences })
+            }
+            console.log('Reschedule request:', body)
 
-                    const scheduleData = scheduleOption.schedule.map((item, sessionIndex) => {
-                        // Handle both formats: [course_name, session] or just session
-                        const session = Array.isArray(item) && item.length >= 2 ? item[1] : item
+            const response = await schedulingAPI.reschedule(body)
+            console.log('Reschedule response:', response.data)
 
-                        console.log(`  Session ${sessionIndex}:`, session)
+            // Kết quả đã gồm cả lớp được ghim -> là lịch hoàn chỉnh
+            const convertedSchedules = mapScheduleOptions(response.data)
+            setOptimizationNotices(scheduleNotices(response.data))
+            setOptimizedParsedPrompt(response.data.parsed_prompt || null)
 
-                        // Map API session format to our schedule format
-                        return {
-                            courseName: session.course_name || session.courseName,
-                            classNumber: session.class_index || session.classIndex,
-                            language: session.language,
-                            major: session.field,
-                            classGroup: '', // Not provided by API
-                            subtopic: session.sub_topic || session.subTopic || '',
-                            instructor: session.teacher,
-                            dayOfWeek: session.day,
-                            periods: Array.isArray(session.periods) ? session.periods.join(',') : session.periods,
-                            location: session.area,
-                            roomNumber: session.room,
-                            weeks: '', // Not provided by API
-                            capacity: session.class_size || session.classSize,
-                            uniqueKey: `opt-${index}-${sessionIndex}-${session.course_name || session.courseName}-${session.class_index || session.classIndex}-${session.day}`
-                        }
-                    })
-
-                    console.log(`  Converted schedule data for option ${index}:`, scheduleData)
-
-                    return {
-                        id: scheduleOption.id || `schedule-${index}`,
-                        score: scheduleOption.score,
-                        scheduleData
-                    }
-                })
-
-                console.log('All converted schedules:', convertedSchedules)
-
+            if (convertedSchedules.length > 0) {
                 setOptimizedSchedules(convertedSchedules)
                 message.success(`Đã tìm thấy ${convertedSchedules.length} phương án tối ưu`)
             } else {
-                message.warning('Không tìm thấy phương án tối ưu nào')
+                const reasons = scheduleNotices(response.data).infeasible
+                message.warning(reasons.length ? `Không tìm thấy phương án: ${reasons.join('; ')}` : 'Không tìm thấy phương án tối ưu nào')
             }
         } catch (error) {
             console.error('Optimization error:', error)
-            message.error('Không thể xếp lịch tự động: ' + (error.response?.data?.error || error.message))
+            message.error({ content: 'Không thể xếp lịch tự động: ' + schedulingErrorMessage(error), duration: 8 })
         } finally {
             setOptimizing(false)
         }
@@ -419,21 +355,11 @@ const MySchedules = () => {
         try {
             setLoading(true)
 
-            // Build new schedule: keep successful classes + add optimized classes
-            const successfulClasses = selectedSchedule.scheduleData.filter(
-                s => !failedClasses.includes(s.uniqueKey)
-            )
+            // Phương án xếp lại đã là lịch hoàn chỉnh (gồm cả lớp được ghim)
+            const newScheduleData = selectedOptimizedSchedule.scheduleData
 
-            console.log('Successful classes (not rescheduled):', successfulClasses)
-            console.log('Optimized schedule data (rescheduled):', selectedOptimizedSchedule.scheduleData)
-
-            const newScheduleData = [...successfulClasses, ...selectedOptimizedSchedule.scheduleData]
-
-            console.log('Final merged schedule:', newScheduleData)
-
-            // Check if prompt changed to determine what to save
-            const originalPrompt = selectedSchedule.prompt || ''
-            const promptChanged = optimizationPrompt.trim() !== originalPrompt.trim()
+            // Lưu parsed_prompt mà API đã dùng (JSON v2 đã điền review) để lần sau xếp lại không cần chạy model
+            const newParsedPrompt = parsedPromptObject(optimizedParsedPrompt || selectedSchedule.parsedPrompt)
 
             // Update schedule
             const updateData = {
@@ -455,7 +381,7 @@ const MySchedules = () => {
                     capacity: s.capacity
                 })),
                 prompt: optimizationPrompt, // Save new prompt text
-                parsedPrompt: promptChanged ? null : selectedSchedule.parsedPrompt // Keep old parsedPrompt if prompt unchanged
+                parsedPrompt: newParsedPrompt
             }
 
             await studentAPI.updateSchedule(selectedSchedule.id, updateData)
@@ -470,7 +396,7 @@ const MySchedules = () => {
                 ...selectedSchedule,
                 scheduleData: newScheduleDataWithKeys,
                 prompt: optimizationPrompt,
-                parsedPrompt: promptChanged ? null : selectedSchedule.parsedPrompt
+                parsedPrompt: newParsedPrompt
             })
 
             message.success('Đã áp dụng lịch tối ưu thành công!')
@@ -480,6 +406,7 @@ const MySchedules = () => {
             setModalVisible(false)
             setFailedClasses([])
             setOptimizedSchedules([])
+            setOptimizationNotices(null)
             setSelectedOptimizedSchedule(null)
 
             // Reload schedules
@@ -628,20 +555,22 @@ const MySchedules = () => {
                 </div>
             )}
 
-            {/* NSGA-II Optimization Modal */}
+            {/* Optimization Modal (Scheduling Service, CP-SAT) */}
             <OptimizationModal
                 visible={optimizationModalVisible}
                 onCancel={() => {
                     setOptimizationModalVisible(false)
                     setOptimizedSchedules([])
+                    setOptimizationNotices(null)
                     setSelectedOptimizedSchedule(null)
                 }}
                 optimizing={optimizing}
                 optimizedSchedules={optimizedSchedules}
+                notices={optimizationNotices}
                 selectedOptimizedSchedule={selectedOptimizedSchedule}
                 onSelectOptimizedSchedule={handleSelectOptimizedSchedule}
                 onApplyOptimizedSchedule={handleApplyOptimizedSchedule}
-                onOptimize={handleOptimizeWithNSGAII}
+                onOptimize={handleReschedule}
                 optimizationPrompt={optimizationPrompt}
                 onPromptChange={setOptimizationPrompt}
                 failedClasses={failedClasses}

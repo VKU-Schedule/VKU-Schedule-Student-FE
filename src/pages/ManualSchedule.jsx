@@ -9,6 +9,7 @@ import CourseSelector from '../components/Course/CourseSelector'
 import CourseSearch from '../components/Course/CourseSearch'
 import SaveScheduleModal from '../components/Schedule/SaveScheduleModal'
 import { formatCourseName, findConflict } from '../utils/courseUtils'
+import { getErrorMessage } from '../services/httpClient'
 
 const ManualSchedule = () => {
     const location = useLocation()
@@ -333,7 +334,7 @@ const ManualSchedule = () => {
                 navigate('/my-schedules')
             }, 1000)
         } catch (error) {
-            message.error('Không thể lưu lịch học: ' + (error.response?.data || error.message))
+            message.error('Không thể lưu lịch học: ' + getErrorMessage(error))
         } finally {
             setSaving(false)
         }

@@ -1,6 +1,7 @@
 import { Modal, Button, Space, Steps, Tag, Row, Col, Card, Slider, Spin, List, Input } from 'antd'
 import { ThunderboltOutlined, ArrowLeftOutlined, ArrowRightOutlined, CheckCircleOutlined } from '@ant-design/icons'
 import MyScheduleCalendar from './MyScheduleCalendar'
+import ScheduleNotices from './ScheduleNotices'
 import { formatCourseName } from '../../utils/courseUtils'
 
 const { Step } = Steps
@@ -23,6 +24,7 @@ const AutoScheduleModal = ({
     optimizing,
     onOptimize,
     optimizedSchedules,
+    notices,
     selectedScheduleIndex,
     onSelectSchedule,
     onSave
@@ -124,7 +126,7 @@ const AutoScheduleModal = ({
         <div style={{ textAlign: 'center', padding: '60px 0' }}>
             <Spin size="large" />
             <div style={{ marginTop: 24, fontSize: 18, fontWeight: 600 }}>
-                Đang tối ưu hóa lịch học với thuật toán NSGA-II...
+                Đang tối ưu hóa lịch học (CP-SAT)... có thể mất tới vài phút
             </div>
             <div style={{ marginTop: 8, color: '#666' }}>
                 Quá trình này có thể mất 30-60 giây
@@ -139,7 +141,10 @@ const AutoScheduleModal = ({
         <div>
             <div style={{ marginBottom: 16 }}>
                 <strong>Tìm thấy {optimizedSchedules.length} phương án tối ưu</strong>
+                <div style={{ color: '#888', fontSize: 12 }}>Điểm phạt càng thấp thì lịch càng khớp yêu cầu</div>
             </div>
+
+            <ScheduleNotices notices={notices} />
 
             <div style={{ maxHeight: 300, overflowY: 'auto', marginBottom: 16 }}>
                 <List
@@ -160,7 +165,8 @@ const AutoScheduleModal = ({
                                 title={
                                     <Space>
                                         <span>Phương án {index + 1}</span>
-                                        <Tag color="blue">Score: {schedule.score.toFixed(2)}</Tag>
+                                        <Tag color="blue">Điểm phạt: {schedule.score}</Tag>
+                                        {schedule.hardViolations > 0 && <Tag color="red">Vi phạm {schedule.hardViolations} ràng buộc bắt buộc</Tag>}
                                         {selectedScheduleIndex === index && (
                                             <Tag color="success" icon={<CheckCircleOutlined />}>Đã chọn</Tag>
                                         )}
@@ -211,7 +217,7 @@ const AutoScheduleModal = ({
             title={
                 <Space>
                     <ThunderboltOutlined style={{ color: '#ff4d4f' }} />
-                    <span>Xếp lịch tự động với NSGA-II</span>
+                    <span>Xếp lịch tự động</span>
                 </Space>
             }
             open={visible}

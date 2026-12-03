@@ -27,17 +27,18 @@ Web application cho sinh viên xếp lịch học thông minh.
    - Xóa lịch
    - Hiển thị chi tiết
 
-### 🚧 Đang phát triển
+5. **Xếp lịch tự động**
+   - Nhập yêu cầu bằng tiếng Việt (prompt)
+   - Gateway → Text Processing Service: Guardrail → model Qwen3 → SA + Review → Scheduling Service (CP-SAT)
+   - Chọn 1 trong các phương án, lưu lịch
 
-1. **Xếp lịch tự động (NSGA-II)**
-   - Tích hợp với NSGA-II Service
-   - Input: Môn học, Prompt, Trọng số
-   - Output: Lịch tối ưu
+6. **Xếp lại khi đăng ký thất bại**
+   - Đánh dấu lớp thất bại, giữ các lớp đã đăng ký được
+   - Xếp lại tự động (`/api/scheduling/reschedule`)
 
-2. **Xếp lại khi đăng ký thất bại**
-   - Đánh dấu lớp thất bại
-   - Gợi ý lớp thay thế
-   - Xếp lại tự động
+7. **Đánh giá môn học / giảng viên**
+   - Kiểm duyệt nội dung (Guardrail) trước khi gửi
+   - Thống kê, tóm tắt, insight
 
 ## Cài đặt
 
@@ -59,9 +60,17 @@ Cập nhật các giá trị:
 
 ```env
 VITE_GOOGLE_CLIENT_ID=your-google-client-id
-VITE_API_BASE_URL=http://localhost:8081
-VITE_SEARCH_API_URL=http://localhost:8082
+VITE_API_GATEWAY_URL=http://localhost:8080
+VITE_USE_MOCK=false
 ```
+
+| Biến | Ý nghĩa |
+|---|---|
+| `VITE_API_GATEWAY_URL` | URL của API Gateway (mặc định `http://localhost:8080`). FE chỉ gọi gateway, không gọi thẳng service nào. Để rỗng (`VITE_API_GATEWAY_URL=`) thì FE gọi path tương đối và `npm run dev` chuyển `/api` sang `http://localhost:8080` qua proxy của Vite. |
+| `VITE_USE_MOCK` | `true`: dùng `src/services/mockApi.js` cho đăng nhập, dữ liệu môn và tìm kiếm (xếp lịch, review vẫn gọi gateway). |
+| `VITE_GOOGLE_CLIENT_ID` | Client ID của Google Sign-In. |
+
+Các biến `VITE_*` được đóng vào bundle lúc build: đổi giá trị thì phải build lại (kể cả image Docker).
 
 ### 3. Chạy development server
 
@@ -100,55 +109,23 @@ src/
 
 ## API Integration
 
-### User Service (Port 8081)
+Mọi request đi qua API Gateway (`VITE_API_GATEWAY_URL`). Gateway giữ nguyên path và chuyển tới service tương ứng; path không có trong bảng dưới trả 404. Client axios tạo trong `src/services/httpClient.js` (`createClient`), lỗi đổi thành câu tiếng Việt bằng `getErrorMessage`.
 
-```javascript
-// Get academic years
-GET /api/student/academic-years
+| Path (qua gateway :8080) | Service | Ghi chú |
+|---|---|---|
+| `POST /api/auth/login` | User Service | `{credential}` = Google ID token |
+| `GET /api/student/academic-years`, `semesters`, `cohorts`, `classes`, `courses` | User Service | Dropdown chọn môn |
+| `GET /api/student/schedules/by-course?courseName&subtopic` | User Service | Các lớp của một môn |
+| `POST /api/student/schedules/save`, `GET .../my-schedules`, `PUT/DELETE /api/student/schedules/{id}` | User Service | Lịch đã lưu |
+| `GET /api/courses/search?query` (`/by-name`, `/by-subtopic`) | Search Service | Elasticsearch |
+| `POST /api/scheduling/schedule`, `POST /api/scheduling/reschedule` | Text Processing Service | Timeout gateway 180 s, client 185 s |
+| `GET /api/reviews`, `/summary`, `/stats`, `/insights`, `POST /api/reviews` | Review Service | |
+| `GET /api/subjects`, `/api/subjects/lectures`, `/api/lectures` | Review Service | |
+| `POST /api/validate-review` | Guardrails | Trả 200 với `is_valid` |
 
-// Get semesters
-GET /api/student/semesters?academicYearId={id}
+Xác thực: `POST /api/auth/login` trả thông tin sinh viên kèm `token` (JWT) và `expiresAt`, lưu ở localStorage khoá `user`. `createClient` gắn `Authorization: Bearer <token>` vào mọi request khác; gặp 401 (token hết hạn hoặc User Service đã đổi khoá) thì xoá phiên và về `/login`. Gateway chỉ cho tài khoản vai trò `STUDENT` gọi `/api/student/**`, xếp lịch và gửi review; lịch đã lưu luôn là của sinh viên trong token.
 
-// Get cohorts
-GET /api/student/cohorts?semesterId={id}
-
-// Get classes
-GET /api/student/classes?cohortId={id}
-
-// Get courses
-GET /api/student/courses?classId={id}
-
-// Get schedules by course
-GET /api/student/schedules/by-course?courseName={name}
-
-// Save schedule
-POST /api/student/schedules/save
-Body: {
-  userId: number,
-  semesterId: number,
-  schedules: ScheduleDTO[],
-  parsedPrompt?: string
-}
-
-// Get my schedules
-GET /api/student/schedules/my-schedules?userId={id}&semesterId={id}
-
-// Delete schedule
-DELETE /api/student/schedules/{id}
-```
-
-### Search Service (Port 8082)
-
-```javascript
-// Search courses
-GET /api/courses/search?query={text}
-
-// Search by name
-GET /api/courses/search/by-name?courseName={name}
-
-// Search by subtopic
-GET /api/courses/search/by-subtopic?subtopic={topic}
-```
+Timeout: gateway 30 s cho route thường; client đặt dài hơn gateway vài giây để luôn nhận 504 của gateway. Mỗi response có header `X-Request-Id`; lỗi 5xx hiển thị kèm `(mã: …)` để tra log trên các service.
 
 ## Components
 
@@ -206,15 +183,14 @@ Chọn môn học → Xếp lịch thủ công
   └─ Lưu lịch
 ```
 
-### 3. Xếp lịch tự động (TODO)
+### 3. Xếp lịch tự động
 
 ```
 Chọn môn học → Xếp lịch tự động
   ├─ Nhập prompt (ưu tiên, tránh...)
-  ├─ Chọn trọng số
-  ├─ Gửi đến NSGA-II Service
-  ├─ Nhận kết quả tối ưu
-  └─ Lưu lịch
+  ├─ POST /api/scheduling/schedule (qua API Gateway)
+  ├─ Chọn một phương án
+  └─ Lưu lịch (kèm prompt + parsedPrompt để xếp lại sau)
 ```
 
 ## Build
@@ -227,27 +203,11 @@ Output: `dist/`
 
 ## Deploy
 
-### Nginx config
-
-```nginx
-server {
-    listen 80;
-    server_name student.vku-schedule.com;
-    
-    root /var/www/student-web/dist;
-    index index.html;
-    
-    location / {
-        try_files $uri $uri/ /index.html;
-    }
-    
-    location /api {
-        proxy_pass http://localhost:8081;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-    }
-}
+```bash
+docker build -t vku-student-web --build-arg VITE_API_GATEWAY_URL=http://localhost:8080 --build-arg VITE_GOOGLE_CLIENT_ID=... .
 ```
+
+Trong cả hệ thống, `docker-compose.yml` ở thư mục gốc build image này (`student-web`, port 3001). Nginx (`nginx.conf`) chỉ phục vụ file tĩnh với SPA fallback; trình duyệt gọi thẳng API Gateway theo `VITE_API_GATEWAY_URL`. Origin của trang (vd. `http://localhost:3001`) phải nằm trong `CORS_ALLOWED_ORIGINS` của gateway.
 
 ## Troubleshooting
 
@@ -259,9 +219,10 @@ server {
 
 ### API không kết nối được
 
-1. Kiểm tra backend đang chạy (port 8081, 8082)
-2. Kiểm tra CORS settings
-3. Kiểm tra proxy config trong `vite.config.js`
+1. Kiểm tra API Gateway đang chạy: `curl http://localhost:8080/actuator/health`
+2. Lỗi CORS: origin của FE phải có trong `CORS_ALLOWED_ORIGINS` của gateway (mặc định `http://localhost:3000,http://localhost:3001`; `npm run preview` chạy port 4173 nên cần thêm vào)
+3. 401: chưa đăng nhập / token hết hạn (FE tự về trang đăng nhập); 403: sai vai trò (vd. token admin gọi route sinh viên)
+4. 404: path không có trong bảng route của gateway; 502/503/504: service phía sau chưa chạy hoặc quá giờ — tra log theo mã `X-Request-Id`
 
 ### Lịch không hiển thị đúng
 
@@ -271,8 +232,6 @@ server {
 
 ## TODO
 
-- [ ] Tích hợp NSGA-II Service
-- [ ] Implement xếp lại khi đăng ký thất bại
 - [ ] Add loading states
 - [ ] Add error boundaries
 - [ ] Add unit tests

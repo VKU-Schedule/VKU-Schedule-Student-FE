@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect } from 'react'
 import { authAPI } from '../services/api'
+import { AUTH_STORAGE_KEY, clearStoredAccount, getErrorMessage, getStoredAccount } from '../services/httpClient'
 
 const AuthContext = createContext(null)
 
@@ -16,10 +17,12 @@ export const AuthProvider = ({ children }) => {
     const [loading, setLoading] = useState(true)
 
     useEffect(() => {
-        // Check if user is logged in
-        const savedUser = localStorage.getItem('user')
+        // Đã đăng nhập nếu còn token chưa hết hạn (dữ liệu cũ không có token thì phải đăng nhập lại)
+        const savedUser = getStoredAccount()
         if (savedUser) {
-            setUser(JSON.parse(savedUser))
+            setUser(savedUser)
+        } else {
+            clearStoredAccount()
         }
         setLoading(false)
     }, [])
@@ -35,18 +38,18 @@ export const AuthProvider = ({ children }) => {
                 throw new Error('Chỉ chấp nhận email @vku.udn.vn')
             }
 
-            // Ensure user has ID
-            if (!userData.id) {
+            // Ensure user has ID and the gateway token
+            if (!userData.id || !userData.token) {
                 throw new Error('Dữ liệu người dùng không hợp lệ')
             }
 
             setUser(userData)
-            localStorage.setItem('user', JSON.stringify(userData))
+            localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(userData))
             return userData
         } catch (error) {
             // Provide more specific error message
             if (error.response) {
-                throw new Error(error.response.data?.message || 'Đăng nhập thất bại')
+                throw new Error(getErrorMessage(error, 'Đăng nhập thất bại'))
             } else if (error.request) {
                 throw new Error('Không thể kết nối đến server. Vui lòng kiểm tra backend đang chạy.')
             }
@@ -56,7 +59,7 @@ export const AuthProvider = ({ children }) => {
 
     const logout = () => {
         setUser(null)
-        localStorage.removeItem('user')
+        clearStoredAccount()
     }
 
     const value = {

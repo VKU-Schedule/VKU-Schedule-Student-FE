@@ -1,14 +1,7 @@
-import axios from 'axios'
+import { createClient } from './httpClient'
 
-const GUARDRAILS_URL = import.meta.env.VITE_GUARDRAILS_URL || 'http://localhost:8002'
-
-const guardrailsApi = axios.create({
-  baseURL: GUARDRAILS_URL,
-  headers: {
-    'Content-Type': 'application/json',
-  },
-  timeout: 15000,
-})
+// Guardrail tự giới hạn 10 s khi gọi LLM, nên 15 s là đủ (gateway: 30 s)
+const guardrailsApi = createClient({ timeout: 15000 })
 
 /**
  * Kiểm duyệt nội dung review trước khi gửi

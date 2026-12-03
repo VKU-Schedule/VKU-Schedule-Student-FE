@@ -4,7 +4,10 @@ export const mockUser = {
   id: 1,
   email: 'student@vku.udn.vn',
   name: 'Nguyễn Văn A',
-  picture: 'https://via.placeholder.com/150'
+  picture: 'https://via.placeholder.com/150',
+  // Như kết quả POST /api/auth/login: token giả (chế độ mock không gọi gateway)
+  token: 'mock-token',
+  expiresAt: '2099-01-01T00:00:00Z'
 }
 
 export const mockAcademicYears = [
@@ -355,19 +358,24 @@ export const mockUserSchedules = [
   {
     id: 1,
     user: mockUser,
-    semester: mockSemesters[0],
+    // Cùng dạng với UserSchedule của User Service: tên học kỳ / năm học, prompt gốc, parsedPrompt là JSON
+    semesterName: mockSemesters[0].semesterName,
+    academicYear: mockSemesters[0].academicYear.yearName,
     schedule: JSON.stringify([
       mockSchedules[0], // Java lớp 1
       mockSchedules[4], // CSDL lớp 2
       mockSchedules[6]  // Mạng lớp 1
     ]),
-    parsedPrompt: 'Ưu tiên buổi sáng, tránh thứ 7',
+    prompt: 'Ưu tiên buổi sáng, tránh thứ 7',
+    parsedPrompt: null,
     createdAt: '2025-11-20T10:30:00'
   },
   {
     id: 2,
     user: mockUser,
-    semester: mockSemesters[0],
+    semesterName: mockSemesters[0].semesterName,
+    academicYear: mockSemesters[0].academicYear.yearName,
+    prompt: null,
     schedule: JSON.stringify([
       mockSchedules[1], // Java lớp 2
       mockSchedules[5], // CSDL lớp 3

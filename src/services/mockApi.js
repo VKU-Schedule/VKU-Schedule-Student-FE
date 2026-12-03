@@ -74,41 +74,61 @@ export const mockStudentAPI = {
       schedules = schedules.filter(s => s.subtopic === null || s.subtopic === undefined)
     }
     
-    return { data: schedules }
+    return { data: schedules, wasFallback: false }
   },
   
   saveSchedule: async (data) => {
     await delay()
+    const semester = mockSemesters.find(s => s.id === data.semesterId)
     const newSchedule = {
-      id: mockUserSchedules.length + 1,
+      id: Math.max(0, ...mockUserSchedules.map(s => s.id)) + 1,
       user: mockUser,
-      semester: mockSemesters.find(s => s.id === data.semesterId),
+      semesterName: semester?.semesterName,
+      academicYear: semester?.academicYear?.yearName,
       schedule: JSON.stringify(data.schedules),
-      parsedPrompt: data.parsedPrompt || null,
+      prompt: data.prompt || null,
+      parsedPrompt: data.parsedPrompt ? JSON.stringify(data.parsedPrompt) : null,
       createdAt: new Date().toISOString()
     }
     mockUserSchedules.push(newSchedule)
     return { data: newSchedule }
   },
-  
+
+  updateSchedule: async (scheduleId, data) => {
+    await delay()
+    const existing = mockUserSchedules.find(s => s.id === scheduleId)
+    if (!existing) {
+      throw Object.assign(new Error('Schedule not found'), { response: { status: 404, data: 'Schedule not found' } })
+    }
+    Object.assign(existing, {
+      schedule: JSON.stringify(data.schedules),
+      prompt: data.prompt || null,
+      parsedPrompt: data.parsedPrompt ? JSON.stringify(data.parsedPrompt) : null,
+      createdAt: new Date().toISOString()
+    })
+    return { data: existing }
+  },
+
+  // Như User Service: chỉ lịch của sinh viên đang đăng nhập, lọc học kỳ theo tên
   getMySchedules: async (userId, semesterId) => {
     await delay()
-    let schedules = mockUserSchedules.filter(s => s.user.id === userId)
-    
+    let schedules = [...mockUserSchedules]
+
     if (semesterId) {
-      schedules = schedules.filter(s => s.semester.id === semesterId)
+      const semester = mockSemesters.find(s => s.id === semesterId)
+      schedules = schedules.filter(s => s.semesterName === semester?.semesterName)
     }
-    
+
     return { data: schedules }
   },
-  
+
   deleteSchedule: async (scheduleId) => {
     await delay()
     const index = mockUserSchedules.findIndex(s => s.id === scheduleId)
     if (index > -1) {
       mockUserSchedules.splice(index, 1)
     }
-    return { data: { success: true } }
+    return { data: 'Schedule deleted successfully' }
   }
 }
 
