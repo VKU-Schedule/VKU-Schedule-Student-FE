@@ -169,7 +169,7 @@ const EditScheduleModal = ({
                     icon={<ThunderboltOutlined />}
                     onClick={onAutoReschedule}
                 >
-                    Xếp tự động (NSGA-II)
+                    Xếp tự động
                 </Button>
             )
         ]

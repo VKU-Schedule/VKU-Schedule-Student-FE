@@ -126,7 +126,7 @@ const AutoScheduleModal = ({
         <div style={{ textAlign: 'center', padding: '60px 0' }}>
             <Spin size="large" />
             <div style={{ marginTop: 24, fontSize: 18, fontWeight: 600 }}>
-                Đang tối ưu hóa lịch học với thuật toán NSGA-II...
+                Đang tối ưu hóa lịch học (CP-SAT)... có thể mất tới vài phút
             </div>
             <div style={{ marginTop: 8, color: '#666' }}>
                 Quá trình này có thể mất 30-60 giây
@@ -217,7 +217,7 @@ const AutoScheduleModal = ({
             title={
                 <Space>
                     <ThunderboltOutlined style={{ color: '#ff4d4f' }} />
-                    <span>Xếp lịch tự động với NSGA-II</span>
+                    <span>Xếp lịch tự động</span>
                 </Space>
             }
             open={visible}

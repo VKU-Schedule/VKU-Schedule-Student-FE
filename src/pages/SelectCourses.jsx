@@ -10,6 +10,7 @@ import { formatCourseName } from '../utils/courseUtils'
 import { schedulingAPI, studentAPI } from '../services/api'
 import { mapScheduleOptions, scheduleNotices, schedulingErrorMessage, toSchedulingCourses } from '../utils/scheduleMapper'
 import { useAuth } from '../contexts/AuthContext'
+import { getErrorMessage } from '../services/httpClient'
 
 const SelectCourses = () => {
     const navigate = useNavigate()
@@ -254,7 +255,7 @@ const SelectCourses = () => {
                 navigate('/my-schedules')
             }, 1000)
         } catch (error) {
-            message.error('Không thể lưu lịch học: ' + (error.response?.data || error.message))
+            message.error('Không thể lưu lịch học: ' + getErrorMessage(error))
         } finally {
             setSaving(false)
         }
@@ -413,7 +414,7 @@ const SelectCourses = () => {
                                 onClick={handleAutoSchedule}
                                 className="btn-auto-schedule"
                             >
-                                Xếp lịch tự động (NSGA-II)
+                                Xếp lịch tự động
                             </Button>
                             <Button
                                 size="large"

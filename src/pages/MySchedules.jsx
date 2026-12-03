@@ -9,6 +9,18 @@ import MyScheduleCalendar from '../components/Schedule/MyScheduleCalendar'
 import OptimizationModal from '../components/Schedule/OptimizationModal'
 import EditScheduleModal from '../components/Schedule/EditScheduleModal'
 import dayjs from 'dayjs'
+import { getErrorMessage } from '../services/httpClient'
+
+// User Service lưu parsedPrompt dạng chuỗi JSON nhưng nhận vào là object (Map): đổi lại trước khi gửi
+const parsedPromptObject = (value) => {
+    if (!value) return null
+    if (typeof value !== 'string') return value
+    try {
+        return JSON.parse(value)
+    } catch {
+        return null
+    }
+}
 
 const MySchedules = () => {
     const { user } = useAuth()
@@ -49,7 +61,7 @@ const MySchedules = () => {
             }
         } catch (error) {
             console.error('Error loading schedules:', error.response || error)
-            message.error('Không thể tải lịch học: ' + (error.response?.data || error.message))
+            message.error('Không thể tải lịch học: ' + getErrorMessage(error))
         } finally {
             setLoading(false)
         }
@@ -216,7 +228,7 @@ const MySchedules = () => {
                     capacity: s.capacity
                 })),
                 prompt: selectedSchedule.prompt, // Keep original prompt
-                parsedPrompt: selectedSchedule.parsedPrompt // Keep original parsedPrompt
+                parsedPrompt: parsedPromptObject(selectedSchedule.parsedPrompt) // Keep original parsedPrompt
             }
 
             // Update existing schedule instead of creating new one
@@ -347,7 +359,7 @@ const MySchedules = () => {
             const newScheduleData = selectedOptimizedSchedule.scheduleData
 
             // Lưu parsed_prompt mà API đã dùng (JSON v2 đã điền review) để lần sau xếp lại không cần chạy model
-            const newParsedPrompt = optimizedParsedPrompt || selectedSchedule.parsedPrompt || null
+            const newParsedPrompt = parsedPromptObject(optimizedParsedPrompt || selectedSchedule.parsedPrompt)
 
             // Update schedule
             const updateData = {
@@ -543,7 +555,7 @@ const MySchedules = () => {
                 </div>
             )}
 
-            {/* NSGA-II Optimization Modal */}
+            {/* Optimization Modal (Scheduling Service, CP-SAT) */}
             <OptimizationModal
                 visible={optimizationModalVisible}
                 onCancel={() => {

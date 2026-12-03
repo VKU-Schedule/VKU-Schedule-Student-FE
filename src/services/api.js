@@ -1,33 +1,15 @@
-import axios from 'axios'
 import { mockAuthAPI, mockStudentAPI, mockSearchAPI } from './mockApi'
+import { clientTimeout, createClient, SCHEDULING_TIMEOUT_MS } from './httpClient'
 
-// Mọi request đi qua API Gateway (VKU-Schedule-API-Gateway)
-export const API_GATEWAY_URL = import.meta.env.VITE_API_GATEWAY_URL || 'http://localhost:8080'
 const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
 
-const api = axios.create({
-  baseURL: API_GATEWAY_URL,
-  headers: {
-    'Content-Type': 'application/json'
-  },
-  withCredentials: true // Important: Send cookies with requests
-})
+// Xác thực bằng JWT trong header Authorization (createClient tự gắn), không dùng cookie
+const api = createClient()
 
-const searchApi = axios.create({
-  baseURL: API_GATEWAY_URL,
-  headers: {
-    'Content-Type': 'application/json'
-  }
-})
+const searchApi = createClient()
 
-// Xếp lịch: Guardrail -> model -> SA -> Scheduling Service (CP-SAT); model chạy CPU nên timeout dài
-const schedulingApi = axios.create({
-  baseURL: API_GATEWAY_URL,
-  headers: {
-    'Content-Type': 'application/json'
-  },
-  timeout: 180000
-})
+// Xếp lịch: Guardrail -> model -> SA -> Scheduling Service (CP-SAT); model chạy CPU nên gateway cho 180 s
+const schedulingApi = createClient({ timeout: clientTimeout(SCHEDULING_TIMEOUT_MS) })
 
 // Helper to switch between mock and real API
 const useMockOrReal = (mockFn, realFn) => {
@@ -110,11 +92,11 @@ export const studentAPI = {
     () => api.post('/api/student/schedules/save', data)
   )(),
   
-  // Get my schedules
+  // Get my schedules (User Service lấy sinh viên từ token, không từ userId)
   getMySchedules: (userId, semesterId) => useMockOrReal(
     () => mockStudentAPI.getMySchedules(userId, semesterId),
-    () => api.get('/api/student/schedules/my-schedules', { 
-      params: { userId, semesterId } 
+    () => api.get('/api/student/schedules/my-schedules', {
+      params: { semesterId }
     })
   )(),
   
@@ -126,7 +108,7 @@ export const studentAPI = {
 
   // Update schedule
   updateSchedule: (scheduleId, data) => useMockOrReal(
-    () => mockStudentAPI.saveSchedule(data),
+    () => mockStudentAPI.updateSchedule(scheduleId, data),
     () => api.put(`/api/student/schedules/${scheduleId}`, data)
   )()
 }

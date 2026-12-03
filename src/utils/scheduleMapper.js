@@ -1,3 +1,5 @@
+import { getErrorMessage } from '../services/httpClient'
+
 // Chuyển dữ liệu giữa FE và API xếp lịch v2 (Text Processing Service qua API Gateway).
 // Response: schedules[].classes (snake_case), penalty (càng thấp càng tốt), unsupported, warnings, infeasible.
 
@@ -87,6 +89,9 @@ export const schedulingErrorMessage = (error) => {
         return [data.message, ...issues, data.suggestion && `Gợi ý: ${data.suggestion}`].filter(Boolean).join(' — ')
     }
     if (data?.error === 'parse_failed' || data?.error === 'model_not_loaded') return data.message
-    if (error?.code === 'ECONNABORTED') return 'Hệ thống xếp lịch phản hồi quá lâu, vui lòng thử lại'
-    return data?.message || data?.error || error?.message || 'Lỗi không xác định'
+    if (error?.code === 'ECONNABORTED' || error?.response?.status === 504) {
+        return 'Hệ thống xếp lịch phản hồi quá lâu, vui lòng thử lại'
+    }
+    // 502 của Text Processing: {error: "Lỗi khi gọi scheduler", details}; lỗi gateway: body mặc định
+    return getErrorMessage(error, 'Lỗi không xác định')
 }
