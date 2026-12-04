@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Input, List, Card, Tag, Empty, Spin } from 'antd'
-import { SearchOutlined } from '@ant-design/icons'
+import { Input, List, Card, Tag, Empty, Spin, Typography } from 'antd'
+import { SearchOutlined, PlusCircleOutlined } from '@ant-design/icons'
 import { searchAPI } from '../../services/api'
 
 const { Search } = Input
@@ -71,39 +71,40 @@ const CourseSearch = ({ onCourseSelect }) => {
                         dataSource={results}
                         rowKey={courseKey}
                         renderItem={(course) => (
-                            <List.Item>
+                            <List.Item style={{ height: '100%' }}>
                                 <Card
                                     hoverable
                                     onClick={() => handleSelectCourse(course)}
                                     style={{ height: '100%' }}
+                                    styles={{ body: { height: '100%', display: 'flex', flexDirection: 'column', gap: 8, padding: 16 } }}
                                 >
-                                    <Card.Meta
-                                        title={course.courseName}
-                                        description={
-                                            <div>
-                                                {course.subtopic && (
-                                                    <Tag color="blue" style={{ marginBottom: 8 }}>
-                                                        {course.subtopic}
-                                                    </Tag>
-                                                )}
-                                                {(hasValue(course.theoryCredits) || hasValue(course.practicalCredits)) && (
-                                                    <div style={{ marginTop: 8 }}>
-                                                        {hasValue(course.theoryCredits) && (
-                                                            <Tag>Lý thuyết: {course.theoryCredits} TC</Tag>
-                                                        )}
-                                                        {hasValue(course.practicalCredits) && (
-                                                            <Tag>Thực hành: {course.practicalCredits} TC</Tag>
-                                                        )}
-                                                    </div>
-                                                )}
-                                                {hasValue(course.totalCredits) && (
-                                                    <div style={{ marginTop: 4 }}>
-                                                        <strong>Tổng: {course.totalCredits} tín chỉ</strong>
-                                                    </div>
-                                                )}
-                                            </div>
-                                        }
-                                    />
+                                    {/* Tên môn hiện đầy đủ, xuống dòng thay vì cắt "..." */}
+                                    <Typography.Text strong style={{ fontSize: 15, lineHeight: 1.4, whiteSpace: 'normal', overflowWrap: 'anywhere' }}>
+                                        {course.courseName}
+                                    </Typography.Text>
+                                    {course.subtopic && (
+                                        <div>
+                                            <Tag color="blue" style={{ whiteSpace: 'normal', overflowWrap: 'anywhere', marginInlineEnd: 0 }}>
+                                                Chủ đề: {course.subtopic}
+                                            </Tag>
+                                        </div>
+                                    )}
+                                    {(hasValue(course.theoryCredits) || hasValue(course.practicalCredits)) && (
+                                        <div>
+                                            {hasValue(course.theoryCredits) && (
+                                                <Tag>Lý thuyết: {course.theoryCredits} TC</Tag>
+                                            )}
+                                            {hasValue(course.practicalCredits) && (
+                                                <Tag>Thực hành: {course.practicalCredits} TC</Tag>
+                                            )}
+                                        </div>
+                                    )}
+                                    {hasValue(course.totalCredits) && (
+                                        <strong>Tổng: {course.totalCredits} tín chỉ</strong>
+                                    )}
+                                    <Typography.Text type="secondary" style={{ marginTop: 'auto', fontSize: 12 }}>
+                                        <PlusCircleOutlined /> Nhấn để chọn môn
+                                    </Typography.Text>
                                 </Card>
                             </List.Item>
                         )}

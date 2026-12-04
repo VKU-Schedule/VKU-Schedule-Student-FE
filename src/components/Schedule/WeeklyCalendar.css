@@ -63,22 +63,34 @@
     min-height: 70px;
 }
 
-/* Schedule Cell */
-.schedule-cell {
-    padding: 6px;
-    transition: all 0.2s ease;
+/* Schedule Cell: ô chứa một lớp hoặc một cụm lớp trùng tiết */
+.calendar-table tbody td.schedule-cell {
+    padding: 4px;
+    background: white;
+    vertical-align: top;
+}
+
+/* Cụm lớp trùng tiết: các lớp nằm song song theo làn */
+.schedule-cluster {
+    position: relative;
+    width: 100%;
+}
+
+.schedule-event-slot {
+    display: flex;
     position: relative;
 }
 
-.schedule-cell:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    z-index: 10;
+.schedule-event-slot.stacked {
+    position: absolute;
+    padding: 1px 2px;
 }
 
-.schedule-cell .cell-content {
+.schedule-event {
+    flex: 1;
+    min-width: 0;
+    position: relative;
     color: white;
-    height: 100%;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -86,148 +98,118 @@
     text-align: center;
     padding: 10px 8px;
     border-radius: 8px;
-    background: inherit;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    transition: all 0.2s ease;
+}
+
+.schedule-event:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    z-index: 10;
+}
+
+.schedule-event-slot.stacked .schedule-event {
+    padding: 6px 4px;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+}
+
+.schedule-cluster.lanes-2 .course-name,
+.schedule-cluster.lanes-3 .course-name {
+    font-size: 12px;
+    margin-bottom: 2px;
+}
+
+.schedule-cluster.lanes-2 .class-info,
+.schedule-cluster.lanes-2 .room-info,
+.schedule-cluster.lanes-3 .class-info,
+.schedule-cluster.lanes-3 .room-info {
+    font-size: 10px;
+    margin-bottom: 2px;
+}
+
+.schedule-cluster.lanes-3 .instructor-info {
+    display: none;
 }
 
 /* Course Colors - Extended Palette (15 colors) */
-.schedule-cell.color-0 {
+.schedule-event.color-0 {
     background-color: #2d5d2a; /* Dark Green */
 }
 
-.schedule-cell.color-0 .cell-content {
-    background-color: #2d5d2a;
-}
-
-.schedule-cell.color-1 {
+.schedule-event.color-1 {
     background-color: #5d3c2a; /* Dark Brown */
 }
 
-.schedule-cell.color-1 .cell-content {
-    background-color: #5d3c2a;
-}
-
-.schedule-cell.color-2 {
+.schedule-event.color-2 {
     background-color: #2d3d5d; /* Navy Blue */
 }
 
-.schedule-cell.color-2 .cell-content {
-    background-color: #2d3d5d;
-}
-
-.schedule-cell.color-3 {
+.schedule-event.color-3 {
     background-color: #2a3b5d; /* Dark Blue */
 }
 
-.schedule-cell.color-3 .cell-content {
-    background-color: #2a3b5d;
-}
-
-.schedule-cell.color-4 {
+.schedule-event.color-4 {
     background-color: #5d2a2a; /* Dark Red */
 }
 
-.schedule-cell.color-4 .cell-content {
-    background-color: #5d2a2a;
-}
-
-.schedule-cell.color-5 {
+.schedule-event.color-5 {
     background-color: #4a5d2a; /* Olive Green */
 }
 
-.schedule-cell.color-5 .cell-content {
-    background-color: #4a5d2a;
-}
-
-.schedule-cell.color-6 {
+.schedule-event.color-6 {
     background-color: #5d2a4a; /* Dark Magenta */
 }
 
-.schedule-cell.color-6 .cell-content {
-    background-color: #5d2a4a;
-}
-
-.schedule-cell.color-7 {
+.schedule-event.color-7 {
     background-color: #2a5d5d; /* Dark Teal */
 }
 
-.schedule-cell.color-7 .cell-content {
-    background-color: #2a5d5d;
-}
-
-.schedule-cell.color-8 {
+.schedule-event.color-8 {
     background-color: #5d4a2a; /* Dark Orange */
 }
 
-.schedule-cell.color-8 .cell-content {
-    background-color: #5d4a2a;
-}
-
-.schedule-cell.color-9 {
+.schedule-event.color-9 {
     background-color: #3d2a5d; /* Dark Purple */
 }
 
-.schedule-cell.color-9 .cell-content {
-    background-color: #3d2a5d;
-}
-
-.schedule-cell.color-10 {
+.schedule-event.color-10 {
     background-color: #2a4a5d; /* Steel Blue */
 }
 
-.schedule-cell.color-10 .cell-content {
-    background-color: #2a4a5d;
-}
-
-.schedule-cell.color-11 {
+.schedule-event.color-11 {
     background-color: #5d2a3d; /* Dark Rose */
 }
 
-.schedule-cell.color-11 .cell-content {
-    background-color: #5d2a3d;
-}
-
-.schedule-cell.color-12 {
+.schedule-event.color-12 {
     background-color: #3d5d2a; /* Forest Green */
 }
 
-.schedule-cell.color-12 .cell-content {
-    background-color: #3d5d2a;
-}
-
-.schedule-cell.color-13 {
+.schedule-event.color-13 {
     background-color: #5d3d2a; /* Rust Brown */
 }
 
-.schedule-cell.color-13 .cell-content {
-    background-color: #5d3d2a;
-}
-
-.schedule-cell.color-14 {
+.schedule-event.color-14 {
     background-color: #2a3d5d; /* Deep Blue */
 }
 
-.schedule-cell.color-14 .cell-content {
-    background-color: #2a3d5d;
-}
-
 /* States */
-.schedule-cell.confirmed {
+.schedule-event.confirmed {
     opacity: 1;
 }
 
-.schedule-cell.preview {
+.schedule-event.preview {
     opacity: 0.65;
 }
 
-.schedule-cell.conflict {
-    position: relative;
+.schedule-event.conflict {
     border: 3px solid #ff5252 !important;
     box-shadow: 0 0 0 2px rgba(255, 82, 82, 0.3) !important;
     opacity: 0.5 !important;
     cursor: not-allowed !important;
 }
 
-.schedule-cell.conflict::before {
+.schedule-event.conflict::before {
     content: '';
     position: absolute;
     top: 0;
@@ -245,26 +227,25 @@
     z-index: 1;
 }
 
-.schedule-cell.conflict .cell-content {
+.schedule-event.conflict > * {
     position: relative;
     z-index: 2;
     filter: grayscale(30%);
 }
 
-.schedule-cell.conflict:hover {
+.schedule-event.conflict:hover {
     transform: none !important;
     box-shadow: 0 0 0 2px rgba(255, 82, 82, 0.3) !important;
 }
 
 /* Failed state (for MyScheduleCalendar) */
-.schedule-cell.failed {
-    position: relative;
+.schedule-event.failed {
     border: 3px solid #ff4d4f !important;
     box-shadow: 0 0 0 2px rgba(255, 77, 79, 0.3) !important;
     opacity: 0.75 !important;
 }
 
-.schedule-cell.failed::before {
+.schedule-event.failed::before {
     content: '';
     position: absolute;
     top: 0;
@@ -282,7 +263,7 @@
     z-index: 1;
 }
 
-.schedule-cell.failed .cell-content {
+.schedule-event.failed > * {
     position: relative;
     z-index: 2;
 }
