@@ -1,0 +1,289 @@
+/* Trang Lịch của tôi: cùng ngôn ngữ với Trang chủ (hero gradient, card pastel viền trái) */
+
+.ms-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 24px 28px;
+    margin-bottom: 20px;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(135deg, var(--vku-red) 0%, var(--vku-navy) 100%);
+    color: white;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+.ms-hero h1 {
+    margin: 0;
+    color: white;
+    font-size: 26px;
+    font-weight: 700;
+}
+
+.ms-hero-sub {
+    margin-top: 4px;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 14px;
+}
+
+.ms-hero .ant-btn.ms-hero-btn {
+    background: white !important;
+    border-color: white !important;
+    color: var(--vku-red) !important;
+    font-weight: 600;
+}
+
+.ms-hero .ant-btn.ms-hero-btn:hover {
+    background: var(--vku-red-50) !important;
+}
+
+/* Card chung của trang: bỏ padding của .vku-card để antd Card tự lo */
+.ms-panel.vku-card {
+    padding: 0;
+    margin-bottom: 0;
+    border: none;
+}
+
+.ms-count {
+    display: inline-flex;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 8px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: var(--vku-red-50);
+    color: var(--vku-red);
+    font-weight: 700;
+    font-size: 12px;
+}
+
+/* Sidebar: lịch đã lưu */
+/* Trong sidebar (280px) là 1 cột; khi xếp chồng trên màn hẹp thì chia nhiều cột */
+.ms-saved-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 10px;
+}
+
+.ms-saved-item {
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--divider);
+    border-left: 4px solid transparent;
+    background: white;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+    outline: none;
+}
+
+.ms-saved-item:hover,
+.ms-saved-item:focus-visible {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+}
+
+.ms-saved-item.selected {
+    background: var(--vku-red-50);
+    border-color: var(--vku-red-100);
+    border-left-color: var(--vku-red);
+}
+
+.ms-saved-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-weight: 600;
+    color: var(--text-dark);
+}
+
+.ms-saved-title .ant-tag {
+    margin-inline-end: 0;
+}
+
+.ms-saved-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--text-medium);
+}
+
+.ms-saved-meta .ant-tag {
+    margin-inline-end: 0;
+}
+
+.ms-saved-date {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--text-light);
+}
+
+.ms-saved-prompt {
+    margin-top: 6px;
+    font-size: 12px;
+    font-style: italic;
+    color: var(--text-medium);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Khu chi tiết */
+.ms-summary-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.ms-summary-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--vku-navy);
+}
+
+.ms-summary-year {
+    color: var(--text-medium);
+    font-weight: 500;
+}
+
+.ms-summary-sub {
+    margin-top: 6px;
+    font-size: 13px;
+    color: var(--text-light);
+}
+
+.ms-summary-sub .ant-tag {
+    margin-inline-end: 0;
+}
+
+.ms-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.ms-stat {
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--accent) 8%, white);
+    border-left: 4px solid var(--accent);
+}
+
+.ms-stat.wide {
+    grid-column: span 2;
+}
+
+.ms-stat-label {
+    font-size: 12px;
+    color: var(--text-medium);
+}
+
+.ms-stat-value {
+    margin-top: 4px;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1.2;
+}
+
+.ms-days {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding-top: 2px;
+}
+
+.ms-day {
+    padding: 1px 6px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #b0b0b0;
+    background: white;
+    border: 1px dashed #d9d9d9;
+}
+
+.ms-day.on {
+    color: white;
+    background: var(--accent);
+    border: 1px solid var(--accent);
+}
+
+.ms-prompt {
+    margin-top: 16px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: var(--vku-navy-50);
+    border-left: 4px solid var(--vku-navy);
+}
+
+.ms-prompt-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--vku-navy);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.ms-prompt-text {
+    margin-top: 4px;
+    color: var(--text-dark);
+    font-style: italic;
+    white-space: pre-wrap;
+}
+
+.ms-section-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 24px 0 12px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-dark);
+}
+
+.ms-section-title .anticon {
+    color: var(--vku-red);
+}
+
+/* Bảng lớp */
+.ms-class-course {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.course-swatch {
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
+    border-radius: 4px;
+}
+
+.ms-class-subtopic {
+    font-size: 12px;
+    color: var(--text-light);
+}
+
+.ms-class-table .ant-table-thead > tr > th {
+    background: var(--vku-navy-50);
+    color: var(--vku-navy);
+    font-weight: 600;
+}
+
+/* Trạng thái trống */
+.ms-empty {
+    text-align: center;
+    padding: 56px 24px;
+}
+
+.ms-empty .empty-state-icon {
+    margin-bottom: 16px;
+}

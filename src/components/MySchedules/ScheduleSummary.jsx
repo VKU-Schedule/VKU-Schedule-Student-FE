@@ -1,0 +1,78 @@
+import { Button, Dropdown, Space } from 'antd'
+import { DeleteOutlined, EyeOutlined, MoreOutlined, MessageOutlined } from '@ant-design/icons'
+import dayjs from 'dayjs'
+import { DAYS } from '../Schedule/TimetableGrid'
+import { DAY_SHORT, summarizeSchedule } from '../../utils/scheduleStats'
+import { ScheduleKindTag } from './SavedScheduleList'
+
+const Stat = ({ label, value, accent, wide }) => (
+    <div className={`ms-stat${wide ? ' wide' : ''}`} style={{ '--accent': accent }}>
+        <div className="ms-stat-label">{label}</div>
+        <div className="ms-stat-value">{value}</div>
+    </div>
+)
+
+// Tiêu đề + hành động + thống kê + yêu cầu đã dùng của lịch đang chọn
+const ScheduleSummary = ({ saved, onEdit, onDelete }) => {
+    const { courseCount, sessionCount, periodCount, days } = summarizeSchedule(saved.scheduleData)
+
+    return (
+        <div className="ms-summary">
+            <div className="ms-summary-head">
+                <div>
+                    <div className="ms-summary-title">
+                        {saved.semesterName || 'Lịch học'}
+                        {saved.academicYear && <span className="ms-summary-year"> · {saved.academicYear}</span>}
+                    </div>
+                    <Space size={8} className="ms-summary-sub">
+                        <ScheduleKindTag saved={saved} />
+                        <span>Tạo lúc {dayjs(saved.createdAt).format('HH:mm DD/MM/YYYY')}</span>
+                    </Space>
+                </div>
+                <Space>
+                    <Button type="primary" icon={<EyeOutlined />} onClick={onEdit}>
+                        Sửa lỗi đăng ký
+                    </Button>
+                    <Dropdown
+                        trigger={['click']}
+                        menu={{
+                            items: [{ key: 'delete', danger: true, icon: <DeleteOutlined />, label: 'Xoá lịch' }],
+                            onClick: ({ key }) => key === 'delete' && onDelete()
+                        }}
+                    >
+                        <Button icon={<MoreOutlined />} aria-label="Thêm" />
+                    </Dropdown>
+                </Space>
+            </div>
+
+            <div className="ms-stats">
+                <Stat label="Số môn" value={courseCount} accent="var(--vku-red)" />
+                <Stat label="Buổi / tuần" value={sessionCount} accent="var(--vku-navy)" />
+                <Stat label="Tiết / tuần" value={periodCount} accent="#d48806" />
+                <Stat
+                    wide
+                    label="Ngày học"
+                    accent="#389e0d"
+                    value={
+                        <div className="ms-days">
+                            {DAYS.map((d) => (
+                                <span key={d} className={`ms-day${days.includes(d) ? ' on' : ''}`} title={d}>
+                                    {DAY_SHORT[d]}
+                                </span>
+                            ))}
+                        </div>
+                    }
+                />
+            </div>
+
+            {saved.prompt && (
+                <div className="ms-prompt">
+                    <div className="ms-prompt-label"><MessageOutlined /> Yêu cầu khi xếp lịch</div>
+                    <div className="ms-prompt-text">{saved.prompt}</div>
+                </div>
+            )}
+        </div>
+    )
+}
+
+export default ScheduleSummary
