@@ -67,25 +67,10 @@ export const jobErrorAsAxios = (job) => {
     })
 }
 
-// ---- Ràng buộc đã hiểu (result.constraints của Scheduling Service) ----
-
-const ATTRIBUTE_LABELS = {
-    course: 'môn',
-    class_group: 'nhóm lớp',
-    teacher: 'giảng viên',
-    language: 'ngôn ngữ',
-    day: 'thứ',
-    session: 'buổi',
-    periods: 'tiết',
-    start_period: 'tiết bắt đầu',
-    end_period: 'tiết kết thúc',
-    start_time: 'giờ bắt đầu',
-    end_time: 'giờ kết thúc',
-    duration: 'số tiết/buổi',
-    area: 'khu',
-    room: 'phòng',
-    review: 'đánh giá giảng viên'
-}
+// ---- Ràng buộc (JSON v2 của Scheduling Service) -> câu tiếng Việt ----
+// result.constraints[] = {id, kind, level, weight, source}; source là ràng buộc gốc do model sinh,
+// cùng dạng với parsed_prompt.constraints[]. Giá trị là dạng bề mặt: chuỗi, số, list (HOẶC)
+// hoặc khoảng {min, max} (VKU-Schedule-SERVER-NSGA2/docs/specs/json_v2/llm-guide.md).
 
 const METRIC_LABELS = {
     subjects_per_day: 'Số môn mỗi ngày',
@@ -96,75 +81,92 @@ const METRIC_LABELS = {
     study_days: 'Số ngày đi học trong tuần'
 }
 
-const RELATION_LABELS = {
-    same_day: 'học chung một ngày',
-    different_day: 'học khác ngày',
-    before: 'học theo thứ tự trong ngày'
-}
-
 export const LEVEL_META = {
     must: { label: 'Bắt buộc', color: 'red' },
     high: { label: 'Rất quan trọng', color: 'orange' },
     normal: { label: 'Bình thường', color: 'default' }
 }
 
-const SENTIMENT_LABELS = { positive: 'tích cực', negative: 'tiêu cực' }
+const isRange = (value) => value !== null && typeof value === 'object' && !Array.isArray(value)
+    && ('min' in value || 'max' in value)
+const has = (value) => value !== undefined && value !== null && value !== ''
 
-// Khoảng (thuộc tính dạng RANGE) là [[a, b], ...]; tập giá trị / tiết là list phẳng
-const formatRange = ([low, high]) => {
-    if (low === high) return String(low)
-    if (low === null || low === undefined) return `≤ ${high}`
-    if (high === null || high === undefined) return `≥ ${low}`
-    return `${low}–${high}`
+// Thêm tiền tố khi giá trị chưa có sẵn: "Sơn" -> "giảng viên Sơn", "thầy Sơn" giữ nguyên
+const withPrefix = (prefix, skip = new RegExp(`^${prefix}\\b`, 'i')) => (value) => {
+    const text = String(value).trim()
+    return skip.test(text) ? text : `${prefix} ${text}`
 }
 
-const formatValue = (value) => {
-    if (Array.isArray(value)) {
-        if (value.length > 0 && value.every(Array.isArray)) return value.map(formatRange).join(', ')
-        return value.map(formatValue).join(', ')
+// Khoảng {min, max} hoặc một giá trị. unit đứng trước số ("tiết "), single đứng trước giá trị đơn ("lúc ")
+const rangeText = (value, { unit = '', single = '', from = 'từ', fromEnd = ' trở đi', to = 'không muộn hơn' } = {}) => {
+    if (isRange(value)) {
+        const { min, max } = value
+        if (has(min) && has(max)) return min === max ? `${single}${unit}${min}` : `${unit}${min}–${max}`
+        if (has(min)) return `${from} ${unit}${min}${fromEnd}`
+        if (has(max)) return `${to} ${unit}${max}`
+        return ''
     }
-    if (value && typeof value === 'object') {
-        if (value.phrase) {
-            const sentiment = SENTIMENT_LABELS[value.sentiment]
-            return `"${value.phrase}"${sentiment ? ` (${sentiment})` : ''}`
-        }
-        return JSON.stringify(value)
-    }
-    return String(value)
+    if (Array.isArray(value)) return `${unit}${value.join(', ')}`
+    return `${single}${unit}${value}`
 }
 
-export const formatFilter = (filter) => Object.entries(filter || {})
-    .map(([key, value]) => `${ATTRIBUTE_LABELS[key] || key} ${formatValue(value)}`)
+// Thuộc tính dạng tập giá trị: list là HOẶC
+const anyOf = (format) => (value) => (Array.isArray(value) ? value : [value]).map(format).join(' hoặc ')
+
+const ATTRIBUTE_TEXT = {
+    course: anyOf(withPrefix('môn')),
+    class_group: anyOf((v) => `nhóm ${String(v).replace(/^\s*nhóm\s*/i, '')}`),
+    teacher: anyOf(withPrefix('giảng viên', /^(giảng viên|gv|thầy|cô)\b/i)),
+    language: anyOf(withPrefix('lớp')),
+    day: anyOf((v) => String(v)),
+    session: anyOf(withPrefix('buổi')),
+    periods: (v) => rangeText(v, { unit: 'tiết ' }),
+    start_period: (v) => `bắt đầu ${rangeText(v, { unit: 'tiết ' })}`,
+    end_period: (v) => `kết thúc ${rangeText(v, { unit: 'tiết ' })}`,
+    start_time: (v) => `bắt đầu ${rangeText(v, { single: 'lúc ' })}`,
+    end_time: (v) => `kết thúc ${rangeText(v, { single: 'lúc ' })}`,
+    duration: (v) => `lớp dài ${rangeText(v, { fromEnd: ' tiết trở lên', to: 'tối đa' })}${isRange(v) && !has(v.max) ? '' : ' tiết'}`,
+    area: anyOf(withPrefix('khu')),
+    room: anyOf(withPrefix('phòng')),
+    review: (v) => `“${v?.phrase ?? ''}” (theo đánh giá)`
+}
+
+const formatFilter = (filter) => Object.entries(filter || {})
+    .map(([key, value]) => (ATTRIBUTE_TEXT[key] ? ATTRIBUTE_TEXT[key](value) : `${key} ${JSON.stringify(value)}`))
     .join(', ')
 
-/** Một ràng buộc đã chuẩn hoá -> câu tiếng Việt ngắn */
-export const describeConstraint = (constraint) => {
-    if (!constraint) return ''
-    let text
-    switch (constraint.kind) {
-        case 'prefer':
-            text = `Ưu tiên ${formatFilter(constraint.condition)}`
-            break
-        case 'avoid':
-            text = `Tránh ${formatFilter(constraint.condition)}`
-            break
-        case 'limit': {
-            const bounds = [
-                constraint.min !== undefined && constraint.min !== null && `tối thiểu ${constraint.min}`,
-                constraint.max !== undefined && constraint.max !== null && `tối đa ${constraint.max}`
-            ].filter(Boolean).join(', ')
-            text = `${METRIC_LABELS[constraint.metric] || constraint.metric}: ${bounds}`
-            break
-        }
-        case 'relation':
-            text = `${(constraint.courses || []).join(', ')}: ${RELATION_LABELS[constraint.relation] || constraint.relation}`
-            break
-        default:
-            text = JSON.stringify(constraint.source || constraint)
-    }
-    const scope = formatFilter(constraint.scope)
-    if (scope) text += ` (áp dụng cho ${scope})`
-    const exclude = (constraint.exclude || []).map(formatFilter).filter(Boolean)
-    if (exclude.length) text += ` — trừ ${exclude.join('; ')}`
-    return text
+const joinCourses = (courses, last = ' và ') => {
+    const list = (courses || []).map(String)
+    return list.length <= 1 ? list.join('') : `${list.slice(0, -1).join(', ')}${last}${list[list.length - 1]}`
 }
+
+const RELATION_TEXT = {
+    same_day: (courses) => `${joinCourses(courses)} học chung một ngày`,
+    different_day: (courses) => `${joinCourses(courses)} học ở các ngày khác nhau`,
+    before: (courses) => `Trong cùng một ngày, học ${(courses || []).join(' trước ')}`
+}
+
+const limitText = ({ limit, min, max }) => {
+    const label = METRIC_LABELS[limit] || limit
+    if (has(min) && has(max)) return `${label}: ${min === max ? `đúng ${min}` : `từ ${min} đến ${max}`}`
+    if (has(max)) return `${label}: tối đa ${max}`
+    if (has(min)) return `${label}: tối thiểu ${min}`
+    return label
+}
+
+/** Một ràng buộc JSON v2 gốc (hoặc chuỗi unsupported) -> câu tiếng Việt ngắn */
+export const describeSource = (source) => {
+    if (typeof source === 'string') return source
+    if (!source || typeof source !== 'object') return ''
+    let text
+    if (source.prefer) text = `Ưu tiên ${formatFilter(source.prefer)}`
+    else if (source.avoid) text = `Tránh ${formatFilter(source.avoid)}`
+    else if (source.limit) text = limitText(source)
+    else if (source.relation) text = (RELATION_TEXT[source.relation] || ((c) => `${joinCourses(c)}: ${source.relation}`))(source.courses)
+    else return JSON.stringify(source)
+    const scope = formatFilter(source.scope)
+    return scope ? `${text} (áp dụng cho ${scope})` : text
+}
+
+/** Một phần tử result.constraints -> câu tiếng Việt ngắn */
+export const describeConstraint = (constraint) => describeSource(constraint?.source ?? constraint)

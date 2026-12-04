@@ -4,7 +4,7 @@ import { Card, Button, Empty, Space, Modal, Row, Col, message } from 'antd'
 import { CalendarOutlined, PlusOutlined, UnorderedListOutlined } from '@ant-design/icons'
 import { studentAPI } from '../services/api'
 import { isDetachedError, useSchedulingJobs } from '../contexts/SchedulingJobsContext'
-import { mapScheduleOptions, scheduleNotices, schedulingErrorMessage, toPinned, toSchedulingCourses } from '../utils/scheduleMapper'
+import { infeasibleReasons, mapScheduleOptions, scheduleAnalysis, schedulingErrorMessage, toPinned, toSchedulingCourses } from '../utils/scheduleMapper'
 import { useAuth } from '../contexts/AuthContext'
 import MyScheduleCalendar from '../components/Schedule/MyScheduleCalendar'
 import OptimizationModal from '../components/Schedule/OptimizationModal'
@@ -12,19 +12,9 @@ import EditScheduleModal from '../components/Schedule/EditScheduleModal'
 import SavedScheduleList from '../components/MySchedules/SavedScheduleList'
 import ScheduleSummary from '../components/MySchedules/ScheduleSummary'
 import ClassListTable from '../components/MySchedules/ClassListTable'
+import { parsedPromptObject } from '../utils/scheduleStats'
 import './MySchedules.css'
 import { getErrorMessage } from '../services/httpClient'
-
-// User Service lưu parsedPrompt dạng chuỗi JSON nhưng nhận vào là object (Map): đổi lại trước khi gửi
-const parsedPromptObject = (value) => {
-    if (!value) return null
-    if (typeof value !== 'string') return value
-    try {
-        return JSON.parse(value)
-    } catch {
-        return null
-    }
-}
 
 const MySchedules = () => {
     const { user } = useAuth()
@@ -43,7 +33,7 @@ const MySchedules = () => {
     const [optimizedSchedules, setOptimizedSchedules] = useState([])
     const [selectedOptimizedSchedule, setSelectedOptimizedSchedule] = useState(null)
     const [optimizing, setOptimizing] = useState(false)
-    const [optimizationNotices, setOptimizationNotices] = useState(null)
+    const [optimizationAnalysis, setOptimizationAnalysis] = useState(null)
     const [optimizedParsedPrompt, setOptimizedParsedPrompt] = useState(null) // parsed_prompt của lần xếp lại
     const [jobProgress, setJobProgress] = useState(null) // trạng thái job xếp lại đang chờ
     const { runJob } = useSchedulingJobs()
@@ -280,11 +270,11 @@ const MySchedules = () => {
         }
 
         // Get saved ORIGINAL prompt from schedule (not parsedPrompt JSON)
-        const savedPrompt = selectedSchedule.prompt || 'Tối ưu hóa lịch học với ít ngày học nhất, tránh trùng lịch'
+        const savedPrompt = selectedSchedule.prompt || 'Tôi muốn đi học ít ngày nhất'
 
         // Open optimization modal with saved prompt
         setOptimizedSchedules([])
-        setOptimizationNotices(null)
+        setOptimizationAnalysis(null)
         setOptimizedParsedPrompt(null)
         setOptimizationModalVisible(true)
         setOptimizationPrompt(savedPrompt)
@@ -342,14 +332,14 @@ const MySchedules = () => {
 
             // Kết quả đã gồm cả lớp được ghim -> là lịch hoàn chỉnh
             const convertedSchedules = mapScheduleOptions(result)
-            setOptimizationNotices(scheduleNotices(result))
+            setOptimizationAnalysis(scheduleAnalysis(result))
             setOptimizedParsedPrompt(result.parsed_prompt || null)
 
             if (convertedSchedules.length > 0) {
                 setOptimizedSchedules(convertedSchedules)
                 message.success(`Đã tìm thấy ${convertedSchedules.length} phương án tối ưu`)
             } else {
-                const reasons = scheduleNotices(result).infeasible
+                const reasons = infeasibleReasons(result)
                 message.warning(reasons.length ? `Không tìm thấy phương án: ${reasons.join('; ')}` : 'Không tìm thấy phương án tối ưu nào')
             }
         } catch (error) {
@@ -426,7 +416,7 @@ const MySchedules = () => {
             setModalVisible(false)
             setFailedClasses([])
             setOptimizedSchedules([])
-            setOptimizationNotices(null)
+            setOptimizationAnalysis(null)
             setSelectedOptimizedSchedule(null)
 
             // Reload schedules
@@ -534,13 +524,13 @@ const MySchedules = () => {
                     setOptimizing(false)
                     setOptimizationModalVisible(false)
                     setOptimizedSchedules([])
-                    setOptimizationNotices(null)
+                    setOptimizationAnalysis(null)
                     setSelectedOptimizedSchedule(null)
                 }}
                 optimizing={optimizing}
                 jobProgress={jobProgress}
                 optimizedSchedules={optimizedSchedules}
-                notices={optimizationNotices}
+                analysis={optimizationAnalysis}
                 selectedOptimizedSchedule={selectedOptimizedSchedule}
                 onSelectOptimizedSchedule={handleSelectOptimizedSchedule}
                 onApplyOptimizedSchedule={handleApplyOptimizedSchedule}

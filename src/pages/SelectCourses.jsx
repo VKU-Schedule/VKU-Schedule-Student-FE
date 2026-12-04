@@ -7,7 +7,7 @@ import CourseSearch from '../components/Course/CourseSearch'
 import AutoScheduleModal from '../components/Schedule/AutoScheduleModal'
 import SaveScheduleModal from '../components/Schedule/SaveScheduleModal'
 import { formatCourseName } from '../utils/courseUtils'
-import { mapScheduleOptions, scheduleNotices, schedulingErrorMessage, toSchedulingCourses } from '../utils/scheduleMapper'
+import { infeasibleReasons, mapScheduleOptions, scheduleAnalysis, schedulingErrorMessage, toSchedulingCourses } from '../utils/scheduleMapper'
 import { isDetachedError, useSchedulingJobs } from '../contexts/SchedulingJobsContext'
 import { useSaveSchedule } from '../hooks/useSaveSchedule'
 
@@ -21,7 +21,7 @@ const SelectCourses = () => {
     const [currentStep, setCurrentStep] = useState(0)
 
     // Step 1: Preferences/Prompt
-    const [prompt, setPrompt] = useState('Tối ưu hóa lịch học với ít ngày học nhất, tránh trùng lịch')
+    const [prompt, setPrompt] = useState('Tôi muốn đi học ít ngày nhất')
 
     // Step 2: Weights
     const [weights, setWeights] = useState({
@@ -38,7 +38,7 @@ const SelectCourses = () => {
     const [optimizedSchedules, setOptimizedSchedules] = useState([])
     const [selectedScheduleIndex, setSelectedScheduleIndex] = useState(null)
     const [parsedPrompt, setParsedPrompt] = useState(null) // Store parsed_prompt from API
-    const [notices, setNotices] = useState(null) // unsupported / warnings / infeasible từ API
+    const [analysis, setAnalysis] = useState(null) // constraints / unsupported / warnings / infeasible từ API
 
     const [jobProgress, setJobProgress] = useState(null) // trạng thái job xếp lịch đang chờ
     // Huỷ việc chờ job khi đóng modal / rời trang (job vẫn chạy, xong sẽ có thông báo)
@@ -88,7 +88,7 @@ const SelectCourses = () => {
 
         // Reset states and open modal
         setCurrentStep(0)
-        setPrompt('Tối ưu hóa lịch học với ít ngày học nhất, tránh trùng lịch')
+        setPrompt('Tôi muốn đi học ít ngày nhất')
         setWeights({
             teacher: 3,
             classGroup: 3,
@@ -98,7 +98,7 @@ const SelectCourses = () => {
             room: 3
         })
         setOptimizedSchedules([])
-        setNotices(null)
+        setAnalysis(null)
         setSelectedScheduleIndex(null)
         setAutoScheduleModalVisible(true)
     }
@@ -157,7 +157,7 @@ const SelectCourses = () => {
             console.log('Scheduling result:', result)
 
             const convertedSchedules = mapScheduleOptions(result)
-            setNotices(scheduleNotices(result))
+            setAnalysis(scheduleAnalysis(result))
             // parsed_prompt (JSON v2, đã điền review) được lưu kèm lịch để xếp lại sau này
             setParsedPrompt(result.parsed_prompt || null)
 
@@ -166,7 +166,7 @@ const SelectCourses = () => {
                 message.success(`Đã tìm thấy ${convertedSchedules.length} phương án tối ưu`)
                 setCurrentStep(3)
             } else {
-                const reasons = scheduleNotices(result).infeasible
+                const reasons = infeasibleReasons(result)
                 message.warning(reasons.length ? `Không tìm thấy phương án: ${reasons.join('; ')}` : 'Không tìm thấy phương án tối ưu nào')
                 setCurrentStep(1)
             }
@@ -389,7 +389,7 @@ const SelectCourses = () => {
                 jobProgress={jobProgress}
                 onOptimize={handleOptimize}
                 optimizedSchedules={optimizedSchedules}
-                notices={notices}
+                analysis={analysis}
                 selectedScheduleIndex={selectedScheduleIndex}
                 onSelectSchedule={setSelectedScheduleIndex}
                 onSave={handleOpenSaveModal}

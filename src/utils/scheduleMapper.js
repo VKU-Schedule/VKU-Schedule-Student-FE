@@ -74,12 +74,15 @@ export const mapScheduleOptions = (data) => (data?.schedules || []).map((option,
     }
 })
 
-// Những gì hệ thống không áp dụng được / cần báo cho sinh viên
-export const scheduleNotices = (data) => ({
-    unsupported: (data?.unsupported || []).map((u) => (u.reason ? `"${u.source}": ${u.reason}` : String(u.source))),
+// Yêu cầu đã áp dụng / chưa hỗ trợ / cảnh báo / lý do không xếp được (xem PromptAnalysis)
+export const scheduleAnalysis = (data) => ({
+    constraints: data?.constraints || [],
+    unsupported: data?.unsupported || [],
     warnings: data?.warnings || [],
-    infeasible: (data?.infeasible || []).map((i) => i.reason).filter(Boolean)
+    infeasible: data?.infeasible || []
 })
+
+export const infeasibleReasons = (data) => (data?.infeasible || []).map((i) => i.reason).filter(Boolean)
 
 // Mã lỗi của job xếp lịch có câu cố định (message của server thường là tiếng Anh / kỹ thuật)
 const JOB_ERROR_MESSAGES = {

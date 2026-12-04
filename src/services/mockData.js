@@ -366,8 +366,12 @@ export const mockUserSchedules = [
       mockSchedules[4], // CSDL lớp 2
       mockSchedules[6]  // Mạng lớp 1
     ]),
-    prompt: 'Ưu tiên buổi sáng, tránh thứ 7',
-    parsedPrompt: null,
+    prompt: 'Ưu tiên buổi sáng, rất muốn tránh thứ 7, học cùng lớp với bạn Nam',
+    parsedPrompt: JSON.stringify({
+      version: '2.0',
+      constraints: [{ prefer: { session: 'sáng' } }, { avoid: { day: 'thứ 7' }, level: 'high' }],
+      unsupported: ['học cùng lớp với bạn Nam']
+    }),
     createdAt: '2025-11-20T10:30:00'
   },
   {

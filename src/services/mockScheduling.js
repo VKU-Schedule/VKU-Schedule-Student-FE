@@ -71,20 +71,40 @@ const syntheticClasses = (course, seed) => [0, 1].map((i) => {
 
 const overlaps = (a, b) => a.day === b.day && a.periods.some((p) => b.periods.includes(p))
 
-// Constraint đã chuẩn hoá (dạng result.constraints của Scheduling Service) đoán từ prompt
+// result.constraints của Scheduling Service chỉ có {id, kind, level, weight, source};
+// source là ràng buộc JSON v2 do model sinh (cùng dạng parsed_prompt.constraints[])
+const MOCK_RULES = [
+  [/sáng/, { prefer: { session: 'sáng' } }, 2],
+  [/học buổi chiều|thích học chiều/, { prefer: { session: 'chiều' } }, 2],
+  [/thứ bảy|thứ 7|cuối tuần/, { avoid: { day: 'cuối tuần' }, level: 'high' }, 6],
+  [/ít ngày/, { limit: 'study_days', max: 3 }, 2],
+  [/khoảng trống/, { limit: 'gap_periods', max: 0 }, 1],
+  [/về trước 4 giờ|trước 16/, { prefer: { end_time: { max: '16:00' } } }, 3],
+  [/tối đa 2 môn/, { limit: 'subjects_per_day', max: 2 }, 2]
+]
+const KINDS = ['prefer', 'avoid', 'limit', 'relation']
+
+// Các vế model không biểu diễn được -> unsupported (server ghi lý do "LLM không ánh xạ được")
+const UNSUPPORTED_WORDS = /cùng (lớp )?(với )?bạn|máy lạnh|wifi|tín chỉ|online|trực tuyến|lịch thi|buổi tối|trùng lịch/
+
+const clauses = (prompt) => (prompt || '').split(/[,.;\n]+/).map((c) => c.trim()).filter(Boolean)
+
 const mockConstraints = (prompt) => {
-  const text = (prompt || '').toLowerCase()
-  const constraints = []
-  const add = (data) => constraints.push({ id: constraints.length, scope: {}, exclude: [], level: 'normal', weight: 2, source: {}, ...data })
-  if (text.includes('sáng')) add({ kind: 'prefer', condition: { periods: [1, 2, 3, 4, 5] }, source: { prefer: { session: 'sáng' } } })
-  if (text.includes('chiều')) add({ kind: 'prefer', condition: { periods: [6, 7, 8, 9, 10] }, source: { prefer: { session: 'chiều' } } })
-  if (text.includes('thứ bảy') || text.includes('thứ 7') || text.includes('cuối tuần')) {
-    add({ kind: 'avoid', condition: { day: ['Thứ Bảy', 'Chủ Nhật'] }, level: 'high', weight: 6, source: { avoid: { day: 'cuối tuần' }, level: 'high' } })
-  }
-  if (text.includes('ít ngày')) add({ kind: 'limit', metric: 'study_days', max: 3, source: { limit: 'study_days', max: 3 } })
-  if (text.includes('khoảng trống')) add({ kind: 'limit', metric: 'gap_periods', max: 0, source: { limit: 'gap_periods', max: 0 } })
-  return constraints
+  const supported = clauses(prompt).filter((c) => !UNSUPPORTED_WORDS.test(c.toLowerCase())).join(', ').toLowerCase()
+  return MOCK_RULES
+    .filter(([pattern]) => pattern.test(supported))
+    .map(([, source, weight], id) => ({
+      id,
+      kind: KINDS.find((k) => k in source),
+      level: source.level || 'normal',
+      weight,
+      source
+    }))
 }
+
+const mockUnsupported = (prompt) => clauses(prompt)
+  .filter((c) => UNSUPPORTED_WORDS.test(c.toLowerCase()))
+  .map((source) => ({ index: null, source, reason: 'LLM không ánh xạ được' }))
 
 const buildResult = (job, mockSchedules) => {
   const pinned = new Map((job.pinned || []).map((p) => [p.course, String(p.class_index)]))
@@ -117,16 +137,15 @@ const buildResult = (job, mockSchedules) => {
   }
 
   const constraints = mockConstraints(job.prompt)
-  const unsupported = (job.prompt || '').toLowerCase().includes('trùng lịch')
-    ? [{ index: constraints.length, source: 'tránh trùng lịch', reason: 'hệ thống luôn tránh trùng lịch, không cần nêu trong yêu cầu' }]
-    : []
+  const unsupported = mockUnsupported(job.prompt)
   return {
     version: '2.0',
     schedules: options.map((classes, i) => ({
       rank: i + 1,
       penalty: [0, 4, 9][i] ?? i * 5,
       hard_violations: 0,
-      violations: [],
+      // Phương án sau chưa đạt hết ràng buộc đầu tiên (để thấy "Chưa đạt")
+      violations: i > 0 && constraints.length ? [{ constraint_id: 0, amount: i, penalty: [0, 4, 9][i] ?? i * 5, hard: false }] : [],
       classes
     })),
     constraints,
@@ -135,7 +154,11 @@ const buildResult = (job, mockSchedules) => {
     infeasible: [],
     meta: { algorithm: 'cpsat', elapsed_ms: STEP_MS, courses: job.courses.length },
     prompt: job.prompt,
-    parsed_prompt: { version: '2.0', constraints: constraints.map((c) => c.source) },
+    parsed_prompt: {
+      version: '2.0',
+      constraints: constraints.map((c) => c.source),
+      ...(unsupported.length ? { unsupported: unsupported.map((u) => u.source) } : {})
+    },
     pipeline: { guardrail: { checked: !job.preferences_given }, request_id: job.id }
   }
 }

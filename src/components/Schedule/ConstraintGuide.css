@@ -1,0 +1,165 @@
+/* Hướng dẫn yêu cầu được hỗ trợ: cùng ngôn ngữ với trang (card pastel viền trái, biến trong theme.css) */
+
+.cg-card {
+    border: 1px solid var(--divider);
+    border-radius: var(--radius-md);
+    background: white;
+    padding: 12px 14px 4px;
+}
+
+.cg-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    color: var(--vku-navy);
+}
+
+.cg-header .anticon {
+    color: var(--vku-red);
+}
+
+.cg-tabs .ant-tabs-nav {
+    margin-bottom: 10px;
+}
+
+.cg-scroll {
+    overflow-y: auto;
+    padding-right: 4px;
+    padding-bottom: 8px;
+}
+
+.cg-ok {
+    color: #389e0d;
+}
+
+.cg-no {
+    color: var(--vku-red);
+}
+
+.cg-groups,
+.cg-tips,
+.cg-unsupported-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.cg-group {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: color-mix(in srgb, #389e0d 6%, white);
+    border-left: 4px solid #389e0d;
+}
+
+.cg-tips .cg-group {
+    background: var(--vku-navy-50);
+    border-left-color: var(--vku-navy);
+}
+
+.cg-group-title {
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 6px;
+}
+
+.cg-item + .cg-item {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--divider);
+}
+
+.cg-item-label {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-weight: 600;
+    color: var(--text-dark);
+    font-size: 13px;
+}
+
+.cg-item-label .ant-tag {
+    margin-inline-end: 0;
+}
+
+.cg-item-detail {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--text-medium);
+    margin-top: 2px;
+}
+
+.cg-examples {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+}
+
+.cg-example {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-style: italic;
+    color: var(--text-medium);
+    background: white;
+    border: 1px solid var(--divider);
+    text-align: left;
+    line-height: 1.5;
+}
+
+.cg-example.clickable {
+    font-style: normal;
+    color: var(--vku-navy);
+    border-color: var(--vku-navy-100);
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+.cg-example.clickable:hover,
+.cg-example.clickable:focus-visible {
+    background: var(--vku-navy-50);
+    border-color: var(--vku-navy);
+    outline: none;
+}
+
+.cg-unsupported {
+    display: flex;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--vku-red-50);
+    border-left: 4px solid var(--vku-red);
+}
+
+.cg-unsupported > .anticon {
+    margin-top: 3px;
+}
+
+.cg-unsupported-example {
+    font-size: 12px;
+    font-style: italic;
+    color: var(--text-dark);
+    margin-top: 2px;
+}
+
+.cg-always {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: color-mix(in srgb, #389e0d 6%, white);
+    border-left: 4px solid #389e0d;
+}
+
+.cg-always-icon {
+    color: #389e0d;
+}
+
+.cg-always ul {
+    margin: 6px 0 0;
+    padding-left: 20px;
+    font-size: 13px;
+    color: var(--text-medium);
+}
