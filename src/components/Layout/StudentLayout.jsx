@@ -81,7 +81,13 @@ const StudentLayout = () => {
                 collapsed={collapsed}
                 onCollapse={setCollapsed}
                 style={{
-                    background: 'var(--vku-navy)'
+                    background: 'var(--vku-navy)',
+                    // Giữ sidebar đứng yên khi cuộn nội dung
+                    position: 'sticky',
+                    top: 0,
+                    insetInlineStart: 0,
+                    height: '100vh',
+                    overflow: 'auto'
                 }}
             >
                 <div style={{
