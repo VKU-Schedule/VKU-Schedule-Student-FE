@@ -1,12 +1,14 @@
-import { Modal, Button, Space, Alert, Input, Tag, List, Card, Empty, Spin } from 'antd'
+import { Modal, Button, Space, Alert, Input, Tag, List, Card, Empty } from 'antd'
 import { ThunderboltOutlined } from '@ant-design/icons'
 import MyScheduleCalendar from './MyScheduleCalendar'
 import ScheduleNotices from './ScheduleNotices'
+import JobProgress from './JobProgress'
 
 const OptimizationModal = ({
     visible,
     onCancel,
     optimizing,
+    jobProgress,
     optimizedSchedules,
     notices,
     selectedOptimizedSchedule,
@@ -19,6 +21,14 @@ const OptimizationModal = ({
     selectedSchedule
 }) => {
     const getFooter = () => {
+        if (optimizing) {
+            // Job vẫn chạy khi đóng modal; xong sẽ có thông báo dẫn tới Lịch sử xếp lịch
+            return [
+                <Button key="close" onClick={onCancel}>
+                    Đóng, tiếp tục chạy nền
+                </Button>
+            ]
+        }
         if (optimizedSchedules.length > 0) {
             return [
                 <Button key="back" onClick={() => onSelectOptimizedSchedule(null)}>
@@ -66,15 +76,7 @@ const OptimizationModal = ({
             footer={getFooter()}
         >
             {optimizing ? (
-                <div style={{ textAlign: 'center', padding: '60px 0' }}>
-                    <Spin size="large" />
-                    <div style={{ marginTop: 16, fontSize: 16 }}>
-                        Đang tối ưu hóa lịch học (CP-SAT)... có thể mất tới vài phút
-                    </div>
-                    <div style={{ marginTop: 8, color: '#666' }}>
-                        Quá trình này có thể mất 30-60 giây
-                    </div>
-                </div>
+                <JobProgress job={jobProgress} extra="Giữ các lớp đã đăng ký thành công, xếp lại các môn còn lại" />
             ) : optimizedSchedules.length > 0 ? (
                 <div>
                     <Alert

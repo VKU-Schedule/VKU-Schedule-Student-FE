@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Outlet, useNavigate, useLocation } from 'react-router-dom'
-import { Layout, Menu, Avatar, Dropdown, Space } from 'antd'
+import { Layout, Menu, Avatar, Dropdown, Space, Badge } from 'antd'
 import {
     HomeOutlined,
     BookOutlined,
@@ -8,17 +8,20 @@ import {
     SaveOutlined,
     UserOutlined,
     LogoutOutlined,
-    CommentOutlined
+    CommentOutlined,
+    HistoryOutlined
 } from '@ant-design/icons'
 import { useAuth } from '../../contexts/AuthContext'
+import { SchedulingJobsProvider, useSchedulingJobs } from '../../contexts/SchedulingJobsContext'
 
 const { Header, Sider, Content } = Layout
 
-const StudentLayout = () => {
+const StudentLayoutContent = () => {
     const [collapsed, setCollapsed] = useState(false)
     const navigate = useNavigate()
     const location = useLocation()
     const { user, logout } = useAuth()
+    const { activeCount } = useSchedulingJobs()
 
     const menuItems = [
         {
@@ -42,11 +45,27 @@ const StudentLayout = () => {
             label: 'Lịch của tôi'
         },
         {
+            key: '/scheduling-history',
+            icon: <HistoryOutlined />,
+            label: (
+                <Space>
+                    Lịch sử xếp lịch
+                    {/* Số lần xếp lịch đang chạy nền */}
+                    <Badge count={activeCount} size="small" />
+                </Space>
+            )
+        },
+        {
             key: '/reviews',
             icon: <CommentOutlined />,
             label: 'Đánh giá môn học'
         }
     ]
+
+    // Trang con (vd. /scheduling-history/:id) vẫn sáng mục cha
+    const selectedKey = menuItems
+        .map((item) => item.key)
+        .find((key) => location.pathname === key || location.pathname.startsWith(`${key}/`)) || location.pathname
 
     const handleMenuClick = ({ key }) => {
         navigate(key)
@@ -106,7 +125,7 @@ const StudentLayout = () => {
                 <Menu
                     theme="dark"
                     mode="inline"
-                    selectedKeys={[location.pathname]}
+                    selectedKeys={[selectedKey]}
                     items={menuItems}
                     onClick={handleMenuClick}
                     style={{
@@ -161,5 +180,12 @@ const StudentLayout = () => {
         </Layout>
     )
 }
+
+// Theo dõi job xếp lịch chạy nền trên mọi trang của sinh viên
+const StudentLayout = () => (
+    <SchedulingJobsProvider>
+        <StudentLayoutContent />
+    </SchedulingJobsProvider>
+)
 
 export default StudentLayout

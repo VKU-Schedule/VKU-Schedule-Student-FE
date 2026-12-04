@@ -1,5 +1,5 @@
-import { mockAuthAPI, mockStudentAPI, mockSearchAPI } from './mockApi'
-import { clientTimeout, createClient, SCHEDULING_TIMEOUT_MS } from './httpClient'
+import { mockAuthAPI, mockStudentAPI, mockSearchAPI, mockSchedulingAPI } from './mockApi'
+import { createClient } from './httpClient'
 
 const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
 
@@ -7,9 +7,6 @@ const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
 const api = createClient()
 
 const searchApi = createClient()
-
-// Xếp lịch: Guardrail -> model -> SA -> Scheduling Service (CP-SAT); model chạy CPU nên gateway cho 180 s
-const schedulingApi = createClient({ timeout: clientTimeout(SCHEDULING_TIMEOUT_MS) })
 
 // Helper to switch between mock and real API
 const useMockOrReal = (mockFn, realFn) => {
@@ -131,14 +128,27 @@ export const searchAPI = {
   )()
 }
 
-// Scheduling API (Text Processing Service)
+// Scheduling API (Scheduling Service, chạy bất đồng bộ theo job).
+// Gửi job rồi hỏi trạng thái mỗi vài giây (SchedulingJobsContext); mọi request là request ngắn (timeout 30 s).
 export const schedulingAPI = {
-  // Xếp lịch mới. courses: [{name, sub_topic?}], prompt: yêu cầu tiếng Việt
-  schedule: (courses, prompt) => schedulingApi.post('/api/scheduling/schedule', { courses, prompt }),
+  // body: {type: "schedule"|"reschedule", courses: [{name, sub_topic?}], prompt, pinned?, preferences?}
+  // -> 202 {id, type, status: "queued", position, created_at}
+  submitJob: (body) => useMockOrReal(
+    () => mockSchedulingAPI.submitJob(body),
+    () => api.post('/api/scheduling/jobs', body)
+  )(),
 
-  // Xếp lại lịch khi có lớp đăng ký thất bại.
-  // body: {courses (tất cả môn), pinned: [{course, class_index}], prompt, preferences? (parsedPrompt đã lưu, khi prompt không đổi)}
-  reschedule: (body) => schedulingApi.post('/api/scheduling/reschedule', body)
+  // Job đầy đủ: trạng thái, bước, kết quả (result = response xếp lịch v2) hoặc lỗi
+  getJob: (id) => useMockOrReal(
+    () => mockSchedulingAPI.getJob(id),
+    () => api.get(`/api/scheduling/jobs/${encodeURIComponent(id)}`)
+  )(),
+
+  // Các lần xếp lịch của sinh viên đang đăng nhập, mới nhất trước: {items, total, page, size}
+  listJobs: ({ page = 0, size = 20 } = {}) => useMockOrReal(
+    () => mockSchedulingAPI.listJobs({ page, size }),
+    () => api.get('/api/scheduling/jobs', { params: { page, size } })
+  )()
 }
 
 export default api

@@ -27,16 +27,22 @@ Web application cho sinh viên xếp lịch học thông minh.
    - Xóa lịch
    - Hiển thị chi tiết
 
-5. **Xếp lịch tự động**
+5. **Xếp lịch tự động** (chạy nền)
    - Nhập yêu cầu bằng tiếng Việt (prompt)
-   - Gateway → Text Processing Service: Guardrail → model Qwen3 → SA + Review → Scheduling Service (CP-SAT)
+   - Gửi job tới Scheduling Service (qua gateway): Guardrail → model Qwen3 → SA → số liệu review → CP-SAT
+   - Hiện tiến độ thật: vị trí trong hàng đợi, bước đang chạy
+   - Có thể rời trang / tải lại: job vẫn chạy, xong sẽ có thông báo "Xem kết quả"
    - Chọn 1 trong các phương án, lưu lịch
 
 6. **Xếp lại khi đăng ký thất bại**
    - Đánh dấu lớp thất bại, giữ các lớp đã đăng ký được
-   - Xếp lại tự động (`/api/scheduling/reschedule`)
+   - Xếp lại tự động (job `type: "reschedule"`)
 
-7. **Đánh giá môn học / giảng viên**
+7. **Lịch sử xếp lịch** (`/scheduling-history`)
+   - Danh sách các lần xếp lịch / xếp lại của mình: thời gian, trạng thái, môn, yêu cầu, số lịch, thời gian chạy
+   - Chi tiết (`/scheduling-history/:id`): yêu cầu hệ thống đã hiểu, lỗi (nếu có), các phương án trên lịch tuần, "Lưu lịch này"
+
+8. **Đánh giá môn học / giảng viên**
    - Kiểm duyệt nội dung (Guardrail) trước khi gửi
    - Thống kê, tóm tắt, insight
 
@@ -67,7 +73,7 @@ VITE_USE_MOCK=false
 | Biến | Ý nghĩa |
 |---|---|
 | `VITE_API_GATEWAY_URL` | URL của API Gateway (mặc định `http://localhost:8080`). FE chỉ gọi gateway, không gọi thẳng service nào. Để rỗng (`VITE_API_GATEWAY_URL=`) thì FE gọi path tương đối và `npm run dev` chuyển `/api` sang `http://localhost:8080` qua proxy của Vite. |
-| `VITE_USE_MOCK` | `true`: dùng `src/services/mockApi.js` cho đăng nhập, dữ liệu môn và tìm kiếm (xếp lịch, review vẫn gọi gateway). |
+| `VITE_USE_MOCK` | `true`: dùng `src/services/mockApi.js` cho đăng nhập, dữ liệu môn, tìm kiếm và xếp lịch (`mockScheduling.js`: job giả chạy vài giây, lưu ở localStorage `mockSchedulingJobs`; prompt có chữ “hack” bị chặn). Review vẫn gọi gateway. |
 | `VITE_GOOGLE_CLIENT_ID` | Client ID của Google Sign-In. |
 
 Các biến `VITE_*` được đóng vào bundle lúc build: đổi giá trị thì phải build lại (kể cả image Docker).
@@ -97,9 +103,12 @@ src/
 │   ├── Home.jsx                   # Trang chủ
 │   ├── SelectCourses.jsx          # Chọn môn học
 │   ├── ManualSchedule.jsx         # Xếp lịch thủ công
-│   └── MySchedules.jsx            # Quản lý lịch
+│   ├── MySchedules.jsx            # Quản lý lịch
+│   ├── SchedulingHistory.jsx      # Lịch sử xếp lịch
+│   └── SchedulingJobDetail.jsx    # Chi tiết một lần xếp lịch
 ├── contexts/
-│   └── AuthContext.jsx            # Context quản lý auth
+│   ├── AuthContext.jsx            # Context quản lý auth
+│   └── SchedulingJobsContext.jsx  # Gửi / theo dõi job xếp lịch chạy nền
 ├── services/
 │   └── api.js                     # API calls
 ├── App.jsx
@@ -118,7 +127,7 @@ Mọi request đi qua API Gateway (`VITE_API_GATEWAY_URL`). Gateway giữ nguyê
 | `GET /api/student/schedules/by-course?courseName&subtopic` | User Service | Các lớp của một môn |
 | `POST /api/student/schedules/save`, `GET .../my-schedules`, `PUT/DELETE /api/student/schedules/{id}` | User Service | Lịch đã lưu |
 | `GET /api/courses/search?query` (`/by-name`, `/by-subtopic`) | Search Service | Elasticsearch |
-| `POST /api/scheduling/schedule`, `POST /api/scheduling/reschedule` | Text Processing Service | Timeout gateway 180 s, client 185 s |
+| `POST /api/scheduling/jobs`, `GET /api/scheduling/jobs?page&size`, `GET /api/scheduling/jobs/{id}` | Scheduling Service | Xếp lịch bất đồng bộ: gửi job (202) rồi hỏi trạng thái mỗi 2 s; request ngắn, timeout 30 s |
 | `GET /api/reviews`, `/summary`, `/stats`, `/insights`, `POST /api/reviews` | Review Service | |
 | `GET /api/subjects`, `/api/subjects/lectures`, `/api/lectures` | Review Service | |
 | `POST /api/validate-review` | Guardrails | Trả 200 với `is_valid` |
@@ -188,7 +197,9 @@ Chọn môn học → Xếp lịch thủ công
 ```
 Chọn môn học → Xếp lịch tự động
   ├─ Nhập prompt (ưu tiên, tránh...)
-  ├─ POST /api/scheduling/schedule (qua API Gateway)
+  ├─ POST /api/scheduling/jobs {type: "schedule", courses, prompt} → 202 {id, position}
+  ├─ GET /api/scheduling/jobs/{id} mỗi 2 s (SchedulingJobsContext): đang chờ / bước đang chạy / kết quả
+  │    (id job đang chạy lưu localStorage `schedulingActiveJobs:<userId>`; rời trang thì báo bằng notification)
   ├─ Chọn một phương án
   └─ Lưu lịch (kèm prompt + parsedPrompt để xếp lại sau)
 ```

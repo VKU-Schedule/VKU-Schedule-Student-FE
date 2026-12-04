@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Card, Tabs, List, Button, Tag, Space, message } from 'antd'
 import { DeleteOutlined, ThunderboltOutlined, EditOutlined, CheckCircleOutlined } from '@ant-design/icons'
@@ -7,14 +7,13 @@ import CourseSearch from '../components/Course/CourseSearch'
 import AutoScheduleModal from '../components/Schedule/AutoScheduleModal'
 import SaveScheduleModal from '../components/Schedule/SaveScheduleModal'
 import { formatCourseName } from '../utils/courseUtils'
-import { schedulingAPI, studentAPI } from '../services/api'
 import { mapScheduleOptions, scheduleNotices, schedulingErrorMessage, toSchedulingCourses } from '../utils/scheduleMapper'
-import { useAuth } from '../contexts/AuthContext'
-import { getErrorMessage } from '../services/httpClient'
+import { isDetachedError, useSchedulingJobs } from '../contexts/SchedulingJobsContext'
+import { useSaveSchedule } from '../hooks/useSaveSchedule'
 
 const SelectCourses = () => {
     const navigate = useNavigate()
-    const { user } = useAuth()
+    const { runJob } = useSchedulingJobs()
     const [selectedCourses, setSelectedCourses] = useState([])
 
     // Auto schedule modal states
@@ -41,15 +40,23 @@ const SelectCourses = () => {
     const [parsedPrompt, setParsedPrompt] = useState(null) // Store parsed_prompt from API
     const [notices, setNotices] = useState(null) // unsupported / warnings / infeasible từ API
 
-    // Step 4: Save
-    const [saving, setSaving] = useState(false)
+    const [jobProgress, setJobProgress] = useState(null) // trạng thái job xếp lịch đang chờ
+    // Huỷ việc chờ job khi đóng modal / rời trang (job vẫn chạy, xong sẽ có thông báo)
+    const jobAbortRef = useRef(null)
+    const detachJob = () => {
+        jobAbortRef.current?.abort()
+        jobAbortRef.current = null
+    }
+    useEffect(() => detachJob, [])
 
-    // Semester selection for saving
-    const [saveModalVisible, setSaveModalVisible] = useState(false)
-    const [academicYears, setAcademicYears] = useState([])
-    const [semesters, setSemesters] = useState([])
-    const [selectedAcademicYear, setSelectedAcademicYear] = useState(null)
-    const [selectedSemester, setSelectedSemester] = useState(null)
+    // Step 4: Save
+    const saveSchedule = useSaveSchedule({
+        onSaved: () => {
+            setAutoScheduleModalVisible(false)
+            // Navigate to my schedules page after 1 second
+            setTimeout(() => navigate('/my-schedules'), 1000)
+        }
+    })
 
     const handleCourseSelect = (course) => {
         // Check if course already selected
@@ -132,133 +139,58 @@ const SelectCourses = () => {
         }
 
         setOptimizing(true)
+        setJobProgress(null)
         setCurrentStep(2)
+        detachJob()
+        const controller = new AbortController()
+        jobAbortRef.current = controller
 
         try {
             const courses = toSchedulingCourses(selectedCourses)
             console.log('Scheduling request:', { courses, prompt })
 
-            // Text Processing Service: Guardrail -> model -> SA -> Scheduling Service (CP-SAT)
-            const response = await schedulingAPI.schedule(courses, prompt)
-            console.log('Scheduling response:', response.data)
+            // Job bất đồng bộ: Guardrail -> model -> SA -> review stats -> scheduler (CP-SAT)
+            const result = await runJob(
+                { type: 'schedule', courses, prompt },
+                { onProgress: setJobProgress, signal: controller.signal }
+            )
+            console.log('Scheduling result:', result)
 
-            const convertedSchedules = mapScheduleOptions(response.data)
-            setNotices(scheduleNotices(response.data))
+            const convertedSchedules = mapScheduleOptions(result)
+            setNotices(scheduleNotices(result))
             // parsed_prompt (JSON v2, đã điền review) được lưu kèm lịch để xếp lại sau này
-            setParsedPrompt(response.data.parsed_prompt || null)
+            setParsedPrompt(result.parsed_prompt || null)
 
             if (convertedSchedules.length > 0) {
                 setOptimizedSchedules(convertedSchedules)
                 message.success(`Đã tìm thấy ${convertedSchedules.length} phương án tối ưu`)
                 setCurrentStep(3)
             } else {
-                const reasons = scheduleNotices(response.data).infeasible
+                const reasons = scheduleNotices(result).infeasible
                 message.warning(reasons.length ? `Không tìm thấy phương án: ${reasons.join('; ')}` : 'Không tìm thấy phương án tối ưu nào')
                 setCurrentStep(1)
             }
         } catch (error) {
+            if (isDetachedError(error)) return // đã đóng modal / rời trang
             console.error('Optimization error:', error)
             message.error({ content: 'Không thể xếp lịch tự động: ' + schedulingErrorMessage(error), duration: 8 })
             setCurrentStep(error?.response?.status === 422 ? 0 : 1)
         } finally {
-            setOptimizing(false)
+            if (jobAbortRef.current === controller) jobAbortRef.current = null
+            if (!controller.signal.aborted) setOptimizing(false)
         }
     }
 
-    // Open save modal
-    const handleOpenSaveModal = async () => {
+    const handleOpenSaveModal = () => {
         if (selectedScheduleIndex === null) {
             message.warning('Vui lòng chọn một phương án')
             return
         }
-
-        // Load academic years
-        try {
-            const response = await studentAPI.getAcademicYears()
-            setAcademicYears(response.data)
-            setSaveModalVisible(true)
-        } catch (error) {
-            message.error('Không thể tải danh sách năm học')
-        }
-    }
-
-    const handleAcademicYearChange = async (value) => {
-        setSelectedAcademicYear(value)
-        setSelectedSemester(null)
-        setSemesters([])
-
-        if (!value) return
-
-        try {
-            const response = await studentAPI.getSemesters(value)
-            setSemesters(response.data)
-        } catch (error) {
-            message.error('Không thể tải danh sách học kỳ')
-        }
-    }
-
-    // Save schedule (same as ManualSchedule)
-    const handleSaveSchedule = async () => {
-        if (!selectedSemester) {
-            message.warning('Vui lòng chọn học kỳ')
-            return
-        }
-
-        if (!user || !user.id) {
-            message.error('Không tìm thấy thông tin người dùng. Vui lòng đăng nhập lại.')
-            return
-        }
-
-        const selectedSchedule = optimizedSchedules[selectedScheduleIndex]
-
-        setSaving(true)
-        try {
-            // Convert to ScheduleDTO format (same as ManualSchedule)
-            const scheduleDTOs = selectedSchedule.scheduleData.map(schedule => ({
-                courseName: schedule.courseName,
-                classNumber: schedule.classNumber,
-                language: schedule.language,
-                major: schedule.major,
-                classGroup: schedule.classGroup,
-                subtopic: schedule.subtopic,
-                instructor: schedule.instructor,
-                dayOfWeek: schedule.dayOfWeek,
-                periods: schedule.periods,
-                location: schedule.location,
-                roomNumber: schedule.roomNumber,
-                weeks: schedule.weeks,
-                capacity: schedule.capacity
-            }))
-
-            const saveRequest = {
-                userId: user.id,
-                semesterId: selectedSemester,
-                schedules: scheduleDTOs,
-                prompt: prompt, // Save original prompt text
-                parsedPrompt: parsedPrompt || {} // Use parsed_prompt from API (JSON object)
-            }
-
-            await studentAPI.saveSchedule(saveRequest)
-
-            message.success({
-                content: 'Đã lưu lịch học thành công!',
-                duration: 3
-            })
-
-            setSaveModalVisible(false)
-            setSelectedAcademicYear(null)
-            setSelectedSemester(null)
-            setAutoScheduleModalVisible(false)
-
-            // Navigate to my schedules page after 1 second
-            setTimeout(() => {
-                navigate('/my-schedules')
-            }, 1000)
-        } catch (error) {
-            message.error('Không thể lưu lịch học: ' + getErrorMessage(error))
-        } finally {
-            setSaving(false)
-        }
+        saveSchedule.open({
+            scheduleData: optimizedSchedules[selectedScheduleIndex].scheduleData,
+            prompt,
+            parsedPrompt
+        })
     }
 
     // Step navigation
@@ -275,7 +207,8 @@ const SelectCourses = () => {
     }
 
     const handlePrev = () => {
-        setCurrentStep(currentStep - 1)
+        // Từ kết quả quay về bước cấu hình (bước "Tối ưu hóa" chỉ là màn hình chờ)
+        setCurrentStep(currentStep === 3 ? 1 : currentStep - 1)
     }
 
     const handleManualSchedule = () => {
@@ -433,6 +366,9 @@ const SelectCourses = () => {
             <AutoScheduleModal
                 visible={autoScheduleModalVisible}
                 onCancel={() => {
+                    if (optimizing) message.info('Xếp lịch vẫn chạy nền, kết quả sẽ nằm trong Lịch sử xếp lịch')
+                    detachJob()
+                    setOptimizing(false)
                     setAutoScheduleModalVisible(false)
                     setCurrentStep(0)
                     setOptimizedSchedules([])
@@ -450,6 +386,7 @@ const SelectCourses = () => {
                 onWeightChange={handleWeightChange}
                 weightConfigs={weightConfigs}
                 optimizing={optimizing}
+                jobProgress={jobProgress}
                 onOptimize={handleOptimize}
                 optimizedSchedules={optimizedSchedules}
                 notices={notices}
@@ -459,23 +396,7 @@ const SelectCourses = () => {
             />
 
             {/* Save Schedule Modal */}
-            <SaveScheduleModal
-                visible={saveModalVisible}
-                onCancel={() => {
-                    setSaveModalVisible(false)
-                    setSelectedAcademicYear(null)
-                    setSelectedSemester(null)
-                }}
-                onConfirm={handleSaveSchedule}
-                loading={saving}
-                confirmedSchedules={optimizedSchedules[selectedScheduleIndex]?.scheduleData || []}
-                academicYears={academicYears}
-                semesters={semesters}
-                selectedAcademicYear={selectedAcademicYear}
-                selectedSemester={selectedSemester}
-                onAcademicYearChange={handleAcademicYearChange}
-                onSemesterChange={setSelectedSemester}
-            />
+            <SaveScheduleModal {...saveSchedule.modalProps} />
         </div>
     )
 }

@@ -1,7 +1,8 @@
-import { Modal, Button, Space, Steps, Tag, Row, Col, Card, Slider, Spin, List, Input } from 'antd'
+import { Modal, Button, Space, Steps, Tag, Row, Col, Card, Slider, List, Input } from 'antd'
 import { ThunderboltOutlined, ArrowLeftOutlined, ArrowRightOutlined, CheckCircleOutlined } from '@ant-design/icons'
 import MyScheduleCalendar from './MyScheduleCalendar'
 import ScheduleNotices from './ScheduleNotices'
+import JobProgress from './JobProgress'
 import { formatCourseName } from '../../utils/courseUtils'
 
 const { Step } = Steps
@@ -22,6 +23,7 @@ const AutoScheduleModal = ({
     onWeightChange,
     weightConfigs,
     optimizing,
+    jobProgress,
     onOptimize,
     optimizedSchedules,
     notices,
@@ -123,18 +125,10 @@ const AutoScheduleModal = ({
     )
 
     const renderOptimizing = () => (
-        <div style={{ textAlign: 'center', padding: '60px 0' }}>
-            <Spin size="large" />
-            <div style={{ marginTop: 24, fontSize: 18, fontWeight: 600 }}>
-                Đang tối ưu hóa lịch học (CP-SAT)... có thể mất tới vài phút
-            </div>
-            <div style={{ marginTop: 8, color: '#666' }}>
-                Quá trình này có thể mất 30-60 giây
-            </div>
-            <div style={{ marginTop: 16, color: '#999', fontSize: 13 }}>
-                💡 Thuật toán đang phân tích {selectedCourses.length} môn học và tìm phương án tối ưu nhất
-            </div>
-        </div>
+        <JobProgress
+            job={jobProgress}
+            extra={`Đang tìm phương án tối ưu cho ${selectedCourses.length} môn học`}
+        />
     )
 
     const renderResults = () => (

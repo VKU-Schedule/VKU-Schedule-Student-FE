@@ -9,6 +9,7 @@ import {
   mockSearchResults,
   mockUserSchedules
 } from './mockData'
+import { createMockSchedulingAPI } from './mockScheduling'
 
 // Simulate API delay
 const delay = (ms = 500) => new Promise(resolve => setTimeout(resolve, ms))
@@ -158,3 +159,6 @@ export const mockSearchAPI = {
     return { data: results }
   }
 }
+
+// Mock xếp lịch bất đồng bộ (job): xem mockScheduling.js
+export const mockSchedulingAPI = createMockSchedulingAPI(mockSchedules)

@@ -81,7 +81,15 @@ export const scheduleNotices = (data) => ({
     infeasible: (data?.infeasible || []).map((i) => i.reason).filter(Boolean)
 })
 
-// Lỗi từ API xếp lịch -> câu thông báo
+// Mã lỗi của job xếp lịch có câu cố định (message của server thường là tiếng Anh / kỹ thuật)
+const JOB_ERROR_MESSAGES = {
+    model_busy: 'Mô hình phân tích yêu cầu đang quá tải, vui lòng thử lại sau ít phút',
+    deadline_exceeded: 'Không kịp xếp lịch trong thời gian cho phép, hãy thử lại hoặc bớt số môn / yêu cầu',
+    interrupted: 'Lần xếp lịch bị gián đoạn do hệ thống khởi động lại, vui lòng thử lại',
+    internal_error: 'Hệ thống xếp lịch gặp lỗi, vui lòng thử lại sau'
+}
+
+// Lỗi từ API xếp lịch (hoặc job thất bại, xem jobErrorAsAxios) -> câu thông báo
 export const schedulingErrorMessage = (error) => {
     const data = error?.response?.data
     if (data?.error === 'prompt_blocked') {
@@ -89,9 +97,11 @@ export const schedulingErrorMessage = (error) => {
         return [data.message, ...issues, data.suggestion && `Gợi ý: ${data.suggestion}`].filter(Boolean).join(' — ')
     }
     if (data?.error === 'parse_failed' || data?.error === 'model_not_loaded') return data.message
+    const fixed = JOB_ERROR_MESSAGES[data?.error]
+    if (fixed) return fixed
     if (error?.code === 'ECONNABORTED' || error?.response?.status === 504) {
         return 'Hệ thống xếp lịch phản hồi quá lâu, vui lòng thử lại'
     }
-    // 502 của Text Processing: {error: "Lỗi khi gọi scheduler", details}; lỗi gateway: body mặc định
+    // Lỗi của scheduler ({error, message}) hoặc body mặc định của gateway
     return getErrorMessage(error, 'Lỗi không xác định')
 }
