@@ -1,9 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Button, notification } from 'antd'
+import { CheckCircleFilled, CloseCircleFilled } from '@ant-design/icons'
 import { schedulingAPI } from '../services/api'
 import { useAuth } from './AuthContext'
-import { courseLabel, isFinalStatus, jobErrorAsAxios } from '../utils/schedulingJobs'
+import { isFinalStatus, jobErrorAsAxios } from '../utils/schedulingJobs'
 import { schedulingErrorMessage } from '../utils/scheduleMapper'
 
 // Xếp lịch chạy bất đồng bộ: gửi job (POST /api/scheduling/jobs) rồi hỏi trạng thái mỗi 2 s.
@@ -89,27 +90,33 @@ export const SchedulingJobsProvider = ({ children }) => {
         navigate(`/scheduling-history/${id}`)
     }, [notify, navigate])
 
-    // Job kết thúc khi không còn trang nào chờ: báo cho sinh viên
+    // Job kết thúc khi không còn trang nào chờ: một dòng thông báo gọn, nền trắng (màu success của theme VKU là vàng)
     const announce = useCallback((job) => {
         const key = `scheduling-job-${job.id}`
-        const courses = (job.courses || []).map(courseLabel).join(', ')
-        const what = job.type === 'reschedule' ? 'Xếp lại lịch' : 'Xếp lịch tự động'
+        const what = job.type === 'reschedule' ? 'Xếp lại lịch' : 'Xếp lịch'
+        const link = (label) => (
+            <Button type="link" size="small" style={{ padding: 0 }} onClick={() => openJob(job.id, key)}>{label}</Button>
+        )
         if (job.status === 'succeeded') {
             const count = job.result?.schedules?.length ?? job.schedule_count ?? 0
-            notify.success({
+            notify.open({
                 key,
-                message: `${what} đã xong`,
-                description: `${count > 0 ? `Tìm thấy ${count} phương án` : 'Không tìm thấy phương án nào'}${courses ? ` cho ${courses}` : ''}.`,
-                duration: 0,
-                actions: <Button type="primary" size="small" onClick={() => openJob(job.id, key)}>Xem kết quả</Button>
+                icon: <CheckCircleFilled style={{ color: '#52c41a' }} />,
+                message: `${what} xong`,
+                description: count > 0 ? `Tìm thấy ${count} phương án.` : 'Không tìm thấy phương án nào.',
+                actions: link('Xem kết quả'),
+                duration: 8,
+                showProgress: true,
+                pauseOnHover: true
             })
         } else {
-            notify.error({
+            notify.open({
                 key,
+                icon: <CloseCircleFilled style={{ color: 'var(--vku-red)' }} />,
                 message: `${what} thất bại`,
                 description: schedulingErrorMessage(jobErrorAsAxios(job)),
-                duration: 0,
-                actions: <Button size="small" onClick={() => openJob(job.id, key)}>Xem chi tiết</Button>
+                actions: link('Xem chi tiết'),
+                duration: 0
             })
         }
     }, [notify, openJob])

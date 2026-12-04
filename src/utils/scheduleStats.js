@@ -65,3 +65,14 @@ export const parseSavedClasses = (saved) => {
         return []
     }
 }
+
+// User Service lưu parsedPrompt dạng chuỗi JSON nhưng nhận vào là object (Map): đổi lại trước khi gửi / hiển thị
+export const parsedPromptObject = (value) => {
+    if (!value) return null
+    if (typeof value !== 'string') return value
+    try {
+        return JSON.parse(value)
+    } catch {
+        return null
+    }
+}

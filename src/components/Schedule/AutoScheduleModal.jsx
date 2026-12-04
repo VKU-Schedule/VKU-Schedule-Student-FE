@@ -1,7 +1,8 @@
 import { Modal, Button, Space, Steps, Tag, Row, Col, Card, Slider, List, Input } from 'antd'
 import { ThunderboltOutlined, ArrowLeftOutlined, ArrowRightOutlined, CheckCircleOutlined } from '@ant-design/icons'
 import MyScheduleCalendar from './MyScheduleCalendar'
-import ScheduleNotices from './ScheduleNotices'
+import PromptAnalysis from './PromptAnalysis'
+import ConstraintGuide from './ConstraintGuide'
 import JobProgress from './JobProgress'
 import { formatCourseName } from '../../utils/courseUtils'
 
@@ -26,57 +27,62 @@ const AutoScheduleModal = ({
     jobProgress,
     onOptimize,
     optimizedSchedules,
-    notices,
+    analysis,
     selectedScheduleIndex,
     onSelectSchedule,
     onSave
 }) => {
     const renderPreferences = () => (
-        <div>
-            <div style={{ marginBottom: 16 }}>
-                <strong>Môn học đã chọn ({selectedCourses.length}):</strong>
-                <div style={{ marginTop: 8 }}>
-                    <Space wrap>
-                        {selectedCourses.map((course) => (
-                            <Tag key={course.id} color="blue">
-                                {formatCourseName(course.courseName, course.subtopic)}
-                            </Tag>
-                        ))}
-                    </Space>
+        <Row gutter={[20, 16]}>
+            <Col xs={24} lg={14}>
+                <div style={{ marginBottom: 16 }}>
+                    <strong>Môn học đã chọn ({selectedCourses.length}):</strong>
+                    <div style={{ marginTop: 8 }}>
+                        <Space wrap>
+                            {selectedCourses.map((course) => (
+                                <Tag key={course.id} color="blue">
+                                    {formatCourseName(course.courseName, course.subtopic)}
+                                </Tag>
+                            ))}
+                        </Space>
+                    </div>
                 </div>
-            </div>
 
-            <div style={{ marginBottom: 16 }}>
-                <strong>Mẫu gợi ý:</strong>
-                <div style={{ marginTop: 8 }}>
-                    <Space wrap>
-                        {promptTemplates.map((template, index) => (
-                            <Tag
-                                key={index}
-                                color="gold"
-                                style={{ cursor: 'pointer' }}
-                                onClick={() => onInsertTemplate(template.text)}
-                            >
-                                {template.label}
-                            </Tag>
-                        ))}
-                    </Space>
+                <div style={{ marginBottom: 16 }}>
+                    <strong>Mẫu gợi ý:</strong>
+                    <div style={{ marginTop: 8 }}>
+                        <Space wrap>
+                            {promptTemplates.map((template, index) => (
+                                <Tag
+                                    key={index}
+                                    color="gold"
+                                    style={{ cursor: 'pointer' }}
+                                    onClick={() => onInsertTemplate(template.text)}
+                                >
+                                    {template.label}
+                                </Tag>
+                            ))}
+                        </Space>
+                    </div>
                 </div>
-            </div>
 
-            <TextArea
-                rows={8}
-                value={prompt}
-                onChange={(e) => onPromptChange(e.target.value)}
-                placeholder="Ví dụ: Tôi thích học buổi sáng, không học thứ sáu, tránh các giảng viên Nguyễn Văn A..."
-                maxLength={500}
-                showCount
-            />
+                <TextArea
+                    rows={8}
+                    value={prompt}
+                    onChange={(e) => onPromptChange(e.target.value)}
+                    placeholder="Ví dụ: Tôi thích học buổi sáng, không học thứ sáu, tránh các giảng viên Nguyễn Văn A..."
+                    maxLength={500}
+                    showCount
+                />
 
-            <div style={{ marginTop: 16, color: '#666', fontSize: 13 }}>
-                💡 Mô tả sở thích của bạn bằng tiếng Việt tự nhiên
-            </div>
-        </div>
+                <div style={{ marginTop: 16, color: '#666', fontSize: 13 }}>
+                    💡 Mô tả sở thích của bạn bằng tiếng Việt tự nhiên. Xem bên cạnh những yêu cầu hệ thống hiểu được; bấm một câu ví dụ để thêm vào.
+                </div>
+            </Col>
+            <Col xs={24} lg={10}>
+                <ConstraintGuide onInsertExample={onInsertTemplate} maxHeight={360} />
+            </Col>
+        </Row>
     )
 
     const renderWeights = () => (
@@ -138,7 +144,10 @@ const AutoScheduleModal = ({
                 <div style={{ color: '#888', fontSize: 12 }}>Điểm phạt càng thấp thì lịch càng khớp yêu cầu</div>
             </div>
 
-            <ScheduleNotices notices={notices} />
+            <PromptAnalysis
+                analysis={analysis}
+                violations={selectedScheduleIndex !== null ? optimizedSchedules[selectedScheduleIndex]?.violations : undefined}
+            />
 
             <div style={{ maxHeight: 300, overflowY: 'auto', marginBottom: 16 }}>
                 <List

@@ -1,7 +1,8 @@
-import { Modal, Button, Space, Alert, Input, Tag, List, Card, Empty } from 'antd'
+import { Modal, Button, Space, Alert, Input, Tag, List, Card, Empty, Row, Col } from 'antd'
 import { ThunderboltOutlined } from '@ant-design/icons'
 import MyScheduleCalendar from './MyScheduleCalendar'
-import ScheduleNotices from './ScheduleNotices'
+import PromptAnalysis from './PromptAnalysis'
+import ConstraintGuide from './ConstraintGuide'
 import JobProgress from './JobProgress'
 
 const OptimizationModal = ({
@@ -10,7 +11,7 @@ const OptimizationModal = ({
     optimizing,
     jobProgress,
     optimizedSchedules,
-    notices,
+    analysis,
     selectedOptimizedSchedule,
     onSelectOptimizedSchedule,
     onApplyOptimizedSchedule,
@@ -20,6 +21,11 @@ const OptimizationModal = ({
     failedClasses,
     selectedSchedule
 }) => {
+    const insertExample = (text) => {
+        const current = (optimizationPrompt || '').trim()
+        onPromptChange(current ? `${current}, ${text}` : text)
+    }
+
     const getFooter = () => {
         if (optimizing) {
             // Job vẫn chạy khi đóng modal; xong sẽ có thông báo dẫn tới Lịch sử xếp lịch
@@ -86,7 +92,7 @@ const OptimizationModal = ({
                         showIcon
                         style={{ marginBottom: 16 }}
                     />
-                    <ScheduleNotices notices={notices} />
+                    <PromptAnalysis analysis={analysis} violations={selectedOptimizedSchedule?.violations} />
 
                     <div style={{ display: 'flex', gap: 16 }}>
                         <div style={{ width: 350, flexShrink: 0 }}>
@@ -173,16 +179,24 @@ const OptimizationModal = ({
                         </div>
                     </div>
 
-                    <div>
-                        <strong>Yêu cầu tối ưu hóa:</strong>
-                        <Input.TextArea
-                            value={optimizationPrompt}
-                            onChange={(e) => onPromptChange(e.target.value)}
-                            placeholder="Ví dụ: Tối ưu hóa lịch học với ít ngày học nhất, tránh trùng lịch, ưu tiên học buổi chiều"
-                            rows={4}
-                            style={{ marginTop: 8 }}
-                        />
-                    </div>
+                    <Row gutter={[20, 16]}>
+                        <Col xs={24} lg={14}>
+                            <strong>Yêu cầu tối ưu hóa:</strong>
+                            <Input.TextArea
+                                value={optimizationPrompt}
+                                onChange={(e) => onPromptChange(e.target.value)}
+                                placeholder="Ví dụ: Tôi muốn đi học ít ngày nhất, ưu tiên học buổi chiều"
+                                rows={6}
+                                style={{ marginTop: 8 }}
+                            />
+                            <div style={{ marginTop: 12, color: '#666', fontSize: 13 }}>
+                                💡 Bấm một câu ví dụ bên cạnh để thêm vào yêu cầu.
+                            </div>
+                        </Col>
+                        <Col xs={24} lg={10}>
+                            <ConstraintGuide onInsertExample={insertExample} maxHeight={340} />
+                        </Col>
+                    </Row>
                 </div>
             )}
         </Modal>

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Alert, Button, Card, Descriptions, Empty, List, Result, Segmented, Space, Spin, Tag, Typography } from 'antd'
+import { Alert, Button, Card, Descriptions, Empty, Result, Segmented, Space, Spin, Tag, Typography } from 'antd'
 import { ArrowLeftOutlined, BulbOutlined, CalendarOutlined, SaveOutlined } from '@ant-design/icons'
 import { schedulingAPI } from '../services/api'
 import { getErrorMessage } from '../services/httpClient'
@@ -8,18 +8,16 @@ import { useSchedulingJobs } from '../contexts/SchedulingJobsContext'
 import { useSaveSchedule } from '../hooks/useSaveSchedule'
 import JobProgress from '../components/Schedule/JobProgress'
 import { JobStatusTag, JobTypeTag } from '../components/Schedule/JobTags'
-import ScheduleNotices from '../components/Schedule/ScheduleNotices'
+import PromptAnalysis from '../components/Schedule/PromptAnalysis'
 import MyScheduleCalendar from '../components/Schedule/MyScheduleCalendar'
 import SaveScheduleModal from '../components/Schedule/SaveScheduleModal'
-import { mapScheduleOptions, scheduleNotices, schedulingErrorMessage } from '../utils/scheduleMapper'
+import { mapScheduleOptions, scheduleAnalysis, schedulingErrorMessage } from '../utils/scheduleMapper'
 import {
     courseLabel,
-    describeConstraint,
     formatDateTime,
     formatElapsed,
     isFinalStatus,
-    jobErrorAsAxios,
-    LEVEL_META
+    jobErrorAsAxios
 } from '../utils/schedulingJobs'
 
 // Chi tiết một lần xếp lịch (GET /api/scheduling/jobs/{id}): yêu cầu, tiến độ / lỗi / kết quả
@@ -52,7 +50,7 @@ const SchedulingJobDetail = () => {
 
     const result = job?.status === 'succeeded' ? job.result : null
     const options = useMemo(() => mapScheduleOptions(result), [result])
-    const notices = useMemo(() => (result ? scheduleNotices(result) : null), [result])
+    const analysis = useMemo(() => (result ? scheduleAnalysis(result) : null), [result])
     const selected = options[optionIndex]
 
     if (loadError) {
@@ -70,8 +68,6 @@ const SchedulingJobDetail = () => {
     if (!job) {
         return <div style={{ textAlign: 'center', padding: 80 }}><Spin size="large" /></div>
     }
-
-    const constraints = result?.constraints || []
 
     return (
         <div>
@@ -129,30 +125,18 @@ const SchedulingJobDetail = () => {
 
             {result && (
                 <>
-                    {constraints.length > 0 && (
-                        <Card style={{ marginTop: 24 }} className="vku-card">
-                            <div className="vku-card-header">
-                                <BulbOutlined style={{ fontSize: 24, color: 'var(--vku-red)' }} />
-                                <h2 className="vku-card-title">Yêu cầu hệ thống đã hiểu</h2>
-                                <span className="vku-badge">{constraints.length}</span>
-                            </div>
-                            <List
-                                size="small"
-                                dataSource={constraints}
-                                renderItem={(constraint) => {
-                                    const level = LEVEL_META[constraint.level] || LEVEL_META.normal
-                                    return (
-                                        <List.Item>
-                                            <Space>
-                                                <Tag color={level.color}>{level.label}</Tag>
-                                                <span>{describeConstraint(constraint)}</span>
-                                            </Space>
-                                        </List.Item>
-                                    )
-                                }}
-                            />
-                        </Card>
-                    )}
+                    <Card style={{ marginTop: 24 }} className="vku-card">
+                        <div className="vku-card-header">
+                            <BulbOutlined style={{ fontSize: 24, color: 'var(--vku-red)' }} />
+                            <h2 className="vku-card-title">Phân tích yêu cầu</h2>
+                            {selected && (
+                                <span style={{ marginLeft: 'auto', color: '#888', fontSize: 12 }}>
+                                    Đạt / chưa đạt tính theo phương án {optionIndex + 1}
+                                </span>
+                            )}
+                        </div>
+                        <PromptAnalysis analysis={analysis} violations={selected?.violations} />
+                    </Card>
 
                     <Card style={{ marginTop: 24 }} className="vku-card">
                         <div className="vku-card-header">
@@ -174,8 +158,6 @@ const SchedulingJobDetail = () => {
                                 </Button>
                             )}
                         </div>
-
-                        <ScheduleNotices notices={notices} />
 
                         {options.length === 0 ? (
                             <Empty description="Không tìm thấy phương án nào" />

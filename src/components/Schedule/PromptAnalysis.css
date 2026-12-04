@@ -1,0 +1,109 @@
+/* Phân tích yêu cầu sau một lần xếp lịch: hai ô pastel viền trái (xanh: đã áp dụng, đỏ: chưa hỗ trợ) */
+
+.pa {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.pa-list {
+    margin: 0;
+    padding-left: 18px;
+}
+
+.pa-box {
+    height: 100%;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border-left: 4px solid var(--accent);
+    background: color-mix(in srgb, var(--accent) 6%, white);
+}
+
+.pa-box.applied {
+    --accent: #389e0d;
+}
+
+.pa-box.unsupported {
+    --accent: var(--vku-red);
+}
+
+.pa-title {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-weight: 700;
+    color: var(--text-dark);
+}
+
+.pa-title > .anticon {
+    color: var(--accent);
+}
+
+.pa-count {
+    display: inline-flex;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 7px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    background: var(--accent);
+    color: white;
+    font-size: 12px;
+}
+
+.pa-guide-link.ant-btn {
+    margin-left: auto;
+    padding-inline: 0;
+    font-weight: 400;
+}
+
+.pa-rows {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+}
+
+.pa-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 6px 0;
+    font-size: 13px;
+}
+
+.pa-row + .pa-row {
+    border-top: 1px dashed var(--divider);
+}
+
+.pa-row .ant-tag {
+    margin-inline-end: 0;
+    flex-shrink: 0;
+}
+
+.pa-text {
+    flex: 1;
+    min-width: 0;
+    color: var(--text-dark);
+    overflow-wrap: anywhere;
+}
+
+.pa-quote {
+    font-style: italic;
+    color: var(--text-dark);
+    overflow-wrap: anywhere;
+}
+
+.pa-reason {
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--text-medium);
+}
+
+.pa-empty {
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--text-medium);
+}

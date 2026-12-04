@@ -239,6 +239,45 @@
     white-space: pre-wrap;
 }
 
+/* Yêu cầu đã lưu: chip đã hiểu (xanh) / chưa hỗ trợ (đỏ) */
+.ms-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.ms-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    line-height: 1.6;
+    border: 1px solid;
+}
+
+.ms-chip b {
+    font-weight: 600;
+}
+
+.ms-chip.ok {
+    color: #237804;
+    background: color-mix(in srgb, #389e0d 8%, white);
+    border-color: color-mix(in srgb, #389e0d 35%, white);
+}
+
+.ms-chip.ok.must {
+    border-color: var(--vku-red-200);
+}
+
+.ms-chip.no {
+    color: var(--vku-red-700);
+    background: var(--vku-red-50);
+    border-color: var(--vku-red-100);
+}
+
 .ms-section-title {
     display: flex;
     align-items: center;
