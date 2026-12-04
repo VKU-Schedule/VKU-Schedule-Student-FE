@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Input, List, Card, Tag, Empty, Spin, Typography } from 'antd'
 import { SearchOutlined, PlusCircleOutlined } from '@ant-design/icons'
 import { searchAPI } from '../../services/api'
@@ -10,29 +10,50 @@ const hasValue = (v) => v !== undefined && v !== null && v !== ''
 // Search Service trả {id, courseName, subtopic, searchText}; id ổn định theo courseName|subtopic
 const courseKey = (course) => course.id ?? `${course.courseName}|${course.subtopic ?? ''}`
 
+// Chờ người dùng ngừng gõ bấy nhiêu ms rồi mới gọi API
+const SEARCH_DEBOUNCE_MS = 300
+
 const CourseSearch = ({ onCourseSelect }) => {
+    const [query, setQuery] = useState('')
     const [loading, setLoading] = useState(false)
     const [results, setResults] = useState([])
     const [searched, setSearched] = useState(false)
+    const requestSeq = useRef(0) // chỉ nhận kết quả của lần gọi mới nhất
 
-    const handleSearch = async (value) => {
+    const runSearch = async (value) => {
+        const seq = ++requestSeq.current
         if (!value.trim()) {
             setResults([])
             setSearched(false)
+            setLoading(false)
             return
         }
 
         setLoading(true)
-        setSearched(true)
         try {
-            const response = await searchAPI.searchCourses(value)
+            const response = await searchAPI.searchCourses(value.trim())
+            if (seq !== requestSeq.current) return
             setResults(response.data)
         } catch (error) {
+            if (seq !== requestSeq.current) return
             setResults([])
         } finally {
-            setLoading(false)
+            if (seq === requestSeq.current) {
+                setSearched(true)
+                setLoading(false)
+            }
         }
     }
+
+    // Tìm realtime khi gõ (debounce); xoá hết ô tìm thì xoá kết quả ngay
+    useEffect(() => {
+        if (!query.trim()) {
+            runSearch('')
+            return undefined
+        }
+        const timer = setTimeout(() => runSearch(query), SEARCH_DEBOUNCE_MS)
+        return () => clearTimeout(timer)
+    }, [query])
 
     const handleSelectCourse = (course) => {
         if (onCourseSelect) {
@@ -54,18 +75,20 @@ const CourseSearch = ({ onCourseSelect }) => {
                 allowClear
                 enterButton={<SearchOutlined />}
                 size="large"
-                onSearch={handleSearch}
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                onSearch={(value) => runSearch(value)}
                 loading={loading}
             />
 
             <div style={{ marginTop: 16 }}>
-                {loading ? (
+                {loading && results.length === 0 ? (
                     <div style={{ textAlign: 'center', padding: 40 }}>
                         <Spin size="large" />
                     </div>
-                ) : searched && results.length === 0 ? (
+                ) : searched && !loading && results.length === 0 ? (
                     <Empty description="Không tìm thấy môn học nào" />
-                ) : (
+                ) : results.length > 0 && (
                     <List
                         grid={{ gutter: 16, xs: 1, sm: 2, md: 2, lg: 3, xl: 3, xxl: 4 }}
                         dataSource={results}
