@@ -1,16 +1,6 @@
 import { parsePeriods } from './courseUtils'
 import { DAYS } from '../components/Schedule/TimetableGrid'
 
-export const DAY_SHORT = {
-    'Thứ Hai': 'T2',
-    'Thứ Ba': 'T3',
-    'Thứ Tư': 'T4',
-    'Thứ Năm': 'T5',
-    'Thứ Sáu': 'T6',
-    'Thứ Bảy': 'T7',
-    'Chủ Nhật': 'CN'
-}
-
 const courseKey = (s) => `${s.courseName}|${s.subtopic ?? ''}`
 
 // Tóm tắt một lịch: số môn, số buổi, tổng tiết/tuần, các ngày có học (theo thứ tự trong tuần)
