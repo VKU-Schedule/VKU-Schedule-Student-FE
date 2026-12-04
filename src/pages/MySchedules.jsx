@@ -491,7 +491,8 @@ const MySchedules = () => {
                         />
                     </Col>
 
-                    <Col xs={24} xl={{ flex: 'auto' }} style={{ minWidth: 0 }}>
+                    {/* flex-basis 0: lịch rộng (lớp trùng giờ) cuộn ngang bên trong, không đẩy cột xuống dưới */}
+                    <Col xs={24} xl={{ flex: '1 1 0' }} style={{ minWidth: 0 }}>
                         <Card className="vku-card ms-panel">
                             {selectedSchedule ? (
                                 <>

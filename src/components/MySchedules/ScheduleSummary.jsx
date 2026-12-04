@@ -1,17 +1,9 @@
 import { Button, Dropdown, Space } from 'antd'
 import { CheckOutlined, CloseOutlined, DeleteOutlined, EyeOutlined, MoreOutlined, MessageOutlined } from '@ant-design/icons'
 import dayjs from 'dayjs'
-import { DAYS } from '../Schedule/TimetableGrid'
-import { DAY_SHORT, parsedPromptObject, summarizeSchedule } from '../../utils/scheduleStats'
+import { parsedPromptObject } from '../../utils/scheduleStats'
 import { describeSource, LEVEL_META } from '../../utils/schedulingJobs'
 import { ScheduleKindTag } from './SavedScheduleList'
-
-const Stat = ({ label, value, accent, wide }) => (
-    <div className={`ms-stat${wide ? ' wide' : ''}`} style={{ '--accent': accent }}>
-        <div className="ms-stat-label">{label}</div>
-        <div className="ms-stat-value">{value}</div>
-    </div>
-)
 
 // Yêu cầu đã lưu (parsedPrompt, JSON v2) -> chip đã hiểu / chưa hỗ trợ
 const ParsedPromptChips = ({ parsedPrompt }) => {
@@ -37,10 +29,8 @@ const ParsedPromptChips = ({ parsedPrompt }) => {
     )
 }
 
-// Tiêu đề + hành động + thống kê + yêu cầu đã dùng của lịch đang chọn
+// Tiêu đề + hành động + yêu cầu đã dùng của lịch đang chọn
 const ScheduleSummary = ({ saved, onEdit, onDelete }) => {
-    const { courseCount, sessionCount, periodCount, days } = summarizeSchedule(saved.scheduleData)
-
     return (
         <div className="ms-summary">
             <div className="ms-summary-head">
@@ -68,26 +58,6 @@ const ScheduleSummary = ({ saved, onEdit, onDelete }) => {
                         <Button icon={<MoreOutlined />} aria-label="Thêm" />
                     </Dropdown>
                 </Space>
-            </div>
-
-            <div className="ms-stats">
-                <Stat label="Số môn" value={courseCount} accent="var(--vku-red)" />
-                <Stat label="Buổi / tuần" value={sessionCount} accent="var(--vku-navy)" />
-                <Stat label="Tiết / tuần" value={periodCount} accent="#d48806" />
-                <Stat
-                    wide
-                    label="Ngày học"
-                    accent="#389e0d"
-                    value={
-                        <div className="ms-days">
-                            {DAYS.map((d) => (
-                                <span key={d} className={`ms-day${days.includes(d) ? ' on' : ''}`} title={d}>
-                                    {DAY_SHORT[d]}
-                                </span>
-                            ))}
-                        </div>
-                    }
-                />
             </div>
 
             {saved.prompt && (
