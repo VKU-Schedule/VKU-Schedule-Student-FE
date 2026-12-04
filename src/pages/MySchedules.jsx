@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Card, List, Button, Empty, Tag, Space, Modal, Row, Col, message } from 'antd'
-import { DeleteOutlined, EyeOutlined, CalendarOutlined } from '@ant-design/icons'
+import { Card, Button, Empty, Space, Modal, Row, Col, message } from 'antd'
+import { CalendarOutlined, PlusOutlined, UnorderedListOutlined } from '@ant-design/icons'
 import { studentAPI } from '../services/api'
 import { isDetachedError, useSchedulingJobs } from '../contexts/SchedulingJobsContext'
 import { mapScheduleOptions, scheduleNotices, schedulingErrorMessage, toPinned, toSchedulingCourses } from '../utils/scheduleMapper'
@@ -9,7 +9,10 @@ import { useAuth } from '../contexts/AuthContext'
 import MyScheduleCalendar from '../components/Schedule/MyScheduleCalendar'
 import OptimizationModal from '../components/Schedule/OptimizationModal'
 import EditScheduleModal from '../components/Schedule/EditScheduleModal'
-import dayjs from 'dayjs'
+import SavedScheduleList from '../components/MySchedules/SavedScheduleList'
+import ScheduleSummary from '../components/MySchedules/ScheduleSummary'
+import ClassListTable from '../components/MySchedules/ClassListTable'
+import './MySchedules.css'
 import { getErrorMessage } from '../services/httpClient'
 
 // User Service lưu parsedPrompt dạng chuỗi JSON nhưng nhận vào là object (Map): đổi lại trước khi gửi
@@ -449,127 +452,73 @@ const MySchedules = () => {
         return [...successful, ...replacements]
     }
 
-    return (
-        <div>
-            <h1 style={{ color: 'var(--vku-navy)', fontWeight: 700 }}>Lịch Học Của Tôi</h1>
+    const selectedClasses = selectedSchedule?.scheduleData || []
 
-            {schedules.length === 0 ? (
-                <Card style={{ marginTop: 24 }} className="vku-card">
-                    <Empty
-                        description="Chưa có lịch học nào được lưu"
-                        image={Empty.PRESENTED_IMAGE_SIMPLE}
-                    >
-                        <Button type="primary" onClick={() => navigate('/select-courses')}>
-                            Bắt đầu xếp lịch
-                        </Button>
-                    </Empty>
+    return (
+        <div className="fade-in">
+            {/* Header: hero thu nhỏ, cùng gradient với Trang chủ */}
+            <div className="ms-hero">
+                <div>
+                    <h1>Lịch học của tôi</h1>
+                    <div className="ms-hero-sub">
+                        {schedules.length > 0
+                            ? `${schedules.length} lịch đã lưu · chọn một lịch để xem thời khoá biểu và danh sách lớp`
+                            : 'Các lịch bạn lưu từ Chọn môn học hoặc Xếp lịch thủ công sẽ hiện ở đây'}
+                    </div>
+                </div>
+                <Button className="ms-hero-btn" size="large" icon={<PlusOutlined />} onClick={() => navigate('/select-courses')}>
+                    Xếp lịch mới
+                </Button>
+            </div>
+
+            {schedules.length === 0 && !loading ? (
+                <Card className="vku-card ms-panel">
+                    <div className="ms-empty">
+                        <div className="empty-state-icon"><CalendarOutlined /></div>
+                        <div className="empty-state-title">Chưa có lịch học nào được lưu</div>
+                        <div className="empty-state-description" style={{ marginBottom: 20 }}>
+                            Chọn môn rồi xếp lịch tự động, hoặc tự chọn từng lớp, sau đó lưu lại để xem ở đây.
+                        </div>
+                        <Space wrap style={{ justifyContent: 'center' }}>
+                            <Button type="primary" size="large" onClick={() => navigate('/select-courses')}>
+                                Bắt đầu xếp lịch
+                            </Button>
+                            <Button size="large" onClick={() => navigate('/manual-schedule')}>
+                                Xếp lịch thủ công
+                            </Button>
+                        </Space>
+                    </div>
                 </Card>
             ) : (
-                // Màn rộng: danh sách bên trái, lịch bên phải; màn hẹp: danh sách ở trên, lịch ở dưới
-                <Row gutter={[16, 16]} style={{ marginTop: 24 }}>
-                    {/* Left: Schedule List */}
-                    <Col xs={24} xl={6}>
-                        <Card
-                            style={{ height: '100%' }}
-                            className="vku-card"
-                            title="Danh sách lịch học"
-                        >
-                            <List
-                                loading={loading}
-                                dataSource={schedules}
-                                renderItem={(schedule) => (
-                                    <List.Item
-                                        style={{
-                                            cursor: 'pointer',
-                                            background: selectedSchedule?.id === schedule.id ? '#e6f7ff' : 'transparent',
-                                            padding: '12px',
-                                            borderRadius: '8px',
-                                            marginBottom: '8px',
-                                            border: selectedSchedule?.id === schedule.id ? '2px solid #1890ff' : '1px solid #f0f0f0'
-                                        }}
-                                        onClick={() => handleSelectSchedule(schedule)}
-                                    >
-                                        <List.Item.Meta
-                                            avatar={<CalendarOutlined style={{ fontSize: 24, color: 'var(--vku-red)' }} />}
-                                            title={
-                                                <Space direction="vertical" size={2}>
-                                                    <span style={{ fontSize: 14, fontWeight: 600 }}>
-                                                        {schedule.semesterName}
-                                                    </span>
-                                                    <Tag color="blue" style={{ fontSize: 11 }}>
-                                                        {schedule.academicYear}
-                                                    </Tag>
-                                                </Space>
-                                            }
-                                            description={
-                                                <div style={{ fontSize: 12 }}>
-                                                    <div>{dayjs(schedule.createdAt).format('DD/MM/YYYY')}</div>
-                                                    {schedule.parsedPrompt && (
-                                                        <div style={{
-                                                            marginTop: 4,
-                                                            color: '#8c8c8c',
-                                                            fontStyle: 'italic',
-                                                            fontSize: 11,
-                                                            maxWidth: '100%',
-                                                            overflow: 'hidden',
-                                                            textOverflow: 'ellipsis',
-                                                            whiteSpace: 'nowrap'
-                                                        }}>
-                                                            <span style={{ color: '#52c41a', fontWeight: 500 }}>✓</span> Tối ưu hóa
-                                                        </div>
-                                                    )}
-                                                </div>
-                                            }
-                                        />
-                                    </List.Item>
-                                )}
-                            />
-                        </Card>
+                // Màn rộng: sidebar 280px + chi tiết; màn hẹp: xếp chồng
+                <Row gutter={[16, 16]} wrap>
+                    <Col xs={24} xl={{ flex: '280px' }}>
+                        <SavedScheduleList
+                            schedules={schedules}
+                            selectedId={selectedSchedule?.id}
+                            loading={loading}
+                            onSelect={handleSelectSchedule}
+                        />
                     </Col>
 
-                    {/* Right: Calendar View */}
-                    <Col xs={24} xl={18}>
-                        <Card
-                            className="vku-card"
-                            title={
-                                selectedSchedule ? (
-                                    <Space>
-                                        <span>Lịch học {selectedSchedule.semesterName}</span>
-                                        <Tag color="blue">{selectedSchedule.academicYear}</Tag>
-                                        {selectedSchedule.parsedPrompt && (
-                                            <Tag color="purple">Tự động</Tag>
-                                        )}
-                                    </Space>
-                                ) : 'Chọn lịch học để xem'
-                            }
-                            extra={
-                                selectedSchedule && (
-                                    <Space>
-                                        <Button
-                                            type="primary"
-                                            icon={<EyeOutlined />}
-                                            onClick={handleOpenEditModal}
-                                        >
-                                            Sửa lỗi đăng ký
-                                        </Button>
-                                        <Button
-                                            danger
-                                            icon={<DeleteOutlined />}
-                                            onClick={() => handleDeleteSchedule(selectedSchedule.id)}
-                                        >
-                                            Xóa
-                                        </Button>
-                                    </Space>
-                                )
-                            }
-                        >
+                    <Col xs={24} xl={{ flex: 'auto' }} style={{ minWidth: 0 }}>
+                        <Card className="vku-card ms-panel">
                             {selectedSchedule ? (
-                                <MyScheduleCalendar
-                                    schedules={selectedSchedule.scheduleData}
-                                    failedClasses={[]}
-                                />
+                                <>
+                                    <ScheduleSummary
+                                        saved={selectedSchedule}
+                                        onEdit={handleOpenEditModal}
+                                        onDelete={() => handleDeleteSchedule(selectedSchedule.id)}
+                                    />
+
+                                    <div className="ms-section-title"><CalendarOutlined /> Thời khoá biểu</div>
+                                    <MyScheduleCalendar schedules={selectedClasses} failedClasses={[]} />
+
+                                    <div className="ms-section-title"><UnorderedListOutlined /> Danh sách lớp ({selectedClasses.length})</div>
+                                    <ClassListTable classes={selectedClasses} />
+                                </>
                             ) : (
-                                <Empty description="Chọn một lịch học từ danh sách bên trái" />
+                                <Empty description="Chọn một lịch học từ danh sách bên trái" style={{ padding: 48 }} />
                             )}
                         </Card>
                     </Col>

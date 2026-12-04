@@ -133,63 +133,78 @@
 }
 
 /* Course Colors - Extended Palette (15 colors) */
-.schedule-event.color-0 {
+.schedule-event.color-0,
+.course-swatch.color-0 {
     background-color: #2d5d2a; /* Dark Green */
 }
 
-.schedule-event.color-1 {
+.schedule-event.color-1,
+.course-swatch.color-1 {
     background-color: #5d3c2a; /* Dark Brown */
 }
 
-.schedule-event.color-2 {
+.schedule-event.color-2,
+.course-swatch.color-2 {
     background-color: #2d3d5d; /* Navy Blue */
 }
 
-.schedule-event.color-3 {
+.schedule-event.color-3,
+.course-swatch.color-3 {
     background-color: #2a3b5d; /* Dark Blue */
 }
 
-.schedule-event.color-4 {
+.schedule-event.color-4,
+.course-swatch.color-4 {
     background-color: #5d2a2a; /* Dark Red */
 }
 
-.schedule-event.color-5 {
+.schedule-event.color-5,
+.course-swatch.color-5 {
     background-color: #4a5d2a; /* Olive Green */
 }
 
-.schedule-event.color-6 {
+.schedule-event.color-6,
+.course-swatch.color-6 {
     background-color: #5d2a4a; /* Dark Magenta */
 }
 
-.schedule-event.color-7 {
+.schedule-event.color-7,
+.course-swatch.color-7 {
     background-color: #2a5d5d; /* Dark Teal */
 }
 
-.schedule-event.color-8 {
+.schedule-event.color-8,
+.course-swatch.color-8 {
     background-color: #5d4a2a; /* Dark Orange */
 }
 
-.schedule-event.color-9 {
+.schedule-event.color-9,
+.course-swatch.color-9 {
     background-color: #3d2a5d; /* Dark Purple */
 }
 
-.schedule-event.color-10 {
+.schedule-event.color-10,
+.course-swatch.color-10 {
     background-color: #2a4a5d; /* Steel Blue */
 }
 
-.schedule-event.color-11 {
+.schedule-event.color-11,
+.course-swatch.color-11 {
     background-color: #5d2a3d; /* Dark Rose */
 }
 
-.schedule-event.color-12 {
+.schedule-event.color-12,
+.course-swatch.color-12 {
     background-color: #3d5d2a; /* Forest Green */
 }
 
-.schedule-event.color-13 {
+.schedule-event.color-13,
+.course-swatch.color-13 {
     background-color: #5d3d2a; /* Rust Brown */
 }
 
-.schedule-event.color-14 {
+.schedule-event.color-14,
+.course-swatch.color-14 {
     background-color: #2a3d5d; /* Deep Blue */
 }
 
