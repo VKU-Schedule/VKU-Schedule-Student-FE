@@ -7,7 +7,6 @@ export const API_GATEWAY_URL = import.meta.env.VITE_API_GATEWAY_URL ?? 'http://l
 // Timeout phía client đặt dài hơn timeout của gateway vài giây để luôn nhận 504 của gateway trước
 export const GATEWAY_TIMEOUT_MS = 30000
 export const IMPORT_TIMEOUT_MS = 120000
-export const SCHEDULING_TIMEOUT_MS = 180000
 const CLIENT_MARGIN_MS = 5000
 export const clientTimeout = (gatewayTimeoutMs) => gatewayTimeoutMs + CLIENT_MARGIN_MS
 

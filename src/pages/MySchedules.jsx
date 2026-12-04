@@ -1,8 +1,9 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Card, List, Button, Empty, Tag, Space, Modal, message } from 'antd'
 import { DeleteOutlined, EyeOutlined, CalendarOutlined } from '@ant-design/icons'
-import { studentAPI, schedulingAPI } from '../services/api'
+import { studentAPI } from '../services/api'
+import { isDetachedError, useSchedulingJobs } from '../contexts/SchedulingJobsContext'
 import { mapScheduleOptions, scheduleNotices, schedulingErrorMessage, toPinned, toSchedulingCourses } from '../utils/scheduleMapper'
 import { useAuth } from '../contexts/AuthContext'
 import MyScheduleCalendar from '../components/Schedule/MyScheduleCalendar'
@@ -41,6 +42,15 @@ const MySchedules = () => {
     const [optimizing, setOptimizing] = useState(false)
     const [optimizationNotices, setOptimizationNotices] = useState(null)
     const [optimizedParsedPrompt, setOptimizedParsedPrompt] = useState(null) // parsed_prompt của lần xếp lại
+    const [jobProgress, setJobProgress] = useState(null) // trạng thái job xếp lại đang chờ
+    const { runJob } = useSchedulingJobs()
+    // Huỷ việc chờ job khi đóng modal / rời trang (job vẫn chạy, xong sẽ có thông báo)
+    const jobAbortRef = useRef(null)
+    const detachJob = () => {
+        jobAbortRef.current?.abort()
+        jobAbortRef.current = null
+    }
+    useEffect(() => detachJob, [])
 
     useEffect(() => {
         if (user) {
@@ -283,8 +293,12 @@ const MySchedules = () => {
             return
         }
 
+        detachJob()
+        const controller = new AbortController()
+        jobAbortRef.current = controller
         try {
             setOptimizing(true)
+            setJobProgress(null)
 
             // Lớp đăng ký thành công được ghim; các môn có lớp thất bại được xếp lại
             const successfulClasses = selectedSchedule.scheduleData.filter(
@@ -312,6 +326,7 @@ const MySchedules = () => {
             }
 
             const body = {
+                type: 'reschedule',
                 courses: toSchedulingCourses(selectedSchedule.scheduleData),
                 pinned,
                 prompt: optimizationPrompt,
@@ -319,26 +334,28 @@ const MySchedules = () => {
             }
             console.log('Reschedule request:', body)
 
-            const response = await schedulingAPI.reschedule(body)
-            console.log('Reschedule response:', response.data)
+            const result = await runJob(body, { onProgress: setJobProgress, signal: controller.signal })
+            console.log('Reschedule result:', result)
 
             // Kết quả đã gồm cả lớp được ghim -> là lịch hoàn chỉnh
-            const convertedSchedules = mapScheduleOptions(response.data)
-            setOptimizationNotices(scheduleNotices(response.data))
-            setOptimizedParsedPrompt(response.data.parsed_prompt || null)
+            const convertedSchedules = mapScheduleOptions(result)
+            setOptimizationNotices(scheduleNotices(result))
+            setOptimizedParsedPrompt(result.parsed_prompt || null)
 
             if (convertedSchedules.length > 0) {
                 setOptimizedSchedules(convertedSchedules)
                 message.success(`Đã tìm thấy ${convertedSchedules.length} phương án tối ưu`)
             } else {
-                const reasons = scheduleNotices(response.data).infeasible
+                const reasons = scheduleNotices(result).infeasible
                 message.warning(reasons.length ? `Không tìm thấy phương án: ${reasons.join('; ')}` : 'Không tìm thấy phương án tối ưu nào')
             }
         } catch (error) {
+            if (isDetachedError(error)) return // đã đóng modal / rời trang
             console.error('Optimization error:', error)
             message.error({ content: 'Không thể xếp lịch tự động: ' + schedulingErrorMessage(error), duration: 8 })
         } finally {
-            setOptimizing(false)
+            if (jobAbortRef.current === controller) jobAbortRef.current = null
+            if (!controller.signal.aborted) setOptimizing(false)
         }
     }
 
@@ -559,12 +576,16 @@ const MySchedules = () => {
             <OptimizationModal
                 visible={optimizationModalVisible}
                 onCancel={() => {
+                    if (optimizing) message.info('Xếp lại vẫn chạy nền, kết quả sẽ nằm trong Lịch sử xếp lịch')
+                    detachJob()
+                    setOptimizing(false)
                     setOptimizationModalVisible(false)
                     setOptimizedSchedules([])
                     setOptimizationNotices(null)
                     setSelectedOptimizedSchedule(null)
                 }}
                 optimizing={optimizing}
+                jobProgress={jobProgress}
                 optimizedSchedules={optimizedSchedules}
                 notices={optimizationNotices}
                 selectedOptimizedSchedule={selectedOptimizedSchedule}
