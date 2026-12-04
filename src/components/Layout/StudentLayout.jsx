@@ -134,7 +134,8 @@ const StudentLayoutContent = () => {
                     }}
                 />
             </Sider>
-            <Layout>
+            {/* minWidth 0: nội dung rộng (bảng lịch) không được kéo cả trang cuộn ngang */}
+            <Layout style={{ minWidth: 0 }}>
                 <Header style={{
                     padding: '0 24px',
                     background: 'linear-gradient(135deg, var(--vku-navy) 0%, var(--vku-navy-700) 100%)',
