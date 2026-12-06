@@ -1,10 +1,11 @@
 import { Spin, Steps } from 'antd'
-import { progressText, STEP_LABELS, STEP_ORDER } from '../../utils/schedulingJobs'
+import { progressText, STEP_LABELS, stepsOf } from '../../utils/schedulingJobs'
 
 // Tiến độ của một job xếp lịch: hàng đợi, bước đang chạy và gợi ý có thể rời trang
 const JobProgress = ({ job, hint = true, extra }) => {
     const running = job?.status === 'running'
-    const current = running ? STEP_ORDER.indexOf(job.step) : -1
+    const steps = stepsOf(job)
+    const current = running ? steps.indexOf(job.step) : -1
 
     return (
         <div style={{ textAlign: 'center', padding: '40px 0' }}>
@@ -19,7 +20,7 @@ const JobProgress = ({ job, hint = true, extra }) => {
                 current={current < 0 ? 0 : current}
                 status={running ? 'process' : 'wait'}
                 style={{ maxWidth: 760, margin: '32px auto 0', textAlign: 'left' }}
-                items={STEP_ORDER.map((step, index) => ({
+                items={steps.map((step, index) => ({
                     title: STEP_LABELS[step],
                     status: !running ? 'wait' : index < current ? 'finish' : index === current ? 'process' : 'wait'
                 }))}

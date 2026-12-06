@@ -131,7 +131,8 @@ export const searchAPI = {
 // Scheduling API (Scheduling Service, chạy bất đồng bộ theo job).
 // Gửi job rồi hỏi trạng thái mỗi vài giây (SchedulingJobsContext); mọi request là request ngắn (timeout 30 s).
 export const schedulingAPI = {
-  // body: {type: "schedule"|"reschedule", courses: [{name, sub_topic?}], prompt, pinned?, preferences?}
+  // body: {type: "schedule"|"reschedule", courses: [{name, sub_topic?}], prompt, pinned?, preferences?,
+  //        use_reviews? (mặc định true; false = không gọi Review Service), weights? ({khoá CP-SAT: 1–10}, constants/cpsatWeights.js)}
   // -> 202 {id, type, status: "queued", position, created_at}
   submitJob: (body) => useMockOrReal(
     () => mockSchedulingAPI.submitJob(body),

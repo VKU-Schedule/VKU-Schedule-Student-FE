@@ -35,6 +35,7 @@ const MySchedules = () => {
     const [optimizing, setOptimizing] = useState(false)
     const [optimizationAnalysis, setOptimizationAnalysis] = useState(null)
     const [optimizedParsedPrompt, setOptimizedParsedPrompt] = useState(null) // parsed_prompt của lần xếp lại
+    const [useReviews, setUseReviews] = useState(true) // lọc giảng viên theo đánh giá (Review Service)
     const [jobProgress, setJobProgress] = useState(null) // trạng thái job xếp lại đang chờ
     const { runJob } = useSchedulingJobs()
     // Huỷ việc chờ job khi đóng modal / rời trang (job vẫn chạy, xong sẽ có thông báo)
@@ -278,6 +279,7 @@ const MySchedules = () => {
         setOptimizedParsedPrompt(null)
         setOptimizationModalVisible(true)
         setOptimizationPrompt(savedPrompt)
+        setUseReviews(true)
     }
 
     const handleReschedule = async () => {
@@ -323,6 +325,7 @@ const MySchedules = () => {
                 courses: toSchedulingCourses(selectedSchedule.scheduleData),
                 pinned,
                 prompt: optimizationPrompt,
+                use_reviews: useReviews,
                 ...(preferences && Object.keys(preferences).length > 0 && { preferences })
             }
             console.log('Reschedule request:', body)
@@ -538,6 +541,8 @@ const MySchedules = () => {
                 onOptimize={handleReschedule}
                 optimizationPrompt={optimizationPrompt}
                 onPromptChange={setOptimizationPrompt}
+                useReviews={useReviews}
+                onUseReviewsChange={setUseReviews}
                 failedClasses={failedClasses}
                 selectedSchedule={selectedSchedule}
             />
