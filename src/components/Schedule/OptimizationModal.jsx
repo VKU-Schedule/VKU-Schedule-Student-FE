@@ -4,6 +4,7 @@ import MyScheduleCalendar from './MyScheduleCalendar'
 import PromptAnalysis from './PromptAnalysis'
 import ConstraintGuide from './ConstraintGuide'
 import JobProgress from './JobProgress'
+import ReviewFilterOption from './ReviewFilterOption'
 
 const OptimizationModal = ({
     visible,
@@ -18,6 +19,8 @@ const OptimizationModal = ({
     onOptimize,
     optimizationPrompt,
     onPromptChange,
+    useReviews,
+    onUseReviewsChange,
     failedClasses,
     selectedSchedule
 }) => {
@@ -192,6 +195,7 @@ const OptimizationModal = ({
                             <div style={{ marginTop: 12, color: '#666', fontSize: 13 }}>
                                 💡 Bấm một câu ví dụ bên cạnh để thêm vào yêu cầu.
                             </div>
+                            <ReviewFilterOption checked={useReviews} onChange={onUseReviewsChange} style={{ marginTop: 12 }} />
                         </Col>
                         <Col xs={24} lg={10}>
                             <ConstraintGuide onInsertExample={insertExample} maxHeight={340} />

@@ -10,6 +10,7 @@ import { formatCourseName } from '../utils/courseUtils'
 import { infeasibleReasons, mapScheduleOptions, scheduleAnalysis, schedulingErrorMessage, toSchedulingCourses } from '../utils/scheduleMapper'
 import { isDetachedError, useSchedulingJobs } from '../contexts/SchedulingJobsContext'
 import { useSaveSchedule } from '../hooks/useSaveSchedule'
+import { DEFAULT_GROUP_WEIGHTS, toWeightOverrides } from '../constants/cpsatWeights'
 
 const SelectCourses = () => {
     const navigate = useNavigate()
@@ -23,15 +24,11 @@ const SelectCourses = () => {
     // Step 1: Preferences/Prompt
     const [prompt, setPrompt] = useState('Tôi muốn đi học ít ngày nhất')
 
-    // Step 2: Weights
-    const [weights, setWeights] = useState({
-        teacher: 3,
-        classGroup: 3,
-        day: 3,
-        consecutive: 3,
-        rest: 3,
-        room: 3
-    })
+    // Lọc giảng viên theo đánh giá (gọi Review Service khi prompt có yêu cầu về đánh giá)
+    const [useReviews, setUseReviews] = useState(true)
+
+    // Step 2: Trọng số theo nhóm khoá của CP-SAT (mặc định = trọng số trong vocab.py)
+    const [weights, setWeights] = useState(DEFAULT_GROUP_WEIGHTS)
 
     // Step 3: Optimization
     const [optimizing, setOptimizing] = useState(false)
@@ -89,14 +86,8 @@ const SelectCourses = () => {
         // Reset states and open modal
         setCurrentStep(0)
         setPrompt('Tôi muốn đi học ít ngày nhất')
-        setWeights({
-            teacher: 3,
-            classGroup: 3,
-            day: 3,
-            consecutive: 3,
-            rest: 3,
-            room: 3
-        })
+        setUseReviews(true)
+        setWeights(DEFAULT_GROUP_WEIGHTS)
         setOptimizedSchedules([])
         setAnalysis(null)
         setSelectedScheduleIndex(null)
@@ -121,16 +112,6 @@ const SelectCourses = () => {
         setWeights({ ...weights, [key]: value })
     }
 
-    // Weight configuration
-    const weightConfigs = [
-        { key: 'teacher', label: 'Giảng viên', description: 'Ưu tiên giảng viên phù hợp', icon: '👨‍🏫' },
-        { key: 'classGroup', label: 'Nhóm lớp', description: 'Học cùng nhóm bạn', icon: '👥' },
-        { key: 'day', label: 'Ngày học', description: 'Phân bổ ngày học hợp lý', icon: '📅' },
-        { key: 'consecutive', label: 'Tiết liên tiếp', description: 'Học các tiết liên tiếp nhau', icon: '⏱️' },
-        { key: 'rest', label: 'Khoảng nghỉ', description: 'Có thời gian nghỉ giữa các tiết', icon: '☕' },
-        { key: 'room', label: 'Phòng học', description: 'Phòng học thuận tiện', icon: '🏫' }
-    ]
-
     // Run optimization
     const handleOptimize = async () => {
         if (!prompt.trim()) {
@@ -147,11 +128,13 @@ const SelectCourses = () => {
 
         try {
             const courses = toSchedulingCourses(selectedCourses)
-            console.log('Scheduling request:', { courses, prompt })
+            const overrides = toWeightOverrides(weights)
+            const body = { type: 'schedule', courses, prompt, use_reviews: useReviews, ...(overrides && { weights: overrides }) }
+            console.log('Scheduling request:', body)
 
-            // Job bất đồng bộ: Guardrail -> model -> SA -> review stats -> scheduler (CP-SAT)
+            // Job bất đồng bộ: Guardrail -> model -> (SA -> review stats nếu bật lọc theo đánh giá) -> scheduler (CP-SAT)
             const result = await runJob(
-                { type: 'schedule', courses, prompt },
+                body,
                 { onProgress: setJobProgress, signal: controller.signal }
             )
             console.log('Scheduling result:', result)
@@ -382,9 +365,11 @@ const SelectCourses = () => {
                 onPromptChange={setPrompt}
                 promptTemplates={promptTemplates}
                 onInsertTemplate={insertTemplate}
+                useReviews={useReviews}
+                onUseReviewsChange={setUseReviews}
                 weights={weights}
                 onWeightChange={handleWeightChange}
-                weightConfigs={weightConfigs}
+                onResetWeights={() => setWeights(DEFAULT_GROUP_WEIGHTS)}
                 optimizing={optimizing}
                 jobProgress={jobProgress}
                 onOptimize={handleOptimize}

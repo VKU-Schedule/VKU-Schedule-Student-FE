@@ -19,6 +19,7 @@ import {
     isFinalStatus,
     jobErrorAsAxios
 } from '../utils/schedulingJobs'
+import { describeWeightOverrides } from '../constants/cpsatWeights'
 
 // Chi tiết một lần xếp lịch (GET /api/scheduling/jobs/{id}): yêu cầu, tiến độ / lỗi / kết quả
 const SchedulingJobDetail = () => {
@@ -52,6 +53,7 @@ const SchedulingJobDetail = () => {
     const options = useMemo(() => mapScheduleOptions(result), [result])
     const analysis = useMemo(() => (result ? scheduleAnalysis(result) : null), [result])
     const selected = options[optionIndex]
+    const weightOverrides = useMemo(() => describeWeightOverrides(job?.weights), [job?.weights])
 
     if (loadError) {
         const notFound = loadError?.response?.status === 404
@@ -91,6 +93,18 @@ const SchedulingJobDetail = () => {
                         {job.preferences_given && (
                             <Tag color="gold" style={{ marginLeft: 8 }}>Dùng lại yêu cầu đã phân tích</Tag>
                         )}
+                    </Descriptions.Item>
+                    <Descriptions.Item label="Tuỳ chọn" span={3}>
+                        <Space size={[4, 4]} wrap>
+                            {job.use_reviews === false
+                                ? <Tag>Không lọc theo đánh giá</Tag>
+                                : <Tag color="cyan">Lọc theo đánh giá</Tag>}
+                            {weightOverrides.length > 0
+                                ? weightOverrides.map(w => (
+                                    <Tag key={w.label} color="orange">{w.label}: {w.value} (mặc định {w.default})</Tag>
+                                ))
+                                : <Tag>Trọng số mặc định</Tag>}
+                        </Space>
                     </Descriptions.Item>
                     <Descriptions.Item label="Môn học" span={3}>
                         <Space size={[4, 4]} wrap>

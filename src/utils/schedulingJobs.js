@@ -14,6 +14,12 @@ export const STEP_LABELS = {
     review_stats: 'Lấy số liệu review',
     scheduler: 'Xếp lịch'
 }
+const REVIEW_STEPS = new Set(['sa', 'review_stats'])
+
+/** Các bước sẽ chạy của job: tắt lọc theo đánh giá (`use_reviews: false`) thì không có 2 bước review */
+export const stepsOf = (job) => (job?.use_reviews === false
+    ? STEP_ORDER.filter(step => !REVIEW_STEPS.has(step))
+    : STEP_ORDER)
 
 // Màu preset green/red: màu success của theme VKU là vàng, chữ trên tag khó đọc
 export const STATUS_META = {

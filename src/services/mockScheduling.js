@@ -8,7 +8,10 @@ const STORAGE_KEY = 'mockSchedulingJobs'
 const STEP_MS = 1500
 const SCHEDULE_STEPS = ['guardrail', 'parse', 'sa', 'review_stats', 'scheduler']
 // Xếp lại có preferences đã lưu: bỏ qua Guardrail và model
-const RESCHEDULE_SAVED_STEPS = ['review_stats', 'scheduler']
+const RESCHEDULE_SAVED_STEPS = ['sa', 'review_stats', 'scheduler']
+// use_reviews: false -> không gọi SA / Review Service
+const withoutReviewSteps = (steps) => steps.filter((step) => step !== 'sa' && step !== 'review_stats')
+const REVIEWS_DISABLED_REASON = 'Không áp dụng: bạn đã tắt lọc theo đánh giá (Review Service)'
 // Prompt chứa các từ này bị Guardrail chặn (để thử luồng lỗi)
 const BLOCKED_WORDS = /(hack|chửi|bạo lực|đánh nhau|ma tuý|ma túy)/i
 
@@ -72,16 +75,19 @@ const syntheticClasses = (course, seed) => [0, 1].map((i) => {
 const overlaps = (a, b) => a.day === b.day && a.periods.some((p) => b.periods.includes(p))
 
 // result.constraints của Scheduling Service chỉ có {id, kind, level, weight, source};
-// source là ràng buộc JSON v2 do model sinh (cùng dạng parsed_prompt.constraints[])
+// source là ràng buộc JSON v2 do model sinh (cùng dạng parsed_prompt.constraints[]).
+// weight = trọng số cơ sở của khoá (vocab.py) hoặc job.weights[khoá], ×2 khi level = high.
 const MOCK_RULES = [
-  [/sáng/, { prefer: { session: 'sáng' } }, 2],
-  [/học buổi chiều|thích học chiều/, { prefer: { session: 'chiều' } }, 2],
-  [/thứ bảy|thứ 7|cuối tuần/, { avoid: { day: 'cuối tuần' }, level: 'high' }, 6],
-  [/ít ngày/, { limit: 'study_days', max: 3 }, 2],
-  [/khoảng trống/, { limit: 'gap_periods', max: 0 }, 1],
-  [/về trước 4 giờ|trước 16/, { prefer: { end_time: { max: '16:00' } } }, 3],
-  [/tối đa 2 môn/, { limit: 'subjects_per_day', max: 2 }, 2]
+  [/sáng/, { prefer: { session: 'sáng' } }, 'session', 2],
+  [/học buổi chiều|thích học chiều/, { prefer: { session: 'chiều' } }, 'session', 2],
+  [/thứ bảy|thứ 7|cuối tuần/, { avoid: { day: 'cuối tuần' }, level: 'high' }, 'day', 3],
+  [/ít ngày/, { limit: 'study_days', max: 3 }, 'study_days', 2],
+  [/khoảng trống/, { limit: 'gap_periods', max: 0 }, 'gap_periods', 1],
+  [/về trước 4 giờ|trước 16/, { prefer: { end_time: { max: '16:00' } } }, 'end_time', 3],
+  [/tối đa 2 môn/, { limit: 'subjects_per_day', max: 2 }, 'subjects_per_day', 2],
+  [/dễ hiểu|nhiệt tình|giảng viên (dạy )?hay/, { prefer: { review: { phrase: 'giảng viên dạy dễ hiểu', aspect: 'ky_nang_giang_day', sentiment: 'positive' } } }, 'review', 4]
 ]
+const isReviewRule = (source) => Boolean(source.prefer?.review || source.avoid?.review)
 const KINDS = ['prefer', 'avoid', 'limit', 'relation']
 
 // Các vế model không biểu diễn được -> unsupported (server ghi lý do "LLM không ánh xạ được")
@@ -89,17 +95,24 @@ const UNSUPPORTED_WORDS = /cùng (lớp )?(với )?bạn|máy lạnh|wifi|tín c
 
 const clauses = (prompt) => (prompt || '').split(/[,.;\n]+/).map((c) => c.trim()).filter(Boolean)
 
-const mockConstraints = (prompt) => {
-  const supported = clauses(prompt).filter((c) => !UNSUPPORTED_WORDS.test(c.toLowerCase())).join(', ').toLowerCase()
-  return MOCK_RULES
+// -> {constraints, disabled}: disabled = ràng buộc review khi job tắt lọc theo đánh giá
+const mockConstraints = (job) => {
+  const supported = clauses(job.prompt).filter((c) => !UNSUPPORTED_WORDS.test(c.toLowerCase())).join(', ').toLowerCase()
+  const matched = MOCK_RULES
     .filter(([pattern]) => pattern.test(supported))
-    .map(([, source, weight], id) => ({
+    .map(([, source, key, base], id) => ({
       id,
       kind: KINDS.find((k) => k in source),
       level: source.level || 'normal',
-      weight,
+      weight: (job.weights?.[key] ?? base) * (source.level === 'high' ? 2 : 1),
       source
     }))
+  if (job.use_reviews !== false) return { constraints: matched, disabled: [] }
+  return {
+    constraints: matched.filter((c) => !isReviewRule(c.source)),
+    disabled: matched.filter((c) => isReviewRule(c.source))
+      .map((c) => ({ index: c.id, source: c.source, reason: REVIEWS_DISABLED_REASON }))
+  }
 }
 
 const mockUnsupported = (prompt) => clauses(prompt)
@@ -136,8 +149,8 @@ const buildResult = (job, mockSchedules) => {
     options.push(chosen)
   }
 
-  const constraints = mockConstraints(job.prompt)
-  const unsupported = mockUnsupported(job.prompt)
+  const { constraints, disabled } = mockConstraints(job)
+  const unsupported = [...disabled, ...mockUnsupported(job.prompt)]
   return {
     version: '2.0',
     schedules: options.map((classes, i) => ({
@@ -156,10 +169,14 @@ const buildResult = (job, mockSchedules) => {
     prompt: job.prompt,
     parsed_prompt: {
       version: '2.0',
-      constraints: constraints.map((c) => c.source),
-      ...(unsupported.length ? { unsupported: unsupported.map((u) => u.source) } : {})
+      constraints: [...constraints, ...disabled].map((c) => c.source),
+      ...(unsupported.length > disabled.length ? { unsupported: mockUnsupported(job.prompt).map((u) => u.source) } : {})
     },
-    pipeline: { guardrail: { checked: !job.preferences_given }, request_id: job.id }
+    pipeline: {
+      guardrail: { checked: !job.preferences_given },
+      ...(job.use_reviews === false ? { review: { enabled: false, skipped: disabled.length } } : {}),
+      request_id: job.id
+    }
   }
 }
 
@@ -247,6 +264,8 @@ export const createMockSchedulingAPI = (mockSchedules) => {
       finished_at: final ? iso(end) : null,
       elapsed_ms: final ? end - job.start_at : null,
       schedule_count: status === 'succeeded' ? buildResult(job, mockSchedules).schedules.length : null,
+      use_reviews: job.use_reviews !== false,
+      weights: job.weights || null,
       error: error && { status: error.status, code: error.code, message: error.message }
     }
   }
@@ -278,9 +297,13 @@ export const createMockSchedulingAPI = (mockSchedules) => {
         courses: body.courses,
         pinned: body.pinned || [],
         preferences_given: preferencesGiven,
+        use_reviews: body.use_reviews !== false,
+        weights: body.weights || null,
         created_at: now,
         start_at: Math.max(now, ...jobs.map(finishAt)),
-        steps: fail ? ['guardrail'] : (preferencesGiven ? RESCHEDULE_SAVED_STEPS : SCHEDULE_STEPS),
+        steps: fail
+          ? ['guardrail']
+          : (body.use_reviews === false ? withoutReviewSteps : (steps) => steps)(preferencesGiven ? RESCHEDULE_SAVED_STEPS : SCHEDULE_STEPS),
         fail
       }
       jobs.push(job)
