@@ -52,16 +52,17 @@
     --space-lg: 24px;
     --space-xl: 32px;
 
-    /* Border Radius */
+    /* Border Radius: 8px cho thẻ/nút/khối, 4px cho tag và ô nhỏ (design-system/vku-schedule-student/MASTER.md) */
+    --radius-xs: 4px;
     --radius-sm: 8px;
-    --radius-md: 12px;
-    --radius-lg: 16px;
-    --radius-xl: 24px;
+    --radius-md: 8px;
+    --radius-lg: 8px;
 
-    /* Shadows */
-    --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.04), 0 2px 8px rgba(0, 0, 0, 0.08);
-    --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.06), 0 4px 16px rgba(0, 0, 0, 0.12);
-    --shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.08), 0 8px 24px rgba(0, 0, 0, 0.16);
+    /* Shadows: khối nội dung dùng viền, chỉ giữ một mức bóng rất nhẹ */
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
+
+    --focus-ring: 0 0 0 2px #FFFFFF, 0 0 0 4px var(--vku-navy);
+    --transition-fast: 150ms ease;
 }
 
 /* Global Styles */
@@ -71,137 +72,100 @@ body {
     color: var(--text-dark);
 }
 
-/* Override Ant Design primary color */
-.ant-btn-primary {
-    background-color: var(--vku-red) !important;
-    border-color: var(--vku-red) !important;
+/* Focus thấy được khi dùng bàn phím */
+:focus-visible {
+    outline: 2px solid var(--vku-navy);
+    outline-offset: 2px;
 }
 
-.ant-btn-primary:hover {
+/* Override Ant Design primary color */
+.ant-btn-primary:not(.ant-btn-dangerous):not(:disabled) {
+    background-color: var(--vku-red);
+    border-color: var(--vku-red);
+}
+
+.ant-btn-primary:not(.ant-btn-dangerous):not(:disabled):hover {
     background-color: var(--vku-red-600) !important;
     border-color: var(--vku-red-600) !important;
 }
 
-/* Calendar Styles */
-.calendar-cell {
-    min-height: 80px;
-    padding: 0;
+/* Nút tài khoản trên header */
+.sl-user-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 8px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    font: inherit;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color var(--transition-fast);
 }
 
-.calendar-cell-empty {
-    background-color: #fafafa;
-    min-height: 80px;
+.sl-user-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
 }
 
-.calendar-cell-content {
-    border-radius: 8px;
-    transition: all 0.3s ease;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-    height: 100%;
-    min-height: 80px;
+.sl-user-btn:focus-visible {
+    outline: 2px solid var(--vku-yellow);
+    outline-offset: 2px;
 }
 
-.calendar-cell-content:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+/* Khối tiêu đề trang (Trang chủ, Lịch của tôi, Đánh giá): navy phẳng, viền dưới vàng */
+.page-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    flex-wrap: wrap;
+    padding: 24px 28px;
+    margin-bottom: var(--space-lg);
+    border-radius: var(--radius-sm);
+    border-bottom: 4px solid var(--vku-yellow);
+    background: var(--vku-navy);
+    color: #FFFFFF;
 }
 
-.calendar-cell-content.confirmed {
-    opacity: 1;
-}
-
-.calendar-cell-content.preview {
-    opacity: 0.6;
-}
-
-.calendar-cell-content.conflict {
-    background: repeating-linear-gradient(
-        45deg,
-        rgba(255, 152, 0, 0.3),
-        rgba(255, 152, 0, 0.3) 10px,
-        rgba(255, 193, 7, 0.3) 10px,
-        rgba(255, 193, 7, 0.3) 20px
-    ) !important;
-    border: 2px dashed #ff9800 !important;
-}
-
-/* Course Colors - Dark Theme */
-.course-color-0 {
-    background-color: #2d5d2a; /* Dark Green */
-}
-
-.course-color-1 {
-    background-color: #5d3c2a; /* Dark Brown */
-}
-
-.course-color-2 {
-    background-color: #2d3d5d; /* Navy Blue */
-}
-
-.course-color-3 {
-    background-color: #2a3b5d; /* Dark Blue */
-}
-
-.course-color-4 {
-    background-color: #5d2a2a; /* Dark Red */
-}
-
-/* Calendar Table Styles */
-.vku-calendar-table .ant-table-thead > tr > th {
-    background-color: #f0f0f0 !important;
+.page-hero h1,
+.page-hero .page-hero-title {
+    margin: 0;
+    color: #FFFFFF;
+    font-size: 26px;
     font-weight: 700;
-    text-align: center;
-    border: 1px solid #d9d9d9;
-    padding: 12px 8px;
+    line-height: 1.3;
 }
 
-.vku-calendar-table .ant-table-tbody > tr > td {
-    border: 1px solid #d9d9d9;
-    padding: 0;
-    vertical-align: middle;
+.page-hero-sub {
+    margin-top: 4px;
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 14px;
 }
 
-.vku-calendar-table .ant-table-cell {
-    background-color: white;
+.page-hero .ant-btn.page-hero-btn {
+    background: #FFFFFF !important;
+    border-color: #FFFFFF !important;
+    color: var(--vku-navy) !important;
+    font-weight: 600;
 }
 
-.vku-calendar-table .ant-table-tbody > tr {
-    height: 80px;
+.page-hero .ant-btn.page-hero-btn:hover {
+    background: var(--vku-navy-50) !important;
 }
 
-/* Course Selection Styles */
+/* Môn đã chọn: một kiểu chip duy nhất */
 .course-chip {
     display: inline-flex;
     align-items: center;
-    padding: 6px 12px;
-    border-radius: 20px;
+    padding: 4px 10px;
+    border-radius: var(--radius-xs);
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 500;
     margin: 4px;
-    transition: all 0.3s ease;
-}
-
-.course-chip-red {
-    background: linear-gradient(135deg, var(--vku-red) 0%, var(--vku-red-700) 100%);
-    color: white;
-    box-shadow: 0 2px 8px rgba(227, 30, 36, 0.3);
-}
-
-.course-chip-yellow {
-    background: linear-gradient(135deg, var(--vku-yellow) 0%, var(--vku-yellow-800) 100%);
-    color: var(--text-dark);
-    box-shadow: 0 2px 8px rgba(255, 209, 0, 0.3);
-}
-
-.course-chip-navy {
-    background: linear-gradient(135deg, var(--vku-navy) 0%, var(--vku-navy-700) 100%);
-    color: white;
-    box-shadow: 0 2px 8px rgba(43, 57, 144, 0.3);
-}
-
-.course-chip:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    background: var(--vku-red-50);
+    color: var(--vku-red-800);
+    border: 1px solid var(--vku-red-100);
 }
 
 /* Action Buttons */
@@ -212,44 +176,33 @@ body {
     margin-top: var(--space-lg);
 }
 
-.btn-auto-schedule {
-    background: linear-gradient(135deg, var(--vku-red) 0%, var(--vku-red-700) 100%);
-    border: none;
-    color: white;
-    padding: 12px 32px;
-    font-size: 16px;
+.btn-auto-schedule.ant-btn,
+.btn-manual-schedule.ant-btn {
+    height: 44px;
+    padding: 0 28px;
+    font-size: 15px;
     font-weight: 600;
     border-radius: var(--radius-sm);
-    box-shadow: var(--shadow-md);
-    transition: all 0.3s ease;
+    transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
 }
 
-.btn-auto-schedule:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-lg);
-}
-
-.btn-manual-schedule {
-    background: white;
-    border: 2px solid var(--vku-red);
+.btn-manual-schedule.ant-btn {
+    background: #FFFFFF;
+    border: 1px solid var(--vku-red);
     color: var(--vku-red);
-    padding: 12px 32px;
-    font-size: 16px;
-    font-weight: 600;
-    border-radius: var(--radius-sm);
-    transition: all 0.3s ease;
 }
 
-.btn-manual-schedule:hover {
-    background: var(--vku-red-50);
-    transform: translateY(-2px);
+.btn-manual-schedule.ant-btn:not(:disabled):hover {
+    background: var(--vku-red-50) !important;
+    border-color: var(--vku-red-600) !important;
+    color: var(--vku-red-700) !important;
 }
 
 /* Card Styles */
 .vku-card {
     background: white;
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-sm);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--divider);
     padding: var(--space-lg);
     margin-bottom: var(--space-md);
 }
@@ -257,10 +210,10 @@ body {
 .vku-card-header {
     display: flex;
     align-items: center;
-    gap: var(--space-md);
+    gap: var(--space-sm);
     margin-bottom: var(--space-md);
     padding-bottom: var(--space-md);
-    border-bottom: 2px solid var(--divider);
+    border-bottom: 1px solid var(--divider);
 }
 
 .vku-card-title {
@@ -270,79 +223,75 @@ body {
     margin: 0;
 }
 
-/* Badge Styles */
+/* Số đếm cạnh tiêu đề khối */
 .vku-badge {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 4px 12px;
-    border-radius: 12px;
-    font-size: 14px;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 8px;
+    border-radius: var(--radius-xs);
+    font-size: 13px;
     font-weight: 700;
-    background: linear-gradient(135deg, var(--vku-red) 0%, var(--vku-yellow) 100%);
-    color: white;
-    box-shadow: 0 2px 8px rgba(227, 30, 36, 0.3);
+    background: var(--vku-red-50);
+    color: var(--vku-red-700);
 }
 
 /* Empty State */
 .empty-state {
     text-align: center;
-    padding: 60px 20px;
+    padding: 48px 20px;
 }
 
 .empty-state-icon {
-    width: 80px;
-    height: 80px;
-    margin: 0 auto 20px;
-    background: linear-gradient(135deg, var(--vku-red) 0%, var(--vku-yellow) 100%);
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 16px;
+    background: var(--vku-red-50);
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: white;
-    font-size: 40px;
-    box-shadow: var(--shadow-lg);
+    color: var(--vku-red);
+    font-size: 26px;
 }
 
 .empty-state-title {
-    font-size: 20px;
-    font-weight: 700;
+    font-size: 18px;
+    font-weight: 600;
     color: var(--text-dark);
     margin-bottom: 8px;
 }
 
 .empty-state-description {
     font-size: 14px;
-    color: var(--text-light);
+    color: var(--text-medium);
 }
 
-/* Animations */
+/* Hiện dần, không dịch chuyển */
 @keyframes fadeIn {
     from {
         opacity: 0;
-        transform: translateY(10px);
     }
     to {
         opacity: 1;
-        transform: translateY(0);
     }
 }
 
 .fade-in {
-    animation: fadeIn 0.3s ease-out;
+    animation: fadeIn 0.2s ease-out;
 }
 
-@keyframes pulse {
-    0%, 100% {
-        transform: scale(1);
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
     }
-    50% {
-        transform: scale(1.05);
-    }
-}
-
-.pulse {
-    animation: pulse 2s ease-in-out infinite;
 }
 
 /* Responsive */
@@ -351,8 +300,17 @@ body {
         flex-direction: column;
     }
 
-    .btn-auto-schedule,
-    .btn-manual-schedule {
+    .btn-auto-schedule.ant-btn,
+    .btn-manual-schedule.ant-btn {
         width: 100%;
+    }
+
+    .page-hero {
+        padding: 20px;
+    }
+
+    .page-hero h1,
+    .page-hero .page-hero-title {
+        font-size: 22px;
     }
 }

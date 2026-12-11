@@ -8,7 +8,7 @@
     width: 100%;
     border-collapse: collapse;
     background: white;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    border: 1px solid #e0e0e0;
 }
 
 /* Header Styles */
@@ -97,15 +97,14 @@
     align-items: center;
     text-align: center;
     padding: 10px 8px;
-    border-radius: 8px;
+    border-radius: 4px;
     overflow: hidden;
     overflow-wrap: anywhere;
-    transition: all 0.2s ease;
+    transition: filter 150ms ease;
 }
 
 .schedule-event:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    filter: brightness(1.15);
     z-index: 10;
 }
 
@@ -219,7 +218,6 @@
 
 .schedule-event.conflict {
     border: 3px solid #ff5252 !important;
-    box-shadow: 0 0 0 2px rgba(255, 82, 82, 0.3) !important;
     opacity: 0.5 !important;
     cursor: not-allowed !important;
 }
@@ -249,14 +247,12 @@
 }
 
 .schedule-event.conflict:hover {
-    transform: none !important;
-    box-shadow: 0 0 0 2px rgba(255, 82, 82, 0.3) !important;
+    filter: none;
 }
 
 /* Failed state (for MyScheduleCalendar) */
 .schedule-event.failed {
     border: 3px solid #ff4d4f !important;
-    box-shadow: 0 0 0 2px rgba(255, 77, 79, 0.3) !important;
     opacity: 0.75 !important;
 }
 
@@ -329,29 +325,6 @@
     padding: 2px 6px;
     border-radius: 4px;
     text-shadow: none;
-}
-
-/* Empty State */
-.empty-state {
-    text-align: center;
-    padding: 60px 20px;
-}
-
-.empty-state-icon {
-    font-size: 48px;
-    margin-bottom: 16px;
-}
-
-.empty-state-title {
-    font-size: 18px;
-    font-weight: 600;
-    color: #333;
-    margin-bottom: 8px;
-}
-
-.empty-state-description {
-    font-size: 14px;
-    color: #666;
 }
 
 /* Responsive */

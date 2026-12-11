@@ -15,11 +15,14 @@ const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || 'your-google-c
 const vkuTheme = {
     token: {
         colorPrimary: '#E31E24',
-        colorSuccess: '#FFD100',
+        colorSuccess: '#52C41A',
         colorInfo: '#2B3990',
         colorWarning: '#FF9800',
         colorError: '#E31E24',
+        colorLink: '#2B3990',
         borderRadius: 8,
+        borderRadiusSM: 4,
+        motionDurationMid: '0.15s',
         fontFamily: "'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
     },
 }

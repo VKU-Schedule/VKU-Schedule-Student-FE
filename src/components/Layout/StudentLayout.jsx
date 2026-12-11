@@ -114,11 +114,10 @@ const StudentLayoutContent = () => {
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    background: 'linear-gradient(135deg, var(--vku-red) 0%, var(--vku-navy) 100%)',
+                    background: 'var(--vku-red)',
                     color: 'white',
                     fontSize: collapsed ? 16 : 20,
-                    fontWeight: 'bold',
-                    boxShadow: '0 2px 8px rgba(0,0,0,0.15)'
+                    fontWeight: 'bold'
                 }}>
                     {collapsed ? 'VKU' : 'VKU Schedule'}
                 </div>
@@ -138,11 +137,11 @@ const StudentLayoutContent = () => {
             <Layout style={{ minWidth: 0 }}>
                 <Header style={{
                     padding: '0 24px',
-                    background: 'linear-gradient(135deg, var(--vku-navy) 0%, var(--vku-navy-700) 100%)',
+                    background: 'var(--vku-navy)',
+                    borderBottom: '1px solid var(--vku-navy-700)',
                     display: 'flex',
                     alignItems: 'center',
-                    justifyContent: 'space-between',
-                    boxShadow: '0 2px 8px rgba(0,0,0,0.15)'
+                    justifyContent: 'space-between'
                 }}>
                     <h2 style={{
                         margin: 0,
@@ -153,8 +152,12 @@ const StudentLayoutContent = () => {
                         Hệ Thống Xếp Lịch Học VKU
                     </h2>
 
-                    <Dropdown menu={{ items: userMenuItems }} placement="bottomRight">
-                        <Space style={{ cursor: 'pointer' }}>
+                    <Dropdown menu={{ items: userMenuItems }} placement="bottomRight" trigger={['click']}>
+                        <button
+                            type="button"
+                            className="sl-user-btn"
+                            aria-label={`Tài khoản ${user?.name || ''}`.trim()}
+                        >
                             <Avatar
                                 src={user?.picture}
                                 icon={<UserOutlined />}
@@ -166,7 +169,7 @@ const StudentLayoutContent = () => {
                             <span style={{ color: 'white', fontWeight: 500 }}>
                                 {user?.name}
                             </span>
-                        </Space>
+                        </button>
                     </Dropdown>
                 </Header>
                 <Content style={{
