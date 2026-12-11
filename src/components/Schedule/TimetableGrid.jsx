@@ -1,3 +1,4 @@
+import { CalendarOutlined } from '@ant-design/icons'
 import './WeeklyCalendar.css'
 import { buildCalendarGrid, maxLanesForDay } from '../../utils/calendarLayout'
 
@@ -66,7 +67,7 @@ const TimetableGrid = ({ schedules, renderEvent }) => {
     if (schedules.length === 0) {
         return (
             <div className="empty-state">
-                <div className="empty-state-icon">📅</div>
+                <div className="empty-state-icon"><CalendarOutlined aria-hidden="true" /></div>
                 <div className="empty-state-title">Chưa có lịch học nào</div>
                 <div className="empty-state-description">Chọn môn học để xem lịch học</div>
             </div>

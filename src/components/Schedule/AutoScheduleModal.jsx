@@ -1,5 +1,5 @@
 import { Modal, Button, Space, Steps, Tag, Row, Col, Card, Slider, List, Input, Alert } from 'antd'
-import { ThunderboltOutlined, ArrowLeftOutlined, ArrowRightOutlined, CheckCircleOutlined, UndoOutlined } from '@ant-design/icons'
+import { ScheduleOutlined, ArrowLeftOutlined, ArrowRightOutlined, CheckCircleOutlined, UndoOutlined } from '@ant-design/icons'
 import MyScheduleCalendar from './MyScheduleCalendar'
 import PromptAnalysis from './PromptAnalysis'
 import ConstraintGuide from './ConstraintGuide'
@@ -79,8 +79,8 @@ const AutoScheduleModal = ({
                     showCount
                 />
 
-                <div style={{ marginTop: 16, color: '#666', fontSize: 13 }}>
-                    💡 Mô tả sở thích của bạn bằng tiếng Việt tự nhiên. Xem bên cạnh những yêu cầu hệ thống hiểu được; bấm một câu ví dụ để thêm vào.
+                <div style={{ marginTop: 16, color: 'var(--text-medium)', fontSize: 13 }}>
+                    Mô tả sở thích của bạn bằng tiếng Việt tự nhiên. Xem bên cạnh những yêu cầu hệ thống hiểu được; bấm một câu ví dụ để thêm vào.
                 </div>
 
                 <ReviewFilterOption checked={useReviews} onChange={onUseReviewsChange} style={{ marginTop: 12 }} />
@@ -123,11 +123,12 @@ const AutoScheduleModal = ({
                 {WEIGHT_GROUPS.map(group => {
                     const value = weights[group.key]
                     const changed = value !== group.default
+                    const GroupIcon = group.icon
                     return (
                         <Col xs={24} md={12} key={group.key}>
                             <Card size="small" style={{ height: '100%', borderColor: changed ? '#ffbb96' : undefined }}>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                                    <span style={{ fontSize: 20 }}>{group.icon}</span>
+                                    <GroupIcon aria-hidden="true" style={{ fontSize: 18, color: 'var(--vku-navy)' }} />
                                     <div style={{ flex: 1, minWidth: 0 }}>
                                         <div style={{ fontWeight: 600 }}>{group.label}</div>
                                         <div style={{ fontSize: 12, color: '#888' }}>{group.description}</div>
@@ -136,8 +137,8 @@ const AutoScheduleModal = ({
                                         width: 34,
                                         height: 34,
                                         flexShrink: 0,
-                                        borderRadius: 8,
-                                        background: changed ? 'linear-gradient(135deg, #d32f2f 0%, #f57c00 100%)' : '#f0f0f0',
+                                        borderRadius: 4,
+                                        background: changed ? 'var(--vku-red)' : '#f0f0f0',
                                         color: changed ? 'white' : '#555',
                                         display: 'flex',
                                         alignItems: 'center',
@@ -257,7 +258,7 @@ const AutoScheduleModal = ({
         <Modal
             title={
                 <Space>
-                    <ThunderboltOutlined style={{ color: '#ff4d4f' }} />
+                    <ScheduleOutlined aria-hidden="true" style={{ color: 'var(--vku-red)' }} />
                     <span>Xếp lịch tự động</span>
                 </Space>
             }
@@ -289,11 +290,11 @@ const AutoScheduleModal = ({
                             <Button
                                 type="primary"
                                 danger
-                                icon={<ThunderboltOutlined />}
+                                icon={<ScheduleOutlined />}
                                 onClick={onOptimize}
                                 loading={optimizing}
                             >
-                                Bắt đầu tối ưu
+                                Bắt đầu xếp lịch
                             </Button>
                         )}
 

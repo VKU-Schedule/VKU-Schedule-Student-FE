@@ -185,7 +185,7 @@ const ManualSchedule = () => {
                     message.error({
                         content: (
                             <div>
-                                <strong>⚠️ Trùng lịch!</strong>
+                                <strong>Trùng lịch</strong>
                                 <div style={{ marginTop: 8 }}>
                                     Lớp này trùng với: <strong>{formatCourseName(conflictingSchedule.courseName, conflictingSchedule.subtopic)}</strong>
                                 </div>
@@ -405,11 +405,6 @@ const ManualSchedule = () => {
         message.info('Quay lại chế độ chọn lớp')
     }
 
-    const getChipColor = (index) => {
-        const colors = ['course-chip-red', 'course-chip-yellow', 'course-chip-navy']
-        return colors[index % colors.length]
-    }
-
     return (
         <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -433,7 +428,7 @@ const ManualSchedule = () => {
                     description={
                         <Space direction="vertical" size="small">
                             <div>
-                                <strong>✓ {successfulClasses.length} lớp đã đăng ký thành công</strong> (màu đậm - giữ nguyên)
+                                <CheckCircleOutlined style={{ color: '#389e0d' }} /> <strong>{successfulClasses.length} lớp đã đăng ký thành công</strong> (màu đậm - giữ nguyên)
                             </div>
                             <div>
                                 <WarningOutlined style={{ color: '#ff4d4f' }} /> <strong>{failedClasses.length} lớp bị lỗi</strong> - Cần chọn lớp thay thế
@@ -472,19 +467,19 @@ const ManualSchedule = () => {
                     </div>
 
                     <div style={{ marginBottom: 16 }}>
-                        {selectedCourses.map((course, index) => {
+                        {selectedCourses.map((course) => {
                             const isCurrentCourse = currentCourse && currentCourse.id === course.id
                             const hasConfirmedClass = confirmedSchedules.some(s => isSameCourse(s, course))
 
                             return (
                                 <span
                                     key={course.id}
-                                    className={`course-chip ${getChipColor(index)}`}
+                                    className="course-chip"
                                     onClick={() => handleCourseClickForPreview(course)}
                                     style={{
                                         cursor: 'pointer',
                                         opacity: isCurrentCourse ? 1 : 0.7,
-                                        border: isCurrentCourse ? '2px solid var(--vku-red)' : 'none'
+                                        border: isCurrentCourse ? '2px solid var(--vku-red)' : undefined
                                     }}
                                 >
                                     {hasConfirmedClass && <CheckCircleOutlined style={{ marginRight: 4 }} />}
@@ -493,6 +488,7 @@ const ManualSchedule = () => {
                                         type="text"
                                         size="small"
                                         icon={<DeleteOutlined />}
+                                        aria-label={`Bỏ môn ${course.courseName}`}
                                         onClick={(e) => {
                                             e.stopPropagation()
                                             handleRemoveCourse(course.id)

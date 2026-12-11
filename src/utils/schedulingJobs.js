@@ -31,7 +31,7 @@ export const STATUS_META = {
 
 export const TYPE_META = {
     schedule: { label: 'Xếp lịch', color: 'blue' },
-    reschedule: { label: 'Xếp lại', color: 'purple' }
+    reschedule: { label: 'Xếp lại', color: 'gold' }
 }
 
 /** Câu mô tả tiến độ: "Đang chờ (còn 2 yêu cầu phía trước)" / "Đang phân tích yêu cầu..." */

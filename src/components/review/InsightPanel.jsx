@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Card, Button, Alert, Tag, Typography, Space, Spin } from 'antd'
 import {
-    BulbOutlined,
+    FileTextOutlined,
     WarningOutlined,
     GlobalOutlined,
     BookOutlined,
@@ -12,7 +12,7 @@ import { getInsights } from '../../services/reviewService'
 const { Paragraph, Text } = Typography
 
 /**
- * InsightPanel — Panel phân tích AI cho trang đánh giá sinh viên.
+ * InsightPanel — Panel nhận xét tổng hợp cho trang đánh giá sinh viên.
  *
  * Props:
  *   subject  - Tên môn học đang lọc (null = tổng quan)
@@ -43,8 +43,8 @@ const InsightPanel = ({ subject = null, lecture = null }) => {
     const insightTitle = isFiltered ? 'Nhận xét chi tiết' : 'Nhận xét tổng quan'
 
     const placeholderText = isFiltered
-        ? `Nhấn "Tạo Insight" để nhận phân tích chi tiết về ${contextLabel}.`
-        : 'Nhấn "Tạo Insight" để nhận phân tích tổng quan toàn bộ dữ liệu đánh giá.'
+        ? `Nhấn "Tạo nhận xét" để xem nhận xét chi tiết về ${contextLabel}.`
+        : 'Nhấn "Tạo nhận xét" để xem nhận xét tổng quan toàn bộ dữ liệu đánh giá.'
 
     const handleGenerateInsight = async () => {
         setLoading(true)
@@ -60,7 +60,7 @@ const InsightPanel = ({ subject = null, lecture = null }) => {
             if (err.response?.status === 503) {
                 setError('Dịch vụ phân tích hiện không khả dụng. Vui lòng thử lại sau.')
             } else {
-                setError('Không thể tạo insight. Vui lòng thử lại.')
+                setError('Không thể tạo nhận xét. Vui lòng thử lại.')
             }
         } finally {
             setLoading(false)
@@ -71,8 +71,8 @@ const InsightPanel = ({ subject = null, lecture = null }) => {
         <Card
             title={
                 <Space>
-                    <BulbOutlined style={{ color: '#faad14' }} />
-                    <span>Phân Tích AI</span>
+                    <FileTextOutlined aria-hidden="true" style={{ color: 'var(--vku-navy)' }} />
+                    <span>Nhận xét tổng hợp</span>
                     {isFiltered ? (
                         <Tag
                             icon={subject && lecture ? <BookOutlined /> : subject ? <BookOutlined /> : <UserOutlined />}
@@ -88,17 +88,17 @@ const InsightPanel = ({ subject = null, lecture = null }) => {
                     )}
                 </Space>
             }
-            style={{ borderRadius: 12 }}
+            style={{ borderRadius: 8 }}
             bodyStyle={{ padding: '20px 24px' }}
             extra={
                 <Button
                     type="primary"
-                    icon={<BulbOutlined />}
+                    icon={<FileTextOutlined />}
                     onClick={handleGenerateInsight}
                     loading={loading}
                     style={{ background: 'var(--vku-red, #E31E24)', borderColor: 'var(--vku-red, #E31E24)' }}
                 >
-                    Tạo Insight
+                    Tạo nhận xét
                 </Button>
             }
         >
@@ -116,9 +116,10 @@ const InsightPanel = ({ subject = null, lecture = null }) => {
                 <Space direction="vertical" style={{ width: '100%' }} size={12}>
                     <div
                         style={{
-                            background: isFiltered ? '#fff1f0' : '#f6ffed',
-                            border: `1px solid ${isFiltered ? '#ffa39e' : '#b7eb8f'}`,
-                            borderRadius: 8,
+                            background: 'var(--bg-grey)',
+                            border: '1px solid var(--divider)',
+                            borderLeft: '4px solid var(--vku-navy)',
+                            borderRadius: 4,
                             padding: '12px 16px',
                         }}
                     >
@@ -127,7 +128,7 @@ const InsightPanel = ({ subject = null, lecture = null }) => {
                             style={{
                                 display: 'block',
                                 marginBottom: 6,
-                                color: isFiltered ? '#cf1322' : '#389e0d',
+                                color: 'var(--vku-navy)',
                             }}
                         >
                             {insightTitle}
@@ -152,7 +153,7 @@ const InsightPanel = ({ subject = null, lecture = null }) => {
             )}
 
             {!loading && !insights && !error && (
-                <div style={{ textAlign: 'center', padding: '24px 0', color: '#999' }}>
+                <div style={{ textAlign: 'center', padding: '24px 0', color: 'var(--text-light)' }}>
                     {placeholderText}
                 </div>
             )}

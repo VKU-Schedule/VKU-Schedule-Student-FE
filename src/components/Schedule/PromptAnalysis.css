@@ -1,4 +1,4 @@
-/* Phân tích yêu cầu sau một lần xếp lịch: hai ô pastel viền trái (xanh: đã áp dụng, đỏ: chưa hỗ trợ) */
+/* Phân tích yêu cầu sau một lần xếp lịch: hai ô nền nhạt viền trái (xanh: đã áp dụng, đỏ: chưa hỗ trợ) */
 
 .pa {
     display: flex;
@@ -15,7 +15,7 @@
 .pa-box {
     height: 100%;
     padding: 12px 14px;
-    border-radius: 10px;
+    border-radius: var(--radius-xs);
     border-left: 4px solid var(--accent);
     background: color-mix(in srgb, var(--accent) 6%, white);
 }
@@ -48,7 +48,7 @@
     padding: 0 7px;
     align-items: center;
     justify-content: center;
-    border-radius: 11px;
+    border-radius: var(--radius-xs);
     background: var(--accent);
     color: white;
     font-size: 12px;

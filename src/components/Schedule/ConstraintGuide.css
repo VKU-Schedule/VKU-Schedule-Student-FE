@@ -1,4 +1,4 @@
-/* Hướng dẫn yêu cầu được hỗ trợ: cùng ngôn ngữ với trang (card pastel viền trái, biến trong theme.css) */
+/* Hướng dẫn yêu cầu được hỗ trợ: khối nhạt viền trái, biến trong theme.css */
 
 .cg-card {
     border: 1px solid var(--divider);
@@ -47,7 +47,7 @@
 
 .cg-group {
     padding: 10px 12px;
-    border-radius: 10px;
+    border-radius: var(--radius-xs);
     background: color-mix(in srgb, #389e0d 6%, white);
     border-left: 4px solid #389e0d;
 }
@@ -61,6 +61,11 @@
     font-weight: 700;
     color: var(--text-dark);
     margin-bottom: 6px;
+}
+
+.cg-group-icon {
+    margin-right: 4px;
+    color: #237804;
 }
 
 .cg-item + .cg-item {
@@ -129,7 +134,7 @@
     display: flex;
     gap: 10px;
     padding: 10px 12px;
-    border-radius: 10px;
+    border-radius: var(--radius-xs);
     background: var(--vku-red-50);
     border-left: 4px solid var(--vku-red);
 }
@@ -148,7 +153,7 @@
 .cg-always {
     margin-top: 10px;
     padding: 10px 12px;
-    border-radius: 10px;
+    border-radius: var(--radius-xs);
     background: color-mix(in srgb, #389e0d 6%, white);
     border-left: 4px solid #389e0d;
 }

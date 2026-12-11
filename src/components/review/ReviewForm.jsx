@@ -85,7 +85,7 @@ const ReviewForm = ({ subject, lecture, onSuccess }) => {
 
     return (
         <Card
-            style={{ borderRadius: 12 }}
+            style={{ borderRadius: 8 }}
             bodyStyle={{ padding: '20px 24px' }}
         >
             <Space direction="vertical" size={12} style={{ width: '100%' }}>

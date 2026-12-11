@@ -32,7 +32,7 @@ import {
     getStats,
 } from '../services/reviewService'
 
-const { Title, Text } = Typography
+const { Text } = Typography
 const { Option } = Select
 
 const PAGE_SIZE = 20
@@ -191,33 +191,19 @@ const ReviewPage = () => {
 
     return (
         <div>
-            {/* Page header */}
-            <div
-                style={{
-                    padding: '24px',
-                    background: 'linear-gradient(135deg, var(--vku-red, #c0392b) 0%, var(--vku-navy, #1a2a4a) 100%)',
-                    borderRadius: 12,
-                    color: 'white',
-                    marginBottom: 24,
-                    boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
-                }}
-            >
-                <Space align="center" size={12}>
-                    <CommentOutlined style={{ fontSize: 28 }} />
-                    <div>
-                        <Title level={3} style={{ color: 'white', margin: 0 }}>
-                            Đánh giá môn học
-                        </Title>
-                        <Text style={{ color: 'rgba(255,255,255,0.85)', fontSize: 14 }}>
-                            Chia sẻ trải nghiệm học tập và xem thống kê cảm xúc từ cộng đồng sinh viên
-                        </Text>
+            {/* Page header: khối tiêu đề navy phẳng, giống Trang chủ */}
+            <div className="page-hero">
+                <div>
+                    <h1>Đánh giá môn học</h1>
+                    <div className="page-hero-sub">
+                        Chia sẻ trải nghiệm học tập và xem thống kê đánh giá từ sinh viên khác
                     </div>
-                </Space>
+                </div>
             </div>
 
             {/* Filter bar */}
             <Card
-                style={{ marginBottom: 24, borderRadius: 12 }}
+                style={{ marginBottom: 24, borderRadius: 8 }}
                 bodyStyle={{ padding: '16px 20px' }}
             >
                 <Space size={16} wrap style={{ width: '100%', justifyContent: 'space-between' }}>
@@ -301,7 +287,7 @@ const ReviewPage = () => {
             {/* Reviews + Form — chỉ hiển thị khi đã chọn cả môn lẫn giảng viên */}
             {courseSelected ? (
                 <>
-                    {/* AI Summary */}
+                    {/* Tóm tắt đánh giá */}
                     {loadingSummary ? (
                         <Skeleton active paragraph={{ rows: 3 }} style={{ marginBottom: 24 }} />
                     ) : (
@@ -317,7 +303,7 @@ const ReviewPage = () => {
                         {/* Review list */}
                         <Col xs={24} lg={14}>
                             <Card
-                                style={{ borderRadius: 12 }}
+                                style={{ borderRadius: 8 }}
                                 bodyStyle={{ padding: '20px 24px' }}
                                 title={
                                     <Space>
@@ -389,7 +375,7 @@ const ReviewPage = () => {
                 </>
             ) : (
                 <Card
-                    style={{ borderRadius: 12, textAlign: 'center' }}
+                    style={{ borderRadius: 8, textAlign: 'center' }}
                     bodyStyle={{ padding: '40px 24px' }}
                 >
                     <Empty
