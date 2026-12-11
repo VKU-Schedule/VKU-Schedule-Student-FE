@@ -79,7 +79,7 @@ const AutoScheduleModal = ({
                     showCount
                 />
 
-                <div style={{ marginTop: 16, color: 'var(--text-medium)', fontSize: 13 }}>
+                <div style={{ marginTop: 16, color: '#666', fontSize: 13 }}>
                     Mô tả sở thích của bạn bằng tiếng Việt tự nhiên. Xem bên cạnh những yêu cầu hệ thống hiểu được; bấm một câu ví dụ để thêm vào.
                 </div>
 
@@ -128,7 +128,7 @@ const AutoScheduleModal = ({
                         <Col xs={24} md={12} key={group.key}>
                             <Card size="small" style={{ height: '100%', borderColor: changed ? '#ffbb96' : undefined }}>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                                    <GroupIcon aria-hidden="true" style={{ fontSize: 18, color: 'var(--vku-navy)' }} />
+                                    <GroupIcon aria-hidden="true" style={{ fontSize: 20, color: 'var(--vku-navy)' }} />
                                     <div style={{ flex: 1, minWidth: 0 }}>
                                         <div style={{ fontWeight: 600 }}>{group.label}</div>
                                         <div style={{ fontSize: 12, color: '#888' }}>{group.description}</div>
@@ -137,8 +137,8 @@ const AutoScheduleModal = ({
                                         width: 34,
                                         height: 34,
                                         flexShrink: 0,
-                                        borderRadius: 4,
-                                        background: changed ? 'var(--vku-red)' : '#f0f0f0',
+                                        borderRadius: 8,
+                                        background: changed ? 'linear-gradient(135deg, #d32f2f 0%, #f57c00 100%)' : '#f0f0f0',
                                         color: changed ? 'white' : '#555',
                                         display: 'flex',
                                         alignItems: 'center',
@@ -258,7 +258,7 @@ const AutoScheduleModal = ({
         <Modal
             title={
                 <Space>
-                    <ScheduleOutlined aria-hidden="true" style={{ color: 'var(--vku-red)' }} />
+                    <ScheduleOutlined style={{ color: '#ff4d4f' }} />
                     <span>Xếp lịch tự động</span>
                 </Space>
             }

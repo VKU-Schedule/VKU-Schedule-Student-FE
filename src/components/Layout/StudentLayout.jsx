@@ -17,10 +17,15 @@ import { SchedulingJobsProvider, useSchedulingJobs } from '../../contexts/Schedu
 
 const { Header, Sider, Content } = Layout
 
+// Cùng mốc với breakpoint "lg" của antd (dưới 992px)
+const isNarrowScreen = () =>
+    typeof window !== 'undefined' && window.matchMedia('(max-width: 991.98px)').matches
+
 const StudentLayoutContent = () => {
-    const [collapsed, setCollapsed] = useState(false)
-    // Dưới 992px sidebar thành menu trượt đè lên nội dung, mở bằng nút trên header
-    const [isMobile, setIsMobile] = useState(false)
+    // Dưới 992px sidebar thành menu trượt đè lên nội dung, mở bằng nút trên header.
+    // Đọc kích thước ngay từ đầu để trên điện thoại menu không mở ra rồi mới đóng lại.
+    const [collapsed, setCollapsed] = useState(isNarrowScreen)
+    const [isMobile, setIsMobile] = useState(isNarrowScreen)
     const navigate = useNavigate()
     const location = useLocation()
     const { user, logout } = useAuth()
@@ -126,10 +131,11 @@ const StudentLayoutContent = () => {
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    background: 'var(--vku-red)',
+                    background: 'linear-gradient(135deg, var(--vku-red) 0%, var(--vku-navy) 100%)',
                     color: 'white',
                     fontSize: collapsed ? 16 : 20,
-                    fontWeight: 'bold'
+                    fontWeight: 'bold',
+                    boxShadow: '0 2px 8px rgba(0,0,0,0.15)'
                 }}>
                     {collapsed ? 'VKU' : 'VKU Schedule'}
                 </div>
@@ -151,11 +157,11 @@ const StudentLayoutContent = () => {
             {/* minWidth 0: nội dung rộng (bảng lịch) không được kéo cả trang cuộn ngang */}
             <Layout style={{ minWidth: 0 }}>
                 <Header className="sl-header" style={{
-                    background: 'var(--vku-navy)',
-                    borderBottom: '1px solid var(--vku-navy-700)',
+                    background: 'linear-gradient(135deg, var(--vku-navy) 0%, var(--vku-navy-700) 100%)',
                     display: 'flex',
                     alignItems: 'center',
-                    justifyContent: 'space-between'
+                    justifyContent: 'space-between',
+                    boxShadow: '0 2px 8px rgba(0,0,0,0.15)'
                 }}>
                     <div className="sl-header-left">
                         {isMobile && (

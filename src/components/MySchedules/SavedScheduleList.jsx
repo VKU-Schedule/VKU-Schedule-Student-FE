@@ -5,7 +5,7 @@ import { isAutoSchedule, parseSavedClasses, summarizeSchedule } from '../../util
 
 export const ScheduleKindTag = ({ saved }) => (
     isAutoSchedule(saved)
-        ? <Tag color="blue" icon={<ScheduleOutlined />}>Tự động</Tag>
+        ? <Tag color="purple" icon={<ScheduleOutlined />}>Tự động</Tag>
         : <Tag color="gold" icon={<EditOutlined />}>Thủ công</Tag>
 )
 

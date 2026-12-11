@@ -20,18 +20,17 @@ const SummaryCard = ({ summary, totalReviews, subject, lecture }) => {
         <Card
             style={{
                 marginBottom: 24,
-                background: '#FFFFFF',
-                border: '1px solid var(--divider)',
-                borderLeft: '4px solid var(--vku-navy)',
-                borderRadius: 8,
+                background: 'linear-gradient(135deg, #e6f7ff 0%, #bae7ff 100%)',
+                border: '1px solid #91d5ff',
+                borderRadius: 12,
             }}
             bodyStyle={{ padding: '20px 24px' }}
         >
             <Space direction="vertical" size={12} style={{ width: '100%' }}>
                 {/* Header */}
                 <Space align="center" size={8}>
-                    <FileTextOutlined aria-hidden="true" style={{ fontSize: 18, color: 'var(--vku-navy)' }} />
-                    <Title level={5} style={{ margin: 0, color: 'var(--vku-navy)' }}>
+                    <FileTextOutlined aria-hidden="true" style={{ fontSize: 20, color: '#1890ff' }} />
+                    <Title level={5} style={{ margin: 0, color: '#1890ff' }}>
                         Tóm tắt đánh giá
                     </Title>
                     {totalReviews > 0 && (

@@ -449,17 +449,17 @@ const MySchedules = () => {
 
     return (
         <div className="fade-in">
-            {/* Header: khối tiêu đề navy phẳng, giống Trang chủ */}
-            <div className="page-hero">
+            {/* Header: hero thu nhỏ, cùng gradient với Trang chủ */}
+            <div className="ms-hero">
                 <div>
                     <h1>Lịch học của tôi</h1>
-                    <div className="page-hero-sub">
+                    <div className="ms-hero-sub">
                         {schedules.length > 0
                             ? `${schedules.length} lịch đã lưu · chọn một lịch để xem thời khoá biểu và danh sách lớp`
                             : 'Các lịch bạn lưu từ Chọn môn học hoặc Xếp lịch thủ công sẽ hiện ở đây'}
                     </div>
                 </div>
-                <Button className="page-hero-btn" size="large" icon={<PlusOutlined />} onClick={() => navigate('/select-courses')}>
+                <Button className="ms-hero-btn" size="large" icon={<PlusOutlined />} onClick={() => navigate('/select-courses')}>
                     Xếp lịch mới
                 </Button>
             </div>
@@ -467,7 +467,7 @@ const MySchedules = () => {
             {schedules.length === 0 && !loading ? (
                 <Card className="vku-card ms-panel">
                     <div className="ms-empty">
-                        <div className="empty-state-icon"><CalendarOutlined aria-hidden="true" /></div>
+                        <div className="empty-state-icon"><CalendarOutlined /></div>
                         <div className="empty-state-title">Chưa có lịch học nào được lưu</div>
                         <div className="empty-state-description" style={{ marginBottom: 20 }}>
                             Chọn môn rồi xếp lịch tự động, hoặc tự chọn từng lớp, sau đó lưu lại để xem ở đây.

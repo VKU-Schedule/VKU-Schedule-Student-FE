@@ -71,7 +71,7 @@ const InsightPanel = ({ subject = null, lecture = null }) => {
         <Card
             title={
                 <Space>
-                    <FileTextOutlined aria-hidden="true" style={{ color: 'var(--vku-navy)' }} />
+                    <FileTextOutlined aria-hidden="true" style={{ color: '#faad14' }} />
                     <span>Nhận xét tổng hợp</span>
                     {isFiltered ? (
                         <Tag
@@ -88,7 +88,7 @@ const InsightPanel = ({ subject = null, lecture = null }) => {
                     )}
                 </Space>
             }
-            style={{ borderRadius: 8 }}
+            style={{ borderRadius: 12 }}
             bodyStyle={{ padding: '20px 24px' }}
             extra={
                 <Button
@@ -116,10 +116,9 @@ const InsightPanel = ({ subject = null, lecture = null }) => {
                 <Space direction="vertical" style={{ width: '100%' }} size={12}>
                     <div
                         style={{
-                            background: 'var(--bg-grey)',
-                            border: '1px solid var(--divider)',
-                            borderLeft: '4px solid var(--vku-navy)',
-                            borderRadius: 4,
+                            background: isFiltered ? '#fff1f0' : '#f6ffed',
+                            border: `1px solid ${isFiltered ? '#ffa39e' : '#b7eb8f'}`,
+                            borderRadius: 8,
                             padding: '12px 16px',
                         }}
                     >
@@ -128,7 +127,7 @@ const InsightPanel = ({ subject = null, lecture = null }) => {
                             style={{
                                 display: 'block',
                                 marginBottom: 6,
-                                color: 'var(--vku-navy)',
+                                color: isFiltered ? '#cf1322' : '#389e0d',
                             }}
                         >
                             {insightTitle}
@@ -153,7 +152,7 @@ const InsightPanel = ({ subject = null, lecture = null }) => {
             )}
 
             {!loading && !insights && !error && (
-                <div style={{ textAlign: 'center', padding: '24px 0', color: 'var(--text-light)' }}>
+                <div style={{ textAlign: 'center', padding: '24px 0', color: '#999' }}>
                     {placeholderText}
                 </div>
             )}

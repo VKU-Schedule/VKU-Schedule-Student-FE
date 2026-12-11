@@ -51,7 +51,7 @@ const SentimentStatsPanel = ({ stats, loading, error }) => {
             {/* Tổng số review */}
             <Card
                 size="small"
-                style={{ borderRadius: 8, borderLeft: '4px solid var(--vku-red)' }}
+                style={{ borderRadius: 10, background: 'linear-gradient(135deg, #fff1f0 0%, #ffe7e7 100%)', border: '1px solid #ffa39e' }}
                 bodyStyle={{ padding: '16px 20px' }}
             >
                 <Space align="center" size={12}>
@@ -69,7 +69,7 @@ const SentimentStatsPanel = ({ stats, loading, error }) => {
             <Card
                 size="small"
                 title={<Text strong>Phân bố cảm xúc</Text>}
-                style={{ borderRadius: 8 }}
+                style={{ borderRadius: 10 }}
                 bodyStyle={{ padding: '16px 20px' }}
             >
                 <Space direction="vertical" style={{ width: '100%' }} size={12}>
@@ -140,7 +140,7 @@ const SentimentStatsPanel = ({ stats, loading, error }) => {
                 <Card
                     size="small"
                     title={<Text strong>Khía cạnh nổi bật (Top 6)</Text>}
-                    style={{ borderRadius: 8 }}
+                    style={{ borderRadius: 10 }}
                     bodyStyle={{ padding: '16px 20px' }}
                 >
                     <Space direction="vertical" style={{ width: '100%' }} size={10}>

@@ -75,7 +75,7 @@ const OptimizationModal = ({
         <Modal
             title={
                 <Space>
-                    <ScheduleOutlined aria-hidden="true" style={{ color: 'var(--vku-red)' }} />
+                    <ScheduleOutlined style={{ color: '#ff4d4f' }} />
                     <span>Xếp lịch tự động</span>
                 </Space>
             }
@@ -192,7 +192,7 @@ const OptimizationModal = ({
                                 rows={6}
                                 style={{ marginTop: 8 }}
                             />
-                            <div style={{ marginTop: 12, color: 'var(--text-medium)', fontSize: 13 }}>
+                            <div style={{ marginTop: 12, color: '#666', fontSize: 13 }}>
                                 Bấm một câu ví dụ bên cạnh để thêm vào yêu cầu.
                             </div>
                             <ReviewFilterOption checked={useReviews} onChange={onUseReviewsChange} style={{ marginTop: 12 }} />

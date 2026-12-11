@@ -185,7 +185,7 @@ const ManualSchedule = () => {
                     message.error({
                         content: (
                             <div>
-                                <strong>Trùng lịch</strong>
+                                <strong><WarningOutlined /> Trùng lịch!</strong>
                                 <div style={{ marginTop: 8 }}>
                                     Lớp này trùng với: <strong>{formatCourseName(conflictingSchedule.courseName, conflictingSchedule.subtopic)}</strong>
                                 </div>
@@ -405,6 +405,11 @@ const ManualSchedule = () => {
         message.info('Quay lại chế độ chọn lớp')
     }
 
+    const getChipColor = (index) => {
+        const colors = ['course-chip-red', 'course-chip-yellow', 'course-chip-navy']
+        return colors[index % colors.length]
+    }
+
     return (
         <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -467,19 +472,19 @@ const ManualSchedule = () => {
                     </div>
 
                     <div style={{ marginBottom: 16 }}>
-                        {selectedCourses.map((course) => {
+                        {selectedCourses.map((course, index) => {
                             const isCurrentCourse = currentCourse && currentCourse.id === course.id
                             const hasConfirmedClass = confirmedSchedules.some(s => isSameCourse(s, course))
 
                             return (
                                 <span
                                     key={course.id}
-                                    className="course-chip"
+                                    className={`course-chip ${getChipColor(index)}`}
                                     onClick={() => handleCourseClickForPreview(course)}
                                     style={{
                                         cursor: 'pointer',
                                         opacity: isCurrentCourse ? 1 : 0.7,
-                                        border: isCurrentCourse ? '2px solid var(--vku-red)' : undefined
+                                        border: isCurrentCourse ? '2px solid var(--vku-red)' : 'none'
                                     }}
                                 >
                                     {hasConfirmedClass && <CheckCircleOutlined style={{ marginRight: 4 }} />}

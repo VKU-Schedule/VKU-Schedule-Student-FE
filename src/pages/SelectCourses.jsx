@@ -220,6 +220,11 @@ const SelectCourses = () => {
         }
     ]
 
+    const getChipColor = (index) => {
+        const colors = ['course-chip-red', 'course-chip-yellow', 'course-chip-navy']
+        return colors[index % colors.length]
+    }
+
     return (
         <div>
             <h1 style={{ color: 'var(--vku-navy)', fontWeight: 700 }}>Chọn Môn Học</h1>
@@ -261,8 +266,8 @@ const SelectCourses = () => {
                 ) : (
                     <>
                         <div style={{ marginBottom: 24 }}>
-                            {selectedCourses.map((course) => (
-                                <span key={course.id} className="course-chip">
+                            {selectedCourses.map((course, index) => (
+                                <span key={course.id} className={`course-chip ${getChipColor(index)}`}>
                                     {formatCourseName(course.courseName, course.subtopic)}
                                     <Button
                                         type="text"
@@ -288,16 +293,18 @@ const SelectCourses = () => {
                                     <List.Item.Meta
                                         avatar={
                                             <div style={{
-                                                width: 32,
-                                                height: 32,
+                                                width: 40,
+                                                height: 40,
                                                 borderRadius: '50%',
-                                                background: 'var(--vku-navy)',
-                                                color: 'white',
+                                                background: index % 3 === 0 ? 'var(--vku-red)' :
+                                                    index % 3 === 1 ? 'var(--vku-yellow)' :
+                                                        'var(--vku-navy)',
+                                                color: index % 3 === 1 ? 'var(--text-dark)' : 'white',
                                                 display: 'flex',
                                                 alignItems: 'center',
                                                 justifyContent: 'center',
                                                 fontWeight: 700,
-                                                fontSize: 14
+                                                fontSize: 16
                                             }}>
                                                 {index + 1}
                                             </div>
