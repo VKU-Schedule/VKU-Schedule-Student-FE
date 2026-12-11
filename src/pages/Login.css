@@ -1,0 +1,81 @@
+/* Trang đăng nhập — giống trang /sv của Daotao VKU */
+.login {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background: var(--page-bg);
+}
+
+.login-topbar {
+    height: 8px;
+    background: var(--vku-red);
+    border-bottom: 4px solid var(--vku-yellow);
+    box-sizing: content-box;
+}
+
+.login-main {
+    flex: 1;
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 48px 16px 32px;
+    text-align: center;
+}
+
+.login-mark {
+    width: 140px;
+    height: auto;
+}
+
+.login-org {
+    display: flex;
+    flex-direction: column;
+    margin: 12px 0 24px;
+    font-weight: 700;
+    text-transform: uppercase;
+    line-height: 1.35;
+}
+
+.login-org__red {
+    font-size: 14px;
+    color: var(--vku-red);
+}
+
+.login-org__orange {
+    font-size: 14px;
+    color: #B06100;
+}
+
+.login-org__navy {
+    margin-top: 4px;
+    font-size: 18px;
+    color: var(--vku-navy);
+}
+
+.login-panel {
+    text-align: left;
+    background: var(--white);
+}
+
+.login-hint {
+    margin: 0 0 16px;
+}
+
+.login-action {
+    display: flex;
+    justify-content: center;
+}
+
+.login-note {
+    margin: 16px 0 0;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.login-footer {
+    padding: 16px;
+    background: var(--vku-yellow);
+    color: var(--text-strong);
+    font-size: 13px;
+    text-align: center;
+}
