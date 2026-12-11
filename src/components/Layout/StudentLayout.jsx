@@ -1,75 +1,37 @@
 import { useState } from 'react'
-import { Outlet, useNavigate, useLocation } from 'react-router-dom'
-import { Layout, Menu, Avatar, Dropdown, Space, Badge } from 'antd'
-import {
-    HomeOutlined,
-    BookOutlined,
-    CalendarOutlined,
-    SaveOutlined,
-    UserOutlined,
-    LogoutOutlined,
-    CommentOutlined,
-    HistoryOutlined
-} from '@ant-design/icons'
+import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom'
+import { Avatar, Dropdown, Badge, Drawer } from 'antd'
+import { UserOutlined, LogoutOutlined, MenuOutlined, DownOutlined } from '@ant-design/icons'
 import { useAuth } from '../../contexts/AuthContext'
 import { SchedulingJobsProvider, useSchedulingJobs } from '../../contexts/SchedulingJobsContext'
+import './StudentLayout.css'
 
-const { Header, Sider, Content } = Layout
+const NAV_ITEMS = [
+    { to: '/home', label: 'Trang chủ' },
+    { to: '/select-courses', label: 'Chọn môn học' },
+    { to: '/manual-schedule', label: 'Xếp lịch thủ công' },
+    { to: '/my-schedules', label: 'Lịch của tôi' },
+    { to: '/scheduling-history', label: 'Lịch sử xếp lịch', showJobs: true },
+    { to: '/reviews', label: 'Đánh giá môn học' }
+]
+
+// Giống dải trên cùng của Daotao VKU
+const PORTAL_LINKS = [
+    { href: 'https://daotao.vku.udn.vn', label: 'Cổng đào tạo' },
+    { href: 'https://lichtuan.vku.udn.vn', label: 'Lịch tuần' },
+    { href: 'https://elearning2.vku.udn.vn', label: 'E-learning' },
+    { href: 'https://vku.udn.vn', label: 'Tin tức' }
+]
 
 const StudentLayoutContent = () => {
-    const [collapsed, setCollapsed] = useState(false)
+    const [drawerOpen, setDrawerOpen] = useState(false)
     const navigate = useNavigate()
     const location = useLocation()
     const { user, logout } = useAuth()
     const { activeCount } = useSchedulingJobs()
 
-    const menuItems = [
-        {
-            key: '/home',
-            icon: <HomeOutlined />,
-            label: 'Trang chủ'
-        },
-        {
-            key: '/select-courses',
-            icon: <BookOutlined />,
-            label: 'Chọn môn học'
-        },
-        {
-            key: '/manual-schedule',
-            icon: <CalendarOutlined />,
-            label: 'Xếp lịch thủ công'
-        },
-        {
-            key: '/my-schedules',
-            icon: <SaveOutlined />,
-            label: 'Lịch của tôi'
-        },
-        {
-            key: '/scheduling-history',
-            icon: <HistoryOutlined />,
-            label: (
-                <Space>
-                    Lịch sử xếp lịch
-                    {/* Số lần xếp lịch đang chạy nền */}
-                    <Badge count={activeCount} size="small" />
-                </Space>
-            )
-        },
-        {
-            key: '/reviews',
-            icon: <CommentOutlined />,
-            label: 'Đánh giá môn học'
-        }
-    ]
-
     // Trang con (vd. /scheduling-history/:id) vẫn sáng mục cha
-    const selectedKey = menuItems
-        .map((item) => item.key)
-        .find((key) => location.pathname === key || location.pathname.startsWith(`${key}/`)) || location.pathname
-
-    const handleMenuClick = ({ key }) => {
-        navigate(key)
-    }
+    const isActive = (to) => location.pathname === to || location.pathname.startsWith(`${to}/`)
 
     const handleLogout = () => {
         logout()
@@ -77,108 +39,109 @@ const StudentLayoutContent = () => {
     }
 
     const userMenuItems = [
-        {
-            key: 'profile',
-            icon: <UserOutlined />,
-            label: 'Thông tin cá nhân'
-        },
-        {
-            type: 'divider'
-        },
-        {
-            key: 'logout',
-            icon: <LogoutOutlined />,
-            label: 'Đăng xuất',
-            onClick: handleLogout
-        }
+        { key: 'profile', icon: <UserOutlined />, label: 'Thông tin cá nhân' },
+        { type: 'divider' },
+        { key: 'logout', icon: <LogoutOutlined />, label: 'Đăng xuất', onClick: handleLogout }
     ]
 
-    return (
-        <Layout style={{ minHeight: '100vh' }}>
-            <Sider
-                collapsible
-                collapsed={collapsed}
-                onCollapse={setCollapsed}
-                style={{
-                    background: 'var(--vku-navy)',
-                    // Giữ sidebar đứng yên khi cuộn nội dung
-                    position: 'sticky',
-                    top: 0,
-                    insetInlineStart: 0,
-                    height: '100vh',
-                    overflow: 'auto'
-                }}
+    const renderLinks = (onNavigate) => NAV_ITEMS.map((item) => (
+        <li key={item.to}>
+            <NavLink
+                to={item.to}
+                className={isActive(item.to) ? 'sl-nav__link is-active' : 'sl-nav__link'}
+                aria-current={isActive(item.to) ? 'page' : undefined}
+                onClick={onNavigate}
             >
-                <div style={{
-                    height: 64,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    background: 'linear-gradient(135deg, var(--vku-red) 0%, var(--vku-navy) 100%)',
-                    color: 'white',
-                    fontSize: collapsed ? 16 : 20,
-                    fontWeight: 'bold',
-                    boxShadow: '0 2px 8px rgba(0,0,0,0.15)'
-                }}>
-                    {collapsed ? 'VKU' : 'VKU Schedule'}
-                </div>
-                <Menu
-                    theme="dark"
-                    mode="inline"
-                    selectedKeys={[selectedKey]}
-                    items={menuItems}
-                    onClick={handleMenuClick}
-                    style={{
-                        background: 'var(--vku-navy)',
-                        borderRight: 0
-                    }}
-                />
-            </Sider>
-            {/* minWidth 0: nội dung rộng (bảng lịch) không được kéo cả trang cuộn ngang */}
-            <Layout style={{ minWidth: 0 }}>
-                <Header style={{
-                    padding: '0 24px',
-                    background: 'linear-gradient(135deg, var(--vku-navy) 0%, var(--vku-navy-700) 100%)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    boxShadow: '0 2px 8px rgba(0,0,0,0.15)'
-                }}>
-                    <h2 style={{
-                        margin: 0,
-                        color: 'white',
-                        fontWeight: 700,
-                        fontSize: 20
-                    }}>
-                        Hệ Thống Xếp Lịch Học VKU
-                    </h2>
+                {item.label}
+                {/* Số lần xếp lịch đang chạy nền */}
+                {item.showJobs && activeCount > 0 && (
+                    <Badge
+                        count={activeCount}
+                        size="small"
+                        className="sl-nav__badge"
+                        title={`${activeCount} lần xếp lịch đang chạy`}
+                    />
+                )}
+            </NavLink>
+        </li>
+    ))
 
-                    <Dropdown menu={{ items: userMenuItems }} placement="bottomRight">
-                        <Space style={{ cursor: 'pointer' }}>
-                            <Avatar
-                                src={user?.picture}
-                                icon={<UserOutlined />}
-                                style={{
-                                    background: 'var(--vku-yellow)',
-                                    color: 'var(--text-dark)'
-                                }}
-                            />
-                            <span style={{ color: 'white', fontWeight: 500 }}>
-                                {user?.name}
-                            </span>
-                        </Space>
+    return (
+        <div className="sl">
+            <div className="sl-topbar">
+                <div className="sl-container sl-topbar__inner">
+                    <ul className="sl-topbar__links" aria-label="Liên kết của trường">
+                        {PORTAL_LINKS.map((link) => (
+                            <li key={link.href}>
+                                <a href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a>
+                            </li>
+                        ))}
+                    </ul>
+                    <Dropdown menu={{ items: userMenuItems }} placement="bottomRight" trigger={['click']}>
+                        <button type="button" className="sl-user" aria-label="Tài khoản">
+                            <Avatar size={24} src={user?.picture} icon={<UserOutlined />} className="sl-user__avatar" />
+                            <span className="sl-user__name">{user?.name || user?.email}</span>
+                            <DownOutlined className="sl-user__caret" />
+                        </button>
                     </Dropdown>
-                </Header>
-                <Content style={{
-                    margin: '24px 16px',
-                    padding: 24,
-                    background: 'var(--bg-grey)',
-                    minHeight: 280
-                }}>
-                    <Outlet />
-                </Content>
-            </Layout>
-        </Layout>
+                </div>
+            </div>
+
+            <header className="sl-brand">
+                <div className="sl-container sl-brand__inner">
+                    <NavLink to="/home" className="sl-brand__link" aria-label="Về trang chủ">
+                        <img src="/vku-mark.png" alt="VKU" className="sl-brand__mark" width="94" height="60" />
+                        <span className="sl-brand__text">
+                            <span className="sl-brand__line sl-brand__line--red">Đại học Đà Nẵng</span>
+                            <span className="sl-brand__line sl-brand__line--orange">
+                                Trường ĐH Công nghệ Thông tin và Truyền thông Việt - Hàn
+                            </span>
+                            <span className="sl-brand__line sl-brand__line--navy">Hệ thống xếp lịch học</span>
+                        </span>
+                    </NavLink>
+                    <button
+                        type="button"
+                        className="sl-burger"
+                        aria-label="Mở menu"
+                        onClick={() => setDrawerOpen(true)}
+                    >
+                        <MenuOutlined />
+                        {activeCount > 0 && <span className="sl-burger__dot" />}
+                    </button>
+                </div>
+            </header>
+
+            <nav className="sl-nav" aria-label="Menu chính">
+                <ul className="sl-container sl-nav__list">
+                    {renderLinks()}
+                </ul>
+            </nav>
+
+            <Drawer
+                title="Menu"
+                placement="right"
+                width={280}
+                open={drawerOpen}
+                onClose={() => setDrawerOpen(false)}
+                className="sl-drawer"
+            >
+                <ul className="sl-drawer__list">
+                    {renderLinks(() => setDrawerOpen(false))}
+                </ul>
+            </Drawer>
+
+            {/* minWidth 0: nội dung rộng (bảng lịch) không được kéo cả trang cuộn ngang */}
+            <main className="sl-container sl-main">
+                <Outlet />
+            </main>
+
+            <footer className="sl-footer">
+                <div className="sl-container">
+                    <strong>Trường Đại học Công nghệ Thông tin và Truyền thông Việt - Hàn</strong>
+                    <span>470 Trần Đại Nghĩa, Phường Ngũ Hành Sơn, TP. Đà Nẵng</span>
+                </div>
+            </footer>
+        </div>
     )
 }
 

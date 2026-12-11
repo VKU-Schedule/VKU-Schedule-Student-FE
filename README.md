@@ -92,7 +92,7 @@ Mở http://localhost:3001
 src/
 ├── components/
 │   ├── Layout/
-│   │   └── StudentLayout.jsx      # Main layout với sidebar
+│   │   └── StudentLayout.jsx      # Khung trang: dải đỏ, logo, menu ngang vàng (kiểu Daotao VKU)
 │   ├── Course/
 │   │   ├── CourseSelector.jsx     # Dropdown chọn môn
 │   │   └── CourseSearch.jsx       # Tìm kiếm môn
@@ -115,6 +115,17 @@ src/
 ├── main.jsx
 └── index.css
 ```
+
+## Giao diện (UI V2)
+
+Màu và bố cục theo cổng Daotao VKU (daotao.vku.udn.vn): dải đỏ `#C42031` trên cùng, dải logo, menu ngang vàng `#FED014`,
+khối nội dung có tiêu đề nền xám và viền trái vàng. Quy ước đầy đủ (token, chữ, thành phần, những điều không làm):
+`design-system/vku-schedule-student/MASTER.md`. Token CSS ở `src/styles/theme.css`, theme antd ở `src/main.jsx`.
+
+- Khung chung: `src/components/ui/Panel.jsx` (khối), `PageHeader.jsx` (breadcrumb + tiêu đề), `EmptyState.jsx`.
+- Màu ô thời khoá biểu (`.color-0` … `.color-14` trong `WeeklyCalendar.css`) lấy từ thời khoá biểu Daotao, không đổi.
+- Skill thiết kế `ui-ux-pro-max` (MIT) nằm trong `.claude/skills/ui-ux-pro-max`; chạy lại gợi ý:
+  `python3 -E -s .claude/skills/ui-ux-pro-max/scripts/search.py "<truy vấn>" --domain ux`.
 
 ## API Integration
 
