@@ -1,5 +1,5 @@
 import { Modal, Button, Space, Alert, Input, Tag, List, Card, Empty, Row, Col } from 'antd'
-import { ThunderboltOutlined } from '@ant-design/icons'
+import { ScheduleOutlined } from '@ant-design/icons'
 import MyScheduleCalendar from './MyScheduleCalendar'
 import PromptAnalysis from './PromptAnalysis'
 import ConstraintGuide from './ConstraintGuide'
@@ -61,24 +61,18 @@ const OptimizationModal = ({
             <Button
                 key="optimize"
                 type="primary"
-                danger
-                icon={<ThunderboltOutlined />}
+                icon={<ScheduleOutlined />}
                 onClick={onOptimize}
                 loading={optimizing}
             >
-                Bắt đầu tối ưu
+                Bắt đầu xếp lịch
             </Button>
         ]
     }
 
     return (
         <Modal
-            title={
-                <Space>
-                    <ThunderboltOutlined style={{ color: '#ff4d4f' }} />
-                    <span>Xếp lịch tự động</span>
-                </Space>
-            }
+            title="Xếp lịch tự động"
             open={visible}
             onCancel={onCancel}
             width={1400}
@@ -106,11 +100,11 @@ const OptimizationModal = ({
                                         <List.Item
                                             style={{
                                                 cursor: 'pointer',
-                                                background: selectedOptimizedSchedule?.id === schedule.id ? '#e6f7ff' : 'transparent',
+                                                background: selectedOptimizedSchedule?.id === schedule.id ? 'var(--vku-red-soft)' : 'transparent',
                                                 padding: '12px',
                                                 borderRadius: '8px',
                                                 marginBottom: '8px',
-                                                border: selectedOptimizedSchedule?.id === schedule.id ? '2px solid #1890ff' : '1px solid #f0f0f0'
+                                                border: selectedOptimizedSchedule?.id === schedule.id ? '1px solid var(--vku-red)' : '1px solid var(--border)'
                                             }}
                                             onClick={() => onSelectOptimizedSchedule(schedule)}
                                         >
@@ -192,8 +186,8 @@ const OptimizationModal = ({
                                 rows={6}
                                 style={{ marginTop: 8 }}
                             />
-                            <div style={{ marginTop: 12, color: '#666', fontSize: 13 }}>
-                                💡 Bấm một câu ví dụ bên cạnh để thêm vào yêu cầu.
+                            <div style={{ marginTop: 12, color: 'var(--text-muted)', fontSize: 13 }}>
+                                Bấm một câu ví dụ bên cạnh để thêm vào yêu cầu.
                             </div>
                             <ReviewFilterOption checked={useReviews} onChange={onUseReviewsChange} style={{ marginTop: 12 }} />
                         </Col>

@@ -1,48 +1,9 @@
-/* Trang Lịch của tôi: cùng ngôn ngữ với Trang chủ (hero gradient, card pastel viền trái) */
-
-.ms-hero {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    flex-wrap: wrap;
-    padding: 24px 28px;
-    margin-bottom: 20px;
-    border-radius: var(--radius-lg);
-    background: linear-gradient(135deg, var(--vku-red) 0%, var(--vku-navy) 100%);
-    color: white;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
-}
-
-.ms-hero h1 {
-    margin: 0;
-    color: white;
-    font-size: 26px;
-    font-weight: 700;
-}
-
-.ms-hero-sub {
-    margin-top: 4px;
-    color: rgba(255, 255, 255, 0.85);
-    font-size: 14px;
-}
-
-.ms-hero .ant-btn.ms-hero-btn {
-    background: white !important;
-    border-color: white !important;
-    color: var(--vku-red) !important;
-    font-weight: 600;
-}
-
-.ms-hero .ant-btn.ms-hero-btn:hover {
-    background: var(--vku-red-50) !important;
-}
+/* Trang Lịch của tôi — khung theo design-system/vku-schedule-student/MASTER.md */
 
 /* Card chung của trang: bỏ padding của .vku-card để antd Card tự lo */
 .ms-panel.vku-card {
     padding: 0;
     margin-bottom: 0;
-    border: none;
 }
 
 .ms-count {
@@ -52,9 +13,9 @@
     padding: 0 8px;
     align-items: center;
     justify-content: center;
-    border-radius: 12px;
-    background: var(--vku-red-50);
-    color: var(--vku-red);
+    border-radius: var(--radius-sm);
+    background: var(--vku-red);
+    color: var(--white);
     font-weight: 700;
     font-size: 12px;
 }
@@ -74,19 +35,16 @@
     border-left: 4px solid transparent;
     background: white;
     cursor: pointer;
-    transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
-    outline: none;
+    transition: background-color var(--ease), border-color var(--ease);
 }
 
-.ms-saved-item:hover,
-.ms-saved-item:focus-visible {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-sm);
+.ms-saved-item:hover {
+    background: var(--vku-yellow-soft);
 }
 
 .ms-saved-item.selected {
     background: var(--vku-red-50);
-    border-color: var(--vku-red-100);
+    border-color: var(--vku-red);
     border-left-color: var(--vku-red);
 }
 
@@ -165,8 +123,8 @@
 .ms-prompt {
     margin-top: 16px;
     padding: 12px 16px;
-    border-radius: 10px;
-    background: var(--vku-navy-50);
+    border-radius: var(--radius-md);
+    background: var(--vku-navy-soft);
     border-left: 4px solid var(--vku-navy);
 }
 
@@ -198,7 +156,7 @@
     align-items: center;
     gap: 5px;
     padding: 2px 10px;
-    border-radius: 999px;
+    border-radius: var(--radius-sm);
     font-size: 12px;
     line-height: 1.6;
     border: 1px solid;
@@ -215,13 +173,13 @@
 }
 
 .ms-chip.ok.must {
-    border-color: var(--vku-red-200);
+    border-color: var(--vku-red);
 }
 
 .ms-chip.no {
     color: var(--vku-red-700);
     background: var(--vku-red-50);
-    border-color: var(--vku-red-100);
+    border-color: #F0B8BE;
 }
 
 .ms-section-title {
@@ -249,18 +207,12 @@
     width: 12px;
     height: 12px;
     flex-shrink: 0;
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
 }
 
 .ms-class-subtopic {
     font-size: 12px;
     color: var(--text-light);
-}
-
-.ms-class-table .ant-table-thead > tr > th {
-    background: var(--vku-navy-50);
-    color: var(--vku-navy);
-    font-weight: 600;
 }
 
 /* Trạng thái trống */

@@ -34,14 +34,14 @@ const ReviewCard = ({ review }) => {
             style={{
                 marginBottom: 12,
                 borderLeft: `4px solid ${sentimentHex}`,
-                borderRadius: 8,
+                borderRadius: 4,
             }}
-            bodyStyle={{ padding: '12px 16px' }}
+            styles={{ body: { padding: '12px 16px' } }}
         >
             <Space direction="vertical" size={8} style={{ width: '100%' }}>
                 {/* Nội dung review */}
                 <Paragraph
-                    style={{ margin: 0, fontSize: 14, color: 'var(--text-dark, #262626)' }}
+                    style={{ margin: 0, fontSize: 14, color: 'var(--text)' }}
                     ellipsis={{ rows: 4, expandable: true, symbol: 'Xem thêm' }}
                 >
                     {text}

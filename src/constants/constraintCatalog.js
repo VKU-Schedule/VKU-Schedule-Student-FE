@@ -8,7 +8,6 @@ export const SUPPORTED_GROUPS = [
     {
         key: 'day',
         title: 'Thứ & buổi',
-        icon: '📅',
         items: [
             {
                 label: 'Thứ trong tuần',
@@ -25,7 +24,6 @@ export const SUPPORTED_GROUPS = [
     {
         key: 'time',
         title: 'Tiết & giờ',
-        icon: '⏰',
         items: [
             {
                 label: 'Tiết học',
@@ -52,7 +50,6 @@ export const SUPPORTED_GROUPS = [
     {
         key: 'people',
         title: 'Giảng viên & lớp',
-        icon: '👨‍🏫',
         items: [
             {
                 label: 'Giảng viên theo tên',
@@ -79,7 +76,6 @@ export const SUPPORTED_GROUPS = [
     {
         key: 'place',
         title: 'Địa điểm',
-        icon: '🏫',
         items: [
             {
                 label: 'Khu học',
@@ -96,7 +92,6 @@ export const SUPPORTED_GROUPS = [
     {
         key: 'shape',
         title: 'Hình dạng lịch',
-        icon: '📐',
         items: [
             {
                 label: 'Số môn mỗi ngày / mỗi buổi',
@@ -128,7 +123,6 @@ export const SUPPORTED_GROUPS = [
     {
         key: 'relation',
         title: 'Quan hệ giữa các môn',
-        icon: '🔗',
         items: [
             {
                 label: 'Học cùng ngày / khác ngày',

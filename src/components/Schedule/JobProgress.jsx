@@ -1,4 +1,5 @@
 import { Spin, Steps } from 'antd'
+import { InfoCircleOutlined } from '@ant-design/icons'
 import { progressText, STEP_LABELS, stepsOf } from '../../utils/schedulingJobs'
 
 // Tiến độ của một job xếp lịch: hàng đợi, bước đang chạy và gợi ý có thể rời trang
@@ -10,10 +11,10 @@ const JobProgress = ({ job, hint = true, extra }) => {
     return (
         <div style={{ textAlign: 'center', padding: '40px 0' }}>
             <Spin size="large" />
-            <div style={{ marginTop: 24, fontSize: 18, fontWeight: 600 }}>
+            <div style={{ marginTop: 24, fontSize: 17, fontWeight: 600, color: 'var(--text-strong)' }}>
                 {progressText(job)}
             </div>
-            {extra && <div style={{ marginTop: 8, color: '#666' }}>{extra}</div>}
+            {extra && <div style={{ marginTop: 8, color: 'var(--text-muted)' }}>{extra}</div>}
 
             <Steps
                 size="small"
@@ -27,8 +28,8 @@ const JobProgress = ({ job, hint = true, extra }) => {
             />
 
             {hint && (
-                <div style={{ marginTop: 24, color: '#999', fontSize: 13 }}>
-                    💡 Có thể rời trang, kết quả sẽ nằm trong Lịch sử xếp lịch
+                <div style={{ marginTop: 24, color: 'var(--text-muted)', fontSize: 13 }}>
+                    <InfoCircleOutlined /> Có thể rời trang, kết quả sẽ nằm trong Lịch sử xếp lịch
                 </div>
             )}
         </div>

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Select, Space, Spin, Alert } from 'antd'
+import { Select, Spin, Alert } from 'antd'
 import { studentAPI } from '../../services/api'
 import { formatCourseName } from '../../utils/courseUtils'
 
@@ -147,87 +147,54 @@ const CourseSelector = ({ onCourseSelect, value }) => {
         }
     }
 
+    const fields = [
+        {
+            id: 'cs-year', label: 'Năm học', placeholder: 'Chọn năm học',
+            value: selected.academicYear, onChange: handleAcademicYearChange,
+            options: academicYears.map(y => ({ label: y.yearName, value: y.id }))
+        },
+        {
+            id: 'cs-semester', label: 'Học kỳ', placeholder: 'Chọn học kỳ',
+            value: selected.semester, onChange: handleSemesterChange, disabled: !selected.academicYear,
+            options: semesters.map(s => ({ label: s.semesterName, value: s.id }))
+        },
+        {
+            id: 'cs-cohort', label: 'Khoá', placeholder: 'Chọn khoá',
+            value: selected.cohort, onChange: handleCohortChange, disabled: !selected.semester,
+            options: cohorts.map(c => ({ label: c.cohortCode, value: c.id }))
+        },
+        {
+            id: 'cs-class', label: 'Lớp sinh hoạt', placeholder: 'Chọn lớp',
+            value: selected.class, onChange: handleClassChange, disabled: !selected.cohort,
+            options: classes.map(c => ({ label: c.classCode, value: c.id }))
+        },
+        {
+            id: 'cs-course', label: 'Môn học', placeholder: 'Chọn môn học', full: true,
+            value: selected.course, onChange: handleCourseChange, disabled: !selected.class,
+            options: courses.map(c => ({ label: formatCourseName(c.courseName, c.subtopic), value: c.id }))
+        }
+    ]
+
     return (
         <Spin spinning={loading}>
-            <Space direction="vertical" style={{ width: '100%' }} size="middle">
-                {error && (
-                    <Alert message={error} type="error" closable onClose={() => setError(null)} />
-                )}
-
-                <Select
-                    placeholder="Chọn năm học"
-                    style={{ width: '100%' }}
-                    value={selected.academicYear}
-                    onChange={handleAcademicYearChange}
-                    allowClear
-                    showSearch
-                    optionFilterProp="label"
-                    options={academicYears.map(y => ({
-                        label: y.yearName,
-                        value: y.id
-                    }))}
-                />
-
-                <Select
-                    placeholder="Chọn học kỳ"
-                    style={{ width: '100%' }}
-                    value={selected.semester}
-                    disabled={!selected.academicYear}
-                    onChange={handleSemesterChange}
-                    allowClear
-                    showSearch
-                    optionFilterProp="label"
-                    options={semesters.map(s => ({
-                        label: s.semesterName,
-                        value: s.id
-                    }))}
-                />
-
-                <Select
-                    placeholder="Chọn khóa"
-                    style={{ width: '100%' }}
-                    value={selected.cohort}
-                    disabled={!selected.semester}
-                    onChange={handleCohortChange}
-                    allowClear
-                    showSearch
-                    optionFilterProp="label"
-                    options={cohorts.map(c => ({
-                        label: c.cohortCode,
-                        value: c.id
-                    }))}
-                />
-
-                <Select
-                    placeholder="Chọn lớp"
-                    style={{ width: '100%' }}
-                    value={selected.class}
-                    disabled={!selected.cohort}
-                    onChange={handleClassChange}
-                    allowClear
-                    showSearch
-                    optionFilterProp="label"
-                    options={classes.map(c => ({
-                        label: c.classCode,
-                        value: c.id
-                    }))}
-                />
-
-                <Select
-                    placeholder="Chọn môn học"
-                    style={{ width: '100%' }}
-                    value={selected.course}
-                    disabled={!selected.class}
-                    onChange={handleCourseChange}
-                    allowClear
-                    showSearch
-                    optionFilterProp="label"
-                    options={courses.map(c => ({
-                        label: formatCourseName(c.courseName, c.subtopic),
-                        value: c.id
-                    }))}
-                />
-            </Space>
+            {error && (
+                <Alert message={error} type="error" closable onClose={() => setError(null)} style={{ marginBottom: 12 }} />
+            )}
+            <div className="cs-grid">
+                {fields.map(({ id, label, full, ...props }) => (
+                    <div key={id} className={full ? 'cs-field cs-field--full' : 'cs-field'}>
+                        <label htmlFor={id} className="cs-field__label">{label}</label>
+                        <Select
+                            id={id}
+                            style={{ width: '100%' }}
+                            allowClear
+                            showSearch
+                            optionFilterProp="label"
+                            {...props}
+                        />
+                    </div>
+                ))}
+            </div>
         </Spin>
     )
 }

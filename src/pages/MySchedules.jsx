@@ -14,6 +14,7 @@ import ScheduleSummary from '../components/MySchedules/ScheduleSummary'
 import ClassListTable from '../components/MySchedules/ClassListTable'
 import { parsedPromptObject } from '../utils/scheduleStats'
 import './MySchedules.css'
+import PageHeader from '../components/ui/PageHeader'
 import { getErrorMessage } from '../services/httpClient'
 
 const MySchedules = () => {
@@ -448,21 +449,18 @@ const MySchedules = () => {
     const selectedClasses = selectedSchedule?.scheduleData || []
 
     return (
-        <div className="fade-in">
-            {/* Header: hero thu nhỏ, cùng gradient với Trang chủ */}
-            <div className="ms-hero">
-                <div>
-                    <h1>Lịch học của tôi</h1>
-                    <div className="ms-hero-sub">
-                        {schedules.length > 0
-                            ? `${schedules.length} lịch đã lưu · chọn một lịch để xem thời khoá biểu và danh sách lớp`
-                            : 'Các lịch bạn lưu từ Chọn môn học hoặc Xếp lịch thủ công sẽ hiện ở đây'}
-                    </div>
-                </div>
-                <Button className="ms-hero-btn" size="large" icon={<PlusOutlined />} onClick={() => navigate('/select-courses')}>
-                    Xếp lịch mới
-                </Button>
-            </div>
+        <div>
+            <PageHeader
+                title="Lịch của tôi"
+                description={schedules.length > 0
+                    ? `${schedules.length} lịch đã lưu. Chọn một lịch để xem thời khoá biểu và danh sách lớp.`
+                    : 'Các lịch bạn lưu từ Chọn môn học hoặc Xếp lịch thủ công sẽ hiện ở đây.'}
+                actions={
+                    <Button type="primary" icon={<PlusOutlined />} onClick={() => navigate('/select-courses')}>
+                        Xếp lịch mới
+                    </Button>
+                }
+            />
 
             {schedules.length === 0 && !loading ? (
                 <Card className="vku-card ms-panel">

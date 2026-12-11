@@ -1,5 +1,5 @@
 import { Modal, Button, Space, Alert, Card, Checkbox, Tag, Collapse, Radio } from 'antd'
-import { WarningOutlined, CheckCircleOutlined, ThunderboltOutlined } from '@ant-design/icons'
+import { WarningOutlined, CheckCircleOutlined, ScheduleOutlined } from '@ant-design/icons'
 import MyScheduleCalendar from './MyScheduleCalendar'
 import WeeklyCalendar from './WeeklyCalendar'
 
@@ -165,8 +165,7 @@ const EditScheduleModal = ({
                 <Button
                     key="auto"
                     type="primary"
-                    danger
-                    icon={<ThunderboltOutlined />}
+                    icon={<ScheduleOutlined />}
                     onClick={onAutoReschedule}
                 >
                     Xếp tự động
@@ -250,7 +249,7 @@ const EditScheduleModal = ({
                                                 <Panel
                                                     header={
                                                         <Space>
-                                                            <WarningOutlined style={{ color: '#ff4d4f' }} />
+                                                            <WarningOutlined style={{ color: 'var(--vku-orange)' }} />
                                                             <strong>{failedClass.courseName}</strong>
                                                             <Tag color="error">Lớp {failedClass.classNumber} (Bị lỗi)</Tag>
                                                             {selectedReplacements[failedClass.uniqueKey] && (
@@ -313,7 +312,7 @@ const EditScheduleModal = ({
                                                                                     <Tag color="error">Trùng lịch</Tag>
                                                                                 )}
                                                                             </div>
-                                                                            <div style={{ fontSize: 12, color: isDisabled ? '#999' : '#666' }}>
+                                                                            <div style={{ fontSize: 12, color: isDisabled ? '#999' : 'var(--text-muted)' }}>
                                                                                 {replacement.location}.{replacement.roomNumber} - {replacement.instructor}
                                                                             </div>
                                                                         </Space>

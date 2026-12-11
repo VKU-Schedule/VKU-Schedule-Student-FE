@@ -30,14 +30,14 @@ const SaveScheduleModal = ({
                     <p style={{ marginBottom: 8, fontWeight: 500 }}>
                         Bạn đang lưu <strong>{confirmedSchedules.length}</strong> lớp học
                     </p>
-                    <p style={{ marginBottom: 16, color: '#666', fontSize: 14 }}>
+                    <p style={{ marginBottom: 16, color: 'var(--text-muted)', fontSize: 14 }}>
                         Vui lòng chọn học kỳ để lưu lịch học này
                     </p>
                 </div>
 
                 <div>
                     <label style={{ display: 'block', marginBottom: 8, fontWeight: 500 }}>
-                        Năm học <span style={{ color: 'red' }}>*</span>
+                        Năm học <span style={{ color: 'var(--vku-red)' }}>*</span>
                     </label>
                     <Select
                         placeholder="Chọn năm học"
@@ -53,7 +53,7 @@ const SaveScheduleModal = ({
 
                 <div>
                     <label style={{ display: 'block', marginBottom: 8, fontWeight: 500 }}>
-                        Học kỳ <span style={{ color: 'red' }}>*</span>
+                        Học kỳ <span style={{ color: 'var(--vku-red)' }}>*</span>
                     </label>
                     <Select
                         placeholder="Chọn học kỳ"
@@ -72,7 +72,7 @@ const SaveScheduleModal = ({
                     <div style={{
                         marginTop: 16,
                         padding: 12,
-                        background: '#f5f5f5',
+                        background: 'var(--panel-title-bg)',
                         borderRadius: 8,
                         maxHeight: 200,
                         overflowY: 'auto'
@@ -86,7 +86,7 @@ const SaveScheduleModal = ({
                             }}>
                                 • {formatCourseName(schedule.courseName, schedule.subtopic)}
                                 {schedule.classNumber && ` (Lớp ${schedule.classNumber})`}
-                                <span style={{ color: '#666', marginLeft: 8 }}>
+                                <span style={{ color: 'var(--text-muted)', marginLeft: 8 }}>
                                     - {schedule.dayOfWeek}, Tiết {schedule.periods}
                                 </span>
                             </div>

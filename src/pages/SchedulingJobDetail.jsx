@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Alert, Button, Card, Descriptions, Empty, Result, Segmented, Space, Spin, Tag, Typography } from 'antd'
-import { ArrowLeftOutlined, BulbOutlined, CalendarOutlined, SaveOutlined } from '@ant-design/icons'
+import { Alert, Button, Descriptions, Empty, Result, Segmented, Space, Spin, Tag, Typography } from 'antd'
+import { ArrowLeftOutlined, SaveOutlined } from '@ant-design/icons'
+import Panel from '../components/ui/Panel'
+import PageHeader from '../components/ui/PageHeader'
 import { schedulingAPI } from '../services/api'
 import { getErrorMessage } from '../services/httpClient'
 import { useSchedulingJobs } from '../contexts/SchedulingJobsContext'
@@ -73,12 +75,17 @@ const SchedulingJobDetail = () => {
 
     return (
         <div>
-            <Button type="link" icon={<ArrowLeftOutlined />} onClick={() => navigate('/scheduling-history')} style={{ paddingLeft: 0 }}>
-                Lịch sử xếp lịch
-            </Button>
-            <h1 style={{ color: 'var(--vku-navy)', fontWeight: 700 }}>Chi Tiết Lần Xếp Lịch</h1>
+            <PageHeader
+                title="Chi tiết lần xếp lịch"
+                crumbs={[{ label: 'Lịch sử xếp lịch', to: '/scheduling-history' }]}
+                actions={
+                    <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/scheduling-history')}>
+                        Về danh sách
+                    </Button>
+                }
+            />
 
-            <Card style={{ marginTop: 16 }} className="vku-card">
+            <Panel title="Thông tin">
                 <Descriptions column={{ xs: 1, md: 2, xl: 3 }} size="small">
                     <Descriptions.Item label="Loại"><JobTypeTag type={job.type} /></Descriptions.Item>
                     <Descriptions.Item label="Trạng thái"><JobStatusTag job={job} /></Descriptions.Item>
@@ -108,7 +115,7 @@ const SchedulingJobDetail = () => {
                     </Descriptions.Item>
                     <Descriptions.Item label="Môn học" span={3}>
                         <Space size={[4, 4]} wrap>
-                            {(job.courses || []).map((course, i) => <Tag key={i} color="blue">{courseLabel(course)}</Tag>)}
+                            {(job.courses || []).map((course, i) => <Tag key={i}>{courseLabel(course)}</Tag>)}
                         </Space>
                     </Descriptions.Item>
                     {job.pinned?.length > 0 && (
@@ -119,17 +126,17 @@ const SchedulingJobDetail = () => {
                         </Descriptions.Item>
                     )}
                 </Descriptions>
-            </Card>
+            </Panel>
 
             {!isFinalStatus(job.status) && (
-                <Card style={{ marginTop: 24 }} className="vku-card">
+                <Panel title="Tiến độ">
                     <JobProgress job={job} />
-                </Card>
+                </Panel>
             )}
 
             {job.status === 'failed' && (
                 <Alert
-                    style={{ marginTop: 24 }}
+                    style={{ marginBottom: 16 }}
                     type="error"
                     showIcon
                     message="Xếp lịch thất bại"
@@ -139,39 +146,31 @@ const SchedulingJobDetail = () => {
 
             {result && (
                 <>
-                    <Card style={{ marginTop: 24 }} className="vku-card">
-                        <div className="vku-card-header">
-                            <BulbOutlined style={{ fontSize: 24, color: 'var(--vku-red)' }} />
-                            <h2 className="vku-card-title">Phân tích yêu cầu</h2>
-                            {selected && (
-                                <span style={{ marginLeft: 'auto', color: '#888', fontSize: 12 }}>
-                                    Đạt / chưa đạt tính theo phương án {optionIndex + 1}
-                                </span>
-                            )}
-                        </div>
+                    <Panel
+                        title="Phân tích yêu cầu"
+                        extra={selected && (
+                            <span className="vku-meta">Đạt / chưa đạt tính theo phương án {optionIndex + 1}</span>
+                        )}
+                    >
                         <PromptAnalysis analysis={analysis} violations={selected?.violations} />
-                    </Card>
+                    </Panel>
 
-                    <Card style={{ marginTop: 24 }} className="vku-card">
-                        <div className="vku-card-header">
-                            <CalendarOutlined style={{ fontSize: 24, color: 'var(--vku-red)' }} />
-                            <h2 className="vku-card-title">Kết quả</h2>
-                            <span className="vku-badge">{options.length}</span>
-                            {job.type === 'schedule' && selected && (
-                                <Button
-                                    type="primary"
-                                    icon={<SaveOutlined />}
-                                    style={{ marginLeft: 'auto' }}
-                                    onClick={() => saveSchedule.open({
-                                        scheduleData: selected.scheduleData,
-                                        prompt: result.prompt ?? job.prompt,
-                                        parsedPrompt: result.parsed_prompt || null
-                                    })}
-                                >
-                                    Lưu lịch này
-                                </Button>
-                            )}
-                        </div>
+                    <Panel
+                        title={<>Kết quả <span className="vku-badge">{options.length}</span></>}
+                        extra={job.type === 'schedule' && selected && (
+                            <Button
+                                type="primary"
+                                icon={<SaveOutlined />}
+                                onClick={() => saveSchedule.open({
+                                    scheduleData: selected.scheduleData,
+                                    prompt: result.prompt ?? job.prompt,
+                                    parsedPrompt: result.parsed_prompt || null
+                                })}
+                            >
+                                Lưu lịch này
+                            </Button>
+                        )}
+                    >
 
                         {options.length === 0 ? (
                             <Empty description="Không tìm thấy phương án nào" />
@@ -187,7 +186,7 @@ const SchedulingJobDetail = () => {
                                         label: `Phương án ${index + 1} · điểm phạt ${option.score}`
                                     }))}
                                 />
-                                <div style={{ marginBottom: 12, color: '#666' }}>
+                                <div style={{ marginBottom: 12, color: 'var(--text-muted)' }}>
                                     <Space split="|">
                                         <span>{selected.totalClasses} lớp học</span>
                                         <span>{selected.daysPerWeek} ngày/tuần</span>
@@ -196,12 +195,12 @@ const SchedulingJobDetail = () => {
                                             <Tag color="red">Vi phạm {selected.hardViolations} ràng buộc bắt buộc</Tag>
                                         )}
                                     </Space>
-                                    <div style={{ fontSize: 12, color: '#888' }}>Điểm phạt càng thấp thì lịch càng khớp yêu cầu</div>
+                                    <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Điểm phạt càng thấp thì lịch càng khớp yêu cầu</div>
                                 </div>
                                 <MyScheduleCalendar schedules={selected.scheduleData} failedClasses={[]} />
                             </>
                         )}
-                    </Card>
+                    </Panel>
                 </>
             )}
 

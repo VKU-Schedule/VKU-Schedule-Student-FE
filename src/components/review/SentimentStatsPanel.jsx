@@ -1,13 +1,13 @@
-import { Card, Row, Col, Statistic, Progress, Typography, Space, Skeleton, Alert, Tag } from 'antd'
+import { Progress, Typography, Space, Skeleton, Alert } from 'antd'
+import Panel from '../ui/Panel'
 import {
     SmileOutlined,
     FrownOutlined,
     MehOutlined,
-    CommentOutlined,
 } from '@ant-design/icons'
 import { ASPECT_LABELS } from '../../utils/aspectLabels'
 
-const { Text, Title } = Typography
+const { Text } = Typography
 
 /**
  * SentimentStatsPanel — Hiển thị thống kê sentiment và aspect distribution.
@@ -47,38 +47,20 @@ const SentimentStatsPanel = ({ stats, loading, error }) => {
     const maxAspectCount = sortedAspects[0]?.[1] || 1
 
     return (
-        <Space direction="vertical" style={{ width: '100%' }} size={16}>
-            {/* Tổng số review */}
-            <Card
-                size="small"
-                style={{ borderRadius: 10, background: 'linear-gradient(135deg, #fff1f0 0%, #ffe7e7 100%)', border: '1px solid #ffa39e' }}
-                bodyStyle={{ padding: '16px 20px' }}
-            >
-                <Space align="center" size={12}>
-                    <CommentOutlined style={{ fontSize: 28, color: 'var(--vku-red, #E31E24)' }} />
-                    <div>
-                        <Text type="secondary" style={{ fontSize: 12 }}>Tổng số đánh giá</Text>
-                        <Title level={3} style={{ margin: 0, color: 'var(--vku-red, #E31E24)' }}>
-                            {totalReviews.toLocaleString()}
-                        </Title>
-                    </div>
-                </Space>
-            </Card>
-
+        <Panel
+            title="Thống kê đánh giá"
+            extra={<span className="ss-total"><strong>{totalReviews.toLocaleString()}</strong> đánh giá</span>}
+        >
             {/* Sentiment distribution */}
-            <Card
-                size="small"
-                title={<Text strong>Phân bố cảm xúc</Text>}
-                style={{ borderRadius: 10 }}
-                bodyStyle={{ padding: '16px 20px' }}
-            >
+            <div className="ss-section">
+                <div className="ss-heading">Phân bố cảm xúc</div>
                 <Space direction="vertical" style={{ width: '100%' }} size={12}>
                     {/* Positive */}
                     <div>
                         <Space style={{ justifyContent: 'space-between', width: '100%', marginBottom: 4 }}>
                             <Space size={6}>
-                                <SmileOutlined style={{ color: '#52c41a' }} />
-                                <Text style={{ color: '#52c41a', fontWeight: 600 }}>Tích cực</Text>
+                                <SmileOutlined style={{ color: '#2E7D32' }} />
+                                <Text style={{ color: '#2E7D32', fontWeight: 600 }}>Tích cực</Text>
                             </Space>
                             <Text type="secondary" style={{ fontSize: 12 }}>
                                 {positive.count} ({positive.percentage}%)
@@ -86,8 +68,8 @@ const SentimentStatsPanel = ({ stats, loading, error }) => {
                         </Space>
                         <Progress
                             percent={positive.percentage}
-                            strokeColor="#52c41a"
-                            trailColor="#f0f0f0"
+                            strokeColor="#2E7D32"
+                            trailColor="#EEEEEE"
                             showInfo={false}
                             size="small"
                         />
@@ -98,7 +80,7 @@ const SentimentStatsPanel = ({ stats, loading, error }) => {
                         <Space style={{ justifyContent: 'space-between', width: '100%', marginBottom: 4 }}>
                             <Space size={6}>
                                 <MehOutlined style={{ color: '#8c8c8c' }} />
-                                <Text style={{ color: '#8c8c8c', fontWeight: 600 }}>Trung lập</Text>
+                                <Text style={{ color: '#666', fontWeight: 600 }}>Trung lập</Text>
                             </Space>
                             <Text type="secondary" style={{ fontSize: 12 }}>
                                 {neutral.count} ({neutral.percentage}%)
@@ -107,7 +89,7 @@ const SentimentStatsPanel = ({ stats, loading, error }) => {
                         <Progress
                             percent={neutral.percentage}
                             strokeColor="#8c8c8c"
-                            trailColor="#f0f0f0"
+                            trailColor="#EEEEEE"
                             showInfo={false}
                             size="small"
                         />
@@ -117,8 +99,8 @@ const SentimentStatsPanel = ({ stats, loading, error }) => {
                     <div>
                         <Space style={{ justifyContent: 'space-between', width: '100%', marginBottom: 4 }}>
                             <Space size={6}>
-                                <FrownOutlined style={{ color: '#ff4d4f' }} />
-                                <Text style={{ color: '#ff4d4f', fontWeight: 600 }}>Tiêu cực</Text>
+                                <FrownOutlined style={{ color: '#C42031' }} />
+                                <Text style={{ color: '#C42031', fontWeight: 600 }}>Tiêu cực</Text>
                             </Space>
                             <Text type="secondary" style={{ fontSize: 12 }}>
                                 {negative.count} ({negative.percentage}%)
@@ -126,23 +108,19 @@ const SentimentStatsPanel = ({ stats, loading, error }) => {
                         </Space>
                         <Progress
                             percent={negative.percentage}
-                            strokeColor="#ff4d4f"
-                            trailColor="#f0f0f0"
+                            strokeColor="#C42031"
+                            trailColor="#EEEEEE"
                             showInfo={false}
                             size="small"
                         />
                     </div>
                 </Space>
-            </Card>
+            </div>
 
             {/* Top aspects */}
             {sortedAspects.length > 0 && (
-                <Card
-                    size="small"
-                    title={<Text strong>Khía cạnh nổi bật (Top 6)</Text>}
-                    style={{ borderRadius: 10 }}
-                    bodyStyle={{ padding: '16px 20px' }}
-                >
+                <div className="ss-section">
+                    <div className="ss-heading">Khía cạnh được nhắc nhiều nhất</div>
                     <Space direction="vertical" style={{ width: '100%' }} size={10}>
                         {sortedAspects.map(([aspect, count]) => (
                             <div key={aspect}>
@@ -154,17 +132,17 @@ const SentimentStatsPanel = ({ stats, loading, error }) => {
                                 </Space>
                                 <Progress
                                     percent={Math.round((count / maxAspectCount) * 100)}
-                                    strokeColor="var(--vku-red, #E31E24)"
-                                    trailColor="#f0f0f0"
+                                    strokeColor="var(--vku-navy)"
+                                    trailColor="#EEEEEE"
                                     showInfo={false}
                                     size="small"
                                 />
                             </div>
                         ))}
                     </Space>
-                </Card>
+                </div>
             )}
-        </Space>
+        </Panel>
     )
 }
 

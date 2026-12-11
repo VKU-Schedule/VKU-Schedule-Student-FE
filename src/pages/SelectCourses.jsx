@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Card, Tabs, List, Button, Tag, Space, message } from 'antd'
-import { DeleteOutlined, ThunderboltOutlined, EditOutlined, CheckCircleOutlined } from '@ant-design/icons'
+import { Row, Col, Tabs, Button, message } from 'antd'
+import { DeleteOutlined, ScheduleOutlined, EditOutlined, BookOutlined } from '@ant-design/icons'
+import Panel from '../components/ui/Panel'
+import PageHeader from '../components/ui/PageHeader'
+import EmptyState from '../components/ui/EmptyState'
+import './SelectCourses.css'
 import CourseSelector from '../components/Course/CourseSelector'
 import CourseSearch from '../components/Course/CourseSearch'
 import AutoScheduleModal from '../components/Schedule/AutoScheduleModal'
@@ -202,148 +206,83 @@ const SelectCourses = () => {
     const tabItems = [
         {
             key: 'dropdown',
-            label: 'Chọn từ danh sách',
-            children: (
-                <Card>
-                    <CourseSelector onCourseSelect={handleCourseSelect} />
-                </Card>
-            )
+            label: 'Chọn theo lớp sinh hoạt',
+            children: <CourseSelector onCourseSelect={handleCourseSelect} />
         },
         {
             key: 'search',
-            label: 'Tìm kiếm',
-            children: (
-                <Card>
-                    <CourseSearch onCourseSelect={handleCourseSelect} />
-                </Card>
-            )
+            label: 'Tìm theo tên môn',
+            children: <CourseSearch onCourseSelect={handleCourseSelect} />
         }
     ]
 
-    const getChipColor = (index) => {
-        const colors = ['course-chip-red', 'course-chip-yellow', 'course-chip-navy']
-        return colors[index % colors.length]
-    }
+    const totalCredits = selectedCourses.reduce((sum, c) => sum + (Number(c.totalCredits) || 0), 0)
 
     return (
         <div>
-            <h1 style={{ color: 'var(--vku-navy)', fontWeight: 700 }}>Chọn Môn Học</h1>
+            <PageHeader
+                title="Chọn môn học"
+                description="Thêm các môn muốn đăng ký, sau đó xếp lịch tự động theo mong muốn hoặc tự chọn từng lớp."
+            />
 
-            <Card style={{ marginTop: 24 }} className="vku-card">
-                <Tabs items={tabItems} />
-            </Card>
+            <Row gutter={[16, 16]}>
+                <Col xs={24} xl={13}>
+                    <Panel title="Tìm môn học">
+                        <Tabs items={tabItems} />
+                    </Panel>
+                </Col>
 
-            <Card
-                style={{ marginTop: 24 }}
-                className="vku-card"
-            >
-                <div className="vku-card-header">
-                    <CheckCircleOutlined style={{ fontSize: 24, color: 'var(--vku-red)' }} />
-                    <h2 className="vku-card-title">Môn học đã chọn</h2>
-                    <span className="vku-badge">{selectedCourses.length}</span>
-                    {selectedCourses.length > 0 && (
-                        <Button
-                            danger
-                            size="small"
-                            onClick={handleClearAll}
-                            style={{ marginLeft: 'auto' }}
-                        >
-                            Xóa tất cả
-                        </Button>
-                    )}
-                </div>
-
-                {selectedCourses.length === 0 ? (
-                    <div className="empty-state">
-                        <div className="empty-state-icon">
-                            <CheckCircleOutlined />
-                        </div>
-                        <div className="empty-state-title">Chưa chọn môn học nào</div>
-                        <div className="empty-state-description">
-                            Hãy chọn môn học từ danh sách hoặc tìm kiếm ở trên
-                        </div>
-                    </div>
-                ) : (
-                    <>
-                        <div style={{ marginBottom: 24 }}>
-                            {selectedCourses.map((course, index) => (
-                                <span key={course.id} className={`course-chip ${getChipColor(index)}`}>
-                                    {formatCourseName(course.courseName, course.subtopic)}
-                                    <Button
-                                        type="text"
-                                        size="small"
-                                        icon={<DeleteOutlined />}
-                                        onClick={() => handleRemoveCourse(course.id)}
-                                        style={{
-                                            marginLeft: 8,
-                                            color: 'inherit',
-                                            minWidth: 'auto',
-                                            padding: '0 4px'
-                                        }}
-                                    />
-                                </span>
-                            ))}
-                        </div>
-
-                        <List
-                            dataSource={selectedCourses}
-                            renderItem={(course, index) => (
-                                <List.Item className="fade-in">
-                                    <List.Item.Meta
-                                        avatar={
-                                            <div style={{
-                                                width: 40,
-                                                height: 40,
-                                                borderRadius: '50%',
-                                                background: index % 3 === 0 ? 'var(--vku-red)' :
-                                                    index % 3 === 1 ? 'var(--vku-yellow)' :
-                                                        'var(--vku-navy)',
-                                                color: index % 3 === 1 ? 'var(--text-dark)' : 'white',
-                                                display: 'flex',
-                                                alignItems: 'center',
-                                                justifyContent: 'center',
-                                                fontWeight: 700,
-                                                fontSize: 16
-                                            }}>
-                                                {index + 1}
+                <Col xs={24} xl={11}>
+                    <Panel
+                        title={<>Môn học đã chọn <span className="vku-badge">{selectedCourses.length}</span></>}
+                        extra={selectedCourses.length > 0 && (
+                            <Button size="small" onClick={handleClearAll}>Xoá tất cả</Button>
+                        )}
+                    >
+                        {selectedCourses.length === 0 ? (
+                            <EmptyState
+                                icon={<BookOutlined />}
+                                title="Chưa chọn môn học nào"
+                                description="Chọn môn ở khung “Tìm môn học”."
+                            />
+                        ) : (
+                            <>
+                                <ol className="sc-list">
+                                    {selectedCourses.map((course) => (
+                                        <li key={course.id} className="sc-item">
+                                            <div className="sc-item__main">
+                                                <div className="sc-item__name">{formatCourseName(course.courseName, course.subtopic)}</div>
+                                                <div className="sc-item__meta">
+                                                    LT {course.theoryCredits || 0} · TH {course.practicalCredits || 0} · <strong>{course.totalCredits} TC</strong>
+                                                </div>
                                             </div>
-                                        }
-                                        title={<strong>{course.courseName}</strong>}
-                                        description={
-                                            <Space wrap>
-                                                {course.subtopic && <Tag color="blue">{course.subtopic}</Tag>}
-                                                <Tag>Lý thuyết: {course.theoryCredits || 0} TC</Tag>
-                                                <Tag>Thực hành: {course.practicalCredits || 0} TC</Tag>
-                                                <Tag color="green">Tổng: {course.totalCredits} TC</Tag>
-                                            </Space>
-                                        }
-                                    />
-                                </List.Item>
-                            )}
-                        />
+                                            <Button
+                                                type="text"
+                                                size="small"
+                                                icon={<DeleteOutlined />}
+                                                aria-label={`Bỏ môn ${course.courseName}`}
+                                                onClick={() => handleRemoveCourse(course.id)}
+                                            />
+                                        </li>
+                                    ))}
+                                </ol>
+                                <div className="sc-total">
+                                    Tổng: <strong>{selectedCourses.length} môn · {totalCredits} tín chỉ</strong>
+                                </div>
 
-                        <div className="action-buttons">
-                            <Button
-                                type="primary"
-                                size="large"
-                                icon={<ThunderboltOutlined />}
-                                onClick={handleAutoSchedule}
-                                className="btn-auto-schedule"
-                            >
-                                Xếp lịch tự động
-                            </Button>
-                            <Button
-                                size="large"
-                                icon={<EditOutlined />}
-                                onClick={handleManualSchedule}
-                                className="btn-manual-schedule"
-                            >
-                                Xếp lịch thủ công
-                            </Button>
-                        </div>
-                    </>
-                )}
-            </Card>
+                                <div className="action-buttons">
+                                    <Button size="large" icon={<EditOutlined />} onClick={handleManualSchedule}>
+                                        Xếp lịch thủ công
+                                    </Button>
+                                    <Button type="primary" size="large" icon={<ScheduleOutlined />} onClick={handleAutoSchedule}>
+                                        Xếp lịch tự động
+                                    </Button>
+                                </div>
+                            </>
+                        )}
+                    </Panel>
+                </Col>
+            </Row>
 
             {/* Auto Schedule Modal */}
             <AutoScheduleModal

@@ -47,7 +47,7 @@
 
 .cg-group {
     padding: 10px 12px;
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     background: color-mix(in srgb, #389e0d 6%, white);
     border-left: 4px solid #389e0d;
 }
@@ -129,7 +129,7 @@
     display: flex;
     gap: 10px;
     padding: 10px 12px;
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     background: var(--vku-red-50);
     border-left: 4px solid var(--vku-red);
 }
@@ -148,7 +148,7 @@
 .cg-always {
     margin-top: 10px;
     padding: 10px 12px;
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     background: color-mix(in srgb, #389e0d 6%, white);
     border-left: 4px solid #389e0d;
 }

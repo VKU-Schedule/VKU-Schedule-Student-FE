@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
 import {
-    Card,
     Row,
     Col,
     Select,
@@ -10,14 +9,15 @@ import {
     Pagination,
     Empty,
     Divider,
-    Space,
     Button,
 } from 'antd'
 import {
     CommentOutlined,
-    BookOutlined,
     ReloadOutlined,
 } from '@ant-design/icons'
+import Panel from '../components/ui/Panel'
+import PageHeader from '../components/ui/PageHeader'
+import EmptyState from '../components/ui/EmptyState'
 import SummaryCard from '../components/review/SummaryCard'
 import ReviewCard from '../components/review/ReviewCard'
 import ReviewForm from '../components/review/ReviewForm'
@@ -191,101 +191,70 @@ const ReviewPage = () => {
 
     return (
         <div>
-            {/* Page header */}
-            <div
-                style={{
-                    padding: '24px',
-                    background: 'linear-gradient(135deg, var(--vku-red, #c0392b) 0%, var(--vku-navy, #1a2a4a) 100%)',
-                    borderRadius: 12,
-                    color: 'white',
-                    marginBottom: 24,
-                    boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
-                }}
-            >
-                <Space align="center" size={12}>
-                    <CommentOutlined style={{ fontSize: 28 }} />
-                    <div>
-                        <Title level={3} style={{ color: 'white', margin: 0 }}>
-                            Đánh giá môn học
-                        </Title>
-                        <Text style={{ color: 'rgba(255,255,255,0.85)', fontSize: 14 }}>
-                            Chia sẻ trải nghiệm học tập và xem thống kê cảm xúc từ cộng đồng sinh viên
-                        </Text>
-                    </div>
-                </Space>
-            </div>
+            <PageHeader
+                title="Đánh giá môn học"
+                description="Xem đánh giá của sinh viên theo môn và giảng viên, và viết đánh giá của bạn."
+            />
 
             {/* Filter bar */}
-            <Card
-                style={{ marginBottom: 24, borderRadius: 12 }}
-                bodyStyle={{ padding: '16px 20px' }}
-            >
-                <Space size={16} wrap style={{ width: '100%', justifyContent: 'space-between' }}>
-                    <Space size={16} wrap>
-                        <Space align="center" size={8}>
-                            <BookOutlined style={{ fontSize: 16, color: 'var(--vku-red, #E31E24)' }} />
-                            <Text strong>Lọc theo:</Text>
-                        </Space>
+            <Panel title="Lọc đánh giá" extra={
+                <Button size="small" icon={<ReloadOutlined />} onClick={handleRefresh} loading={loadingStats || loadingReviews}>
+                    Làm mới
+                </Button>
+            }>
+                <div className="rv-filters">
+                    <div className="cs-field">
+                        <label htmlFor="rv-subject" className="cs-field__label">Môn học</label>
+                        <Select
+                            id="rv-subject"
+                            placeholder="Tất cả môn học"
+                            style={{ width: '100%' }}
+                            allowClear
+                            showSearch
+                            optionFilterProp="children"
+                            value={subject}
+                            onChange={handleSubjectChange}
+                            loading={loadingSubjects}
+                        >
+                            {subjectOptions.map((s) => (
+                                <Option key={s.subject} value={s.subject}>
+                                    {s.subject}
+                                    <Text type="secondary" style={{ fontSize: 12, marginLeft: 6 }}>
+                                        ({s.totalReviews})
+                                    </Text>
+                                </Option>
+                            ))}
+                        </Select>
+                    </div>
 
-                        <div>
-                            <Text strong style={{ display: 'block', marginBottom: 4 }}>
-                                Môn học
-                            </Text>
-                            <Select
-                                placeholder="Tất cả môn học"
-                                style={{ width: 240 }}
-                                allowClear
-                                showSearch
-                                optionFilterProp="children"
-                                value={subject}
-                                onChange={handleSubjectChange}
-                                loading={loadingSubjects}
-                            >
-                                {subjectOptions.map((s) => (
-                                    <Option key={s.subject} value={s.subject}>
-                                        {s.subject}
-                                        <Text type="secondary" style={{ fontSize: 12, marginLeft: 6 }}>
-                                            ({s.totalReviews})
-                                        </Text>
-                                    </Option>
-                                ))}
-                            </Select>
-                        </div>
-
-                        <div>
-                            <Text strong style={{ display: 'block', marginBottom: 4 }}>
-                                Giảng viên
-                            </Text>
-                            <Select
-                                placeholder={subject ? `Giảng viên dạy ${subject}` : 'Tất cả giảng viên'}
-                                style={{ width: 240 }}
-                                allowClear
-                                showSearch
-                                optionFilterProp="children"
-                                value={lecture}
-                                onChange={handleLectureChange}
-                                loading={loadingLectures}
-                            >
-                                {lectureOptions.map((l) => (
-                                    <Option key={l.lecture} value={l.lecture}>
-                                        {l.lecture}
-                                        <Text type="secondary" style={{ fontSize: 12, marginLeft: 6 }}>
-                                            ({l.totalReviews})
-                                        </Text>
-                                    </Option>
-                                ))}
-                            </Select>
-                        </div>
-                    </Space>
-
-                    <Button icon={<ReloadOutlined />} onClick={handleRefresh} loading={loadingStats || loadingReviews}>
-                        Làm mới
-                    </Button>
-                </Space>
-            </Card>
+                    <div className="cs-field">
+                        <label htmlFor="rv-lecture" className="cs-field__label">Giảng viên</label>
+                        <Select
+                            id="rv-lecture"
+                            placeholder={subject ? `Giảng viên dạy ${subject}` : 'Tất cả giảng viên'}
+                            style={{ width: '100%' }}
+                            allowClear
+                            showSearch
+                            optionFilterProp="children"
+                            value={lecture}
+                            onChange={handleLectureChange}
+                            loading={loadingLectures}
+                        >
+                            {lectureOptions.map((l) => (
+                                <Option key={l.lecture} value={l.lecture}>
+                                    {l.lecture}
+                                    <Text type="secondary" style={{ fontSize: 12, marginLeft: 6 }}>
+                                        ({l.totalReviews})
+                                    </Text>
+                                </Option>
+                            ))}
+                        </Select>
+                    </div>
+                </div>
+            </Panel>
 
             {/* Stats + Insight — luôn hiển thị (tổng quan hoặc theo filter) */}
-            <Row gutter={[24, 24]} style={{ marginBottom: 24 }}>
+            <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
                 <Col xs={24} lg={10}>
                     <SentimentStatsPanel
                         stats={stats}
@@ -301,9 +270,9 @@ const ReviewPage = () => {
             {/* Reviews + Form — chỉ hiển thị khi đã chọn cả môn lẫn giảng viên */}
             {courseSelected ? (
                 <>
-                    {/* AI Summary */}
+                    {/* Tóm tắt đánh giá */}
                     {loadingSummary ? (
-                        <Skeleton active paragraph={{ rows: 3 }} style={{ marginBottom: 24 }} />
+                        <Skeleton active paragraph={{ rows: 3 }} style={{ marginBottom: 16 }} />
                     ) : (
                         <SummaryCard
                             summary={summary}
@@ -313,22 +282,19 @@ const ReviewPage = () => {
                         />
                     )}
 
-                    <Row gutter={[24, 24]}>
+                    <Row gutter={[16, 16]}>
                         {/* Review list */}
                         <Col xs={24} lg={14}>
-                            <Card
-                                style={{ borderRadius: 12 }}
-                                bodyStyle={{ padding: '20px 24px' }}
+                            <Panel
                                 title={
-                                    <Space>
-                                        <CommentOutlined />
-                                        <span>Danh sách đánh giá</span>
+                                    <>
+                                        Danh sách đánh giá
                                         {pagination.total > 0 && (
                                             <Text type="secondary" style={{ fontWeight: 400, fontSize: 13 }}>
-                                                ({pagination.total} đánh giá)
+                                                {' '}({pagination.total} đánh giá)
                                             </Text>
                                         )}
-                                    </Space>
+                                    </>
                                 }
                             >
                                 {reviewsError && (
@@ -374,7 +340,7 @@ const ReviewPage = () => {
                                         )}
                                     </>
                                 )}
-                            </Card>
+                            </Panel>
                         </Col>
 
                         {/* Review form */}
@@ -388,20 +354,13 @@ const ReviewPage = () => {
                     </Row>
                 </>
             ) : (
-                <Card
-                    style={{ borderRadius: 12, textAlign: 'center' }}
-                    bodyStyle={{ padding: '40px 24px' }}
-                >
-                    <Empty
-                        image={<CommentOutlined style={{ fontSize: 56, color: '#d9d9d9' }} />}
-                        imageStyle={{ height: 72 }}
-                        description={
-                            <Text type="secondary">
-                                Chọn <Text strong>môn học</Text> và <Text strong>giảng viên</Text> ở trên để xem danh sách đánh giá và viết đánh giá
-                            </Text>
-                        }
+                <Panel>
+                    <EmptyState
+                        icon={<CommentOutlined />}
+                        title="Chọn môn học và giảng viên"
+                        description="Chọn ở khung “Lọc đánh giá” để xem danh sách đánh giá và viết đánh giá."
                     />
-                </Card>
+                </Panel>
             )}
         </div>
     )

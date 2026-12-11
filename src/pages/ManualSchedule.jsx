@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Card, Tabs, Button, Space, message, List, Tag, Spin, Alert } from 'antd'
+import { Row, Col, Tabs, Button, Space, message, Table, Tag, Spin, Alert } from 'antd'
 import { SaveOutlined, DeleteOutlined, CheckCircleOutlined, WarningOutlined } from '@ant-design/icons'
 import { studentAPI } from '../services/api'
 import { useAuth } from '../contexts/AuthContext'
@@ -10,6 +10,9 @@ import CourseSearch from '../components/Course/CourseSearch'
 import SaveScheduleModal from '../components/Schedule/SaveScheduleModal'
 import { formatCourseName, findConflict } from '../utils/courseUtils'
 import { getErrorMessage } from '../services/httpClient'
+import Panel from '../components/ui/Panel'
+import PageHeader from '../components/ui/PageHeader'
+import './ManualSchedule.css'
 
 const ManualSchedule = () => {
     const location = useLocation()
@@ -185,7 +188,7 @@ const ManualSchedule = () => {
                     message.error({
                         content: (
                             <div>
-                                <strong>⚠️ Trùng lịch!</strong>
+                                <strong>Trùng lịch!</strong>
                                 <div style={{ marginTop: 8 }}>
                                     Lớp này trùng với: <strong>{formatCourseName(conflictingSchedule.courseName, conflictingSchedule.subtopic)}</strong>
                                 </div>
@@ -350,21 +353,13 @@ const ManualSchedule = () => {
     const tabItems = [
         {
             key: 'dropdown',
-            label: 'Chọn từ danh sách',
-            children: (
-                <Card>
-                    <CourseSelector onCourseSelect={handleCourseSelect} />
-                </Card>
-            )
+            label: 'Chọn theo lớp sinh hoạt',
+            children: <CourseSelector onCourseSelect={handleCourseSelect} />
         },
         {
             key: 'search',
-            label: 'Tìm kiếm',
-            children: (
-                <Card>
-                    <CourseSearch onCourseSelect={handleCourseSelect} />
-                </Card>
-            )
+            label: 'Tìm theo tên môn',
+            children: <CourseSearch onCourseSelect={handleCourseSelect} />
         }
     ]
 
@@ -405,26 +400,18 @@ const ManualSchedule = () => {
         message.info('Quay lại chế độ chọn lớp')
     }
 
-    const getChipColor = (index) => {
-        const colors = ['course-chip-red', 'course-chip-yellow', 'course-chip-navy']
-        return colors[index % colors.length]
-    }
 
     return (
         <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <h1 style={{ color: 'var(--vku-navy)', fontWeight: 700, margin: 0 }}>
-                    {rescheduleMode ? 'Xếp Lại Lịch' : 'Xếp Lịch Thủ Công'}
-                </h1>
-                {viewMode === 'final' && (
-                    <Button
-                        type="default"
-                        onClick={handleBackToSelecting}
-                    >
-                        Quay lại chọn lớp
-                    </Button>
+            <PageHeader
+                title={rescheduleMode ? 'Xếp lại lịch' : 'Xếp lịch thủ công'}
+                description={rescheduleMode
+                    ? 'Giữ các lớp đã đăng ký được, chọn lớp thay thế cho các môn bị lỗi.'
+                    : 'Bấm vào một môn để xem các lớp trên thời khoá biểu, rồi bấm vào ô lớp muốn học. Ô viền cam là lớp trùng giờ.'}
+                actions={viewMode === 'final' && (
+                    <Button onClick={handleBackToSelecting}>Quay lại chọn lớp</Button>
                 )}
-            </div>
+            />
 
             {/* Reschedule Mode Alert */}
             {rescheduleMode && (
@@ -433,10 +420,10 @@ const ManualSchedule = () => {
                     description={
                         <Space direction="vertical" size="small">
                             <div>
-                                <strong>✓ {successfulClasses.length} lớp đã đăng ký thành công</strong> (màu đậm - giữ nguyên)
+                                <CheckCircleOutlined style={{ color: 'var(--vku-green)' }} /> <strong>{successfulClasses.length} lớp đã đăng ký thành công</strong> (màu đậm — giữ nguyên)
                             </div>
                             <div>
-                                <WarningOutlined style={{ color: '#ff4d4f' }} /> <strong>{failedClasses.length} lớp bị lỗi</strong> - Cần chọn lớp thay thế
+                                <WarningOutlined style={{ color: 'var(--vku-orange)' }} /> <strong>{failedClasses.length} lớp bị lỗi</strong> — cần chọn lớp thay thế
                             </div>
                             <div>
                                 Hãy chọn lớp thay thế cho các môn: <strong>{failedCourseNames.join(', ')}</strong>
@@ -445,97 +432,75 @@ const ManualSchedule = () => {
                     }
                     type="warning"
                     showIcon
-                    style={{ marginTop: 16 }}
+                    style={{ marginBottom: 16 }}
                     closable
                 />
             )}
 
-            {/* Course Selection - Always show when in selecting mode */}
             {viewMode === 'selecting' && (
-                <Card style={{ marginTop: 24 }} className="vku-card">
-                    <div style={{ marginBottom: 16 }}>
-                        <h3 style={{ margin: 0 }}>Chọn môn học</h3>
-                    </div>
-                    <Spin spinning={loading}>
-                        <Tabs items={tabItems} />
-                    </Spin>
-                </Card>
-            )}
+                <Row gutter={[16, 16]}>
+                    <Col xs={24} xl={selectedCourses.length > 0 ? 13 : 24}>
+                        <Panel title="Thêm môn học">
+                            <Spin spinning={loading}>
+                                <Tabs items={tabItems} />
+                            </Spin>
+                        </Panel>
+                    </Col>
 
-            {/* Selected Courses */}
-            {selectedCourses.length > 0 && viewMode === 'selecting' && (
-                <Card style={{ marginTop: 24 }} className="vku-card">
-                    <div className="vku-card-header">
-                        <CheckCircleOutlined style={{ fontSize: 24, color: 'var(--vku-red)' }} />
-                        <h2 className="vku-card-title">Môn học đã chọn</h2>
-                        <span className="vku-badge">{selectedCourses.length}</span>
-                    </div>
-
-                    <div style={{ marginBottom: 16 }}>
-                        {selectedCourses.map((course, index) => {
-                            const isCurrentCourse = currentCourse && currentCourse.id === course.id
-                            const hasConfirmedClass = confirmedSchedules.some(s => isSameCourse(s, course))
-
-                            return (
-                                <span
-                                    key={course.id}
-                                    className={`course-chip ${getChipColor(index)}`}
-                                    onClick={() => handleCourseClickForPreview(course)}
-                                    style={{
-                                        cursor: 'pointer',
-                                        opacity: isCurrentCourse ? 1 : 0.7,
-                                        border: isCurrentCourse ? '2px solid var(--vku-red)' : 'none'
-                                    }}
-                                >
-                                    {hasConfirmedClass && <CheckCircleOutlined style={{ marginRight: 4 }} />}
-                                    {formatCourseName(course.courseName, course.subtopic)}
-                                    <Button
-                                        type="text"
-                                        size="small"
-                                        icon={<DeleteOutlined />}
-                                        onClick={(e) => {
-                                            e.stopPropagation()
-                                            handleRemoveCourse(course.id)
-                                        }}
-                                        style={{
-                                            marginLeft: 8,
-                                            color: 'inherit',
-                                            minWidth: 'auto',
-                                            padding: '0 4px'
-                                        }}
-                                    />
-                                </span>
-                            )
-                        })}
-                    </div>
-                </Card>
+                    {selectedCourses.length > 0 && (
+                        <Col xs={24} xl={11}>
+                            <Panel title={<>Môn học đã chọn <span className="vku-badge">{selectedCourses.length}</span></>}>
+                                <p className="ms2-hint">Bấm vào môn để xem các lớp của môn đó trên thời khoá biểu.</p>
+                                <ul className="ms2-courses">
+                                    {selectedCourses.map((course) => {
+                                        const isCurrentCourse = currentCourse && currentCourse.id === course.id
+                                        const hasConfirmedClass = confirmedSchedules.some(s => isSameCourse(s, course))
+                                        return (
+                                            <li key={course.id} className={isCurrentCourse ? 'ms2-course is-current' : 'ms2-course'}>
+                                                <button
+                                                    type="button"
+                                                    className="ms2-course__pick"
+                                                    onClick={() => handleCourseClickForPreview(course)}
+                                                    aria-pressed={isCurrentCourse}
+                                                >
+                                                    {hasConfirmedClass
+                                                        ? <CheckCircleOutlined className="ms2-course__done" aria-label="Đã chọn lớp" />
+                                                        : <span className="ms2-course__todo" aria-label="Chưa chọn lớp" />}
+                                                    <span>{formatCourseName(course.courseName, course.subtopic)}</span>
+                                                </button>
+                                                <Button
+                                                    type="text"
+                                                    size="small"
+                                                    icon={<DeleteOutlined />}
+                                                    aria-label={`Bỏ môn ${course.courseName}`}
+                                                    onClick={() => handleRemoveCourse(course.id)}
+                                                />
+                                            </li>
+                                        )
+                                    })}
+                                </ul>
+                            </Panel>
+                        </Col>
+                    )}
+                </Row>
             )}
 
             {/* Calendar */}
             {selectedCourses.length > 0 && (
-                <Card
+                <Panel
                     title={
-                        <Space>
-                            <span>Thời khóa biểu</span>
-                            {viewMode === 'final' && (
-                                <Tag color="green">Lịch cuối cùng</Tag>
-                            )}
+                        <>
+                            Thời khoá biểu{' '}
+                            {viewMode === 'final' && <Tag color="green">Lịch cuối cùng</Tag>}
                             {viewMode === 'selecting' && currentCourse && (
-                                <Tag color="blue">Đang chọn: {formatCourseName(currentCourse.courseName, currentCourse.subtopic)}</Tag>
+                                <Tag color="geekblue">Đang chọn: {formatCourseName(currentCourse.courseName, currentCourse.subtopic)}</Tag>
                             )}
-                        </Space>
+                        </>
                     }
-                    style={{ marginTop: 24 }}
-                    className="vku-card"
                     extra={
-                        <Space>
+                        <>
                             {viewMode === 'selecting' && confirmedSchedules.length > 0 && (
-                                <Button
-                                    type="default"
-                                    onClick={handleFinishSelecting}
-                                >
-                                    Xong
-                                </Button>
+                                <Button onClick={handleFinishSelecting}>Xong</Button>
                             )}
                             <Button
                                 type="primary"
@@ -545,11 +510,9 @@ const ManualSchedule = () => {
                             >
                                 Lưu lịch ({confirmedSchedules.length})
                             </Button>
-                        </Space>
+                        </>
                     }
                 >
-
-
                     <Spin spinning={loading}>
                         <WeeklyCalendar
                             schedules={getDisplaySchedules()}
@@ -559,62 +522,65 @@ const ManualSchedule = () => {
                             showConflicts={viewMode === 'selecting'}
                         />
                     </Spin>
-                </Card>
+                </Panel>
             )}
 
             {/* Confirmed Classes List */}
             {confirmedSchedules.length > 0 && (
-                <Card
-                    title={`Lớp đã chọn (${confirmedSchedules.length})`}
-                    style={{ marginTop: 24 }}
-                    className="vku-card"
-                >
-                    <List
+                <Panel title={`Lớp đã chọn (${confirmedSchedules.length})`} flush>
+                    <Table
+                        size="middle"
+                        rowKey="id"
+                        pagination={false}
+                        scroll={{ x: 760 }}
                         dataSource={confirmedSchedules}
-                        renderItem={(schedule) => (
-                            <List.Item
-                                actions={[
+                        columns={[
+                            {
+                                title: 'Môn học',
+                                dataIndex: 'courseName',
+                                render: (name, row) => (
+                                    <>
+                                        <strong>{name}</strong>
+                                        {row.classNumber && <div className="ms2-sub">Lớp {row.classNumber}</div>}
+                                    </>
+                                )
+                            },
+                            { title: 'Thứ', dataIndex: 'dayOfWeek', width: 110 },
+                            { title: 'Tiết', dataIndex: 'periods', width: 90 },
+                            { title: 'Phòng', key: 'room', width: 110, render: (_, row) => `${row.location}.${row.roomNumber}` },
+                            {
+                                title: 'Giảng viên',
+                                dataIndex: 'instructor',
+                                render: (name, row) => (
+                                    <>
+                                        {name}
+                                        {row.classGroup && <div className="ms2-sub">Dành cho: {row.classGroup}</div>}
+                                    </>
+                                )
+                            },
+                            {
+                                title: '',
+                                key: 'actions',
+                                width: 90,
+                                align: 'right',
+                                render: (_, row) => (
                                     <Button
                                         type="text"
                                         danger
+                                        size="small"
                                         icon={<DeleteOutlined />}
                                         onClick={() => {
-                                            setConfirmedSchedules(confirmedSchedules.filter(s => s.id !== schedule.id))
+                                            setConfirmedSchedules(confirmedSchedules.filter(s => s.id !== row.id))
                                             message.info('Đã xóa lớp')
                                         }}
                                     >
-                                        Xóa
+                                        Xoá
                                     </Button>
-                                ]}
-                            >
-                                <List.Item.Meta
-                                    title={
-                                        <Space>
-                                            <CheckCircleOutlined style={{ color: 'var(--vku-red)' }} />
-                                            {schedule.courseName}
-                                            {schedule.classNumber && (
-                                                <Tag color="blue">Lớp {schedule.classNumber}</Tag>
-                                            )}
-                                        </Space>
-                                    }
-                                    description={
-                                        <Space direction="vertical" size="small">
-                                            <div>
-                                                <Tag>{schedule.dayOfWeek}</Tag>
-                                                <Tag>Tiết {schedule.periods}</Tag>
-                                                <Tag>{schedule.location}.{schedule.roomNumber}</Tag>
-                                            </div>
-                                            <div>Giảng viên: {schedule.instructor}</div>
-                                            {schedule.classGroup && (
-                                                <div>Dành cho: {schedule.classGroup}</div>
-                                            )}
-                                        </Space>
-                                    }
-                                />
-                            </List.Item>
-                        )}
+                                )
+                            }
+                        ]}
                     />
-                </Card>
+                </Panel>
             )}
 
             {/* Save Schedule Modal */}

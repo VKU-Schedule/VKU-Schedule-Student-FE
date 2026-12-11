@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Button, Card, Empty, Space, Table, Tag, Typography, message } from 'antd'
-import { HistoryOutlined, ReloadOutlined } from '@ant-design/icons'
+import { Button, Empty, Space, Table, Tag, Typography, message } from 'antd'
+import { ReloadOutlined } from '@ant-design/icons'
+import Panel from '../components/ui/Panel'
+import PageHeader from '../components/ui/PageHeader'
 import { schedulingAPI } from '../services/api'
 import { getErrorMessage } from '../services/httpClient'
 import { JobStatusTag, JobTypeTag } from '../components/Schedule/JobTags'
@@ -72,7 +74,7 @@ const SchedulingHistory = () => {
             dataIndex: 'courses',
             render: (courses) => (
                 <Space size={[4, 4]} wrap>
-                    {(courses || []).map((course, i) => <Tag key={i} color="blue">{courseLabel(course)}</Tag>)}
+                    {(courses || []).map((course, i) => <Tag key={i}>{courseLabel(course)}</Tag>)}
                 </Space>
             )
         },
@@ -103,22 +105,16 @@ const SchedulingHistory = () => {
 
     return (
         <div>
-            <h1 style={{ color: 'var(--vku-navy)', fontWeight: 700 }}>Lịch Sử Xếp Lịch</h1>
+            <PageHeader
+                title="Lịch sử xếp lịch"
+                description="Các lần xếp lịch tự động của bạn. Bấm vào một dòng để xem kết quả và lưu phương án."
+            />
 
-            <Card style={{ marginTop: 24 }} className="vku-card">
-                <div className="vku-card-header">
-                    <HistoryOutlined style={{ fontSize: 24, color: 'var(--vku-red)' }} />
-                    <h2 className="vku-card-title">Các lần xếp lịch tự động</h2>
-                    <span className="vku-badge">{data.total}</span>
-                    <Button
-                        icon={<ReloadOutlined />}
-                        size="small"
-                        onClick={() => load()}
-                        style={{ marginLeft: 'auto' }}
-                    >
-                        Làm mới
-                    </Button>
-                </div>
+            <Panel
+                flush
+                title={<>Các lần xếp lịch tự động <span className="vku-badge">{data.total}</span></>}
+                extra={<Button icon={<ReloadOutlined />} size="small" onClick={() => load()}>Làm mới</Button>}
+            >
 
                 <Table
                     rowKey="id"
@@ -140,7 +136,7 @@ const SchedulingHistory = () => {
                         onChange: (next) => setPage(next - 1)
                     }}
                 />
-            </Card>
+            </Panel>
         </div>
     )
 }

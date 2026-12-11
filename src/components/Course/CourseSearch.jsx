@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Input, List, Card, Tag, Empty, Spin, Typography } from 'antd'
-import { SearchOutlined, PlusCircleOutlined } from '@ant-design/icons'
+import { Input, Button, Empty, Spin } from 'antd'
+import { SearchOutlined, PlusOutlined } from '@ant-design/icons'
 import { searchAPI } from '../../services/api'
 
 const { Search } = Input
@@ -71,7 +71,8 @@ const CourseSearch = ({ onCourseSelect }) => {
     return (
         <div>
             <Search
-                placeholder="Tìm kiếm môn học theo tên hoặc chủ đề..."
+                placeholder="Nhập tên môn hoặc chủ đề, vd. lap trinh java"
+                aria-label="Tìm môn học"
                 allowClear
                 enterButton={<SearchOutlined />}
                 size="large"
@@ -81,7 +82,7 @@ const CourseSearch = ({ onCourseSelect }) => {
                 loading={loading}
             />
 
-            <div style={{ marginTop: 16 }}>
+            <div style={{ marginTop: 12 }}>
                 {loading && results.length === 0 ? (
                     <div style={{ textAlign: 'center', padding: 40 }}>
                         <Spin size="large" />
@@ -89,49 +90,30 @@ const CourseSearch = ({ onCourseSelect }) => {
                 ) : searched && !loading && results.length === 0 ? (
                     <Empty description="Không tìm thấy môn học nào" />
                 ) : results.length > 0 && (
-                    <List
-                        grid={{ gutter: 16, xs: 1, sm: 2, md: 2, lg: 3, xl: 3, xxl: 4 }}
-                        dataSource={results}
-                        rowKey={courseKey}
-                        renderItem={(course) => (
-                            <List.Item style={{ height: '100%' }}>
-                                <Card
-                                    hoverable
-                                    onClick={() => handleSelectCourse(course)}
-                                    style={{ height: '100%' }}
-                                    styles={{ body: { height: '100%', display: 'flex', flexDirection: 'column', gap: 8, padding: 16 } }}
-                                >
+                    <ul className="csr-list">
+                        {results.map((course) => (
+                            <li key={courseKey(course)} className="csr-item">
+                                <div className="csr-item__main">
                                     {/* Tên môn hiện đầy đủ, xuống dòng thay vì cắt "..." */}
-                                    <Typography.Text strong style={{ fontSize: 15, lineHeight: 1.4, whiteSpace: 'normal', overflowWrap: 'anywhere' }}>
-                                        {course.courseName}
-                                    </Typography.Text>
-                                    {course.subtopic && (
-                                        <div>
-                                            <Tag color="blue" style={{ whiteSpace: 'normal', overflowWrap: 'anywhere', marginInlineEnd: 0 }}>
-                                                Chủ đề: {course.subtopic}
-                                            </Tag>
-                                        </div>
-                                    )}
-                                    {(hasValue(course.theoryCredits) || hasValue(course.practicalCredits)) && (
-                                        <div>
-                                            {hasValue(course.theoryCredits) && (
-                                                <Tag>Lý thuyết: {course.theoryCredits} TC</Tag>
-                                            )}
-                                            {hasValue(course.practicalCredits) && (
-                                                <Tag>Thực hành: {course.practicalCredits} TC</Tag>
-                                            )}
-                                        </div>
-                                    )}
-                                    {hasValue(course.totalCredits) && (
-                                        <strong>Tổng: {course.totalCredits} tín chỉ</strong>
-                                    )}
-                                    <Typography.Text type="secondary" style={{ marginTop: 'auto', fontSize: 12 }}>
-                                        <PlusCircleOutlined /> Nhấn để chọn môn
-                                    </Typography.Text>
-                                </Card>
-                            </List.Item>
-                        )}
-                    />
+                                    <div className="csr-item__name">{course.courseName}</div>
+                                    <div className="csr-item__meta">
+                                        {course.subtopic && <span>Chủ đề: {course.subtopic}</span>}
+                                        {hasValue(course.theoryCredits) && <span>LT {course.theoryCredits}</span>}
+                                        {hasValue(course.practicalCredits) && <span>TH {course.practicalCredits}</span>}
+                                        {hasValue(course.totalCredits) && <strong>{course.totalCredits} TC</strong>}
+                                    </div>
+                                </div>
+                                <Button
+                                    size="small"
+                                    icon={<PlusOutlined />}
+                                    onClick={() => handleSelectCourse(course)}
+                                    aria-label={`Thêm môn ${course.courseName}`}
+                                >
+                                    Thêm
+                                </Button>
+                            </li>
+                        ))}
+                    </ul>
                 )}
             </div>
         </div>

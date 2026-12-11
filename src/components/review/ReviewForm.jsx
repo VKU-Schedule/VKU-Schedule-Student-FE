@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { Card, Input, Button, Alert, Typography, Space, message } from 'antd'
-import { SendOutlined, EditOutlined } from '@ant-design/icons'
+import { Input, Button, Alert, Space, message } from 'antd'
+import { SendOutlined } from '@ant-design/icons'
 import { validateReview } from '../../services/guardrailsService'
 import { createReview } from '../../services/reviewService'
+import Panel from '../ui/Panel'
 
 const { TextArea } = Input
-const { Title } = Typography
 
 /**
  * Form đăng review môn học
@@ -84,17 +84,8 @@ const ReviewForm = ({ subject, lecture, onSuccess }) => {
     const isDisabled = !subject || !lecture
 
     return (
-        <Card
-            style={{ borderRadius: 12 }}
-            bodyStyle={{ padding: '20px 24px' }}
-        >
+        <Panel title="Viết đánh giá">
             <Space direction="vertical" size={12} style={{ width: '100%' }}>
-                <Space align="center" size={8}>
-                    <EditOutlined style={{ fontSize: 18, color: 'var(--vku-red, #c0392b)' }} />
-                    <Title level={5} style={{ margin: 0 }}>
-                        Viết đánh giá
-                    </Title>
-                </Space>
 
                 {isDisabled && (
                     <Alert
@@ -139,7 +130,7 @@ const ReviewForm = ({ subject, lecture, onSuccess }) => {
                     Gửi đánh giá
                 </Button>
             </Space>
-        </Card>
+        </Panel>
     )
 }
 

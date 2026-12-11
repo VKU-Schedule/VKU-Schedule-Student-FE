@@ -7,57 +7,57 @@ export const MAX_WEIGHT = 10
 
 export const WEIGHT_GROUPS = [
     {
-        key: 'teacher', label: 'Giảng viên', icon: '👨‍🏫', default: 4,
+        key: 'teacher', label: 'Giảng viên', default: 4,
         keys: ['teacher', 'review'],
         description: 'Thích / tránh giảng viên, kể cả theo đánh giá của sinh viên'
     },
     {
-        key: 'class_group', label: 'Nhóm lớp', icon: '👥', default: 4,
+        key: 'class_group', label: 'Nhóm lớp', default: 4,
         keys: ['class_group'],
         description: 'Muốn vào đúng nhóm lớp (vd. "nhóm 2")'
     },
     {
-        key: 'day', label: 'Ngày học', icon: '📅', default: 3,
+        key: 'day', label: 'Ngày học', default: 3,
         keys: ['day'],
         description: 'Học / tránh thứ nào trong tuần'
     },
     {
-        key: 'time', label: 'Giờ vào / tan học', icon: '⏰', default: 3,
+        key: 'time', label: 'Giờ vào / tan học', default: 3,
         keys: ['start_period', 'end_period', 'start_time', 'end_time'],
         description: 'Bắt đầu từ tiết / giờ nào, kết thúc trước tiết / giờ nào'
     },
     {
-        key: 'relation', label: 'Quan hệ giữa các môn', icon: '🔗', default: 3,
+        key: 'relation', label: 'Quan hệ giữa các môn', default: 3,
         keys: ['relation'],
         description: 'Hai môn cùng ngày, khác ngày, môn này học trước môn kia'
     },
     {
-        key: 'session', label: 'Buổi & tiết học', icon: '🌤️', default: 2,
+        key: 'session', label: 'Buổi & tiết học', default: 2,
         keys: ['session', 'periods'],
         description: 'Học buổi sáng / chiều, các tiết cụ thể'
     },
     {
-        key: 'language', label: 'Ngôn ngữ', icon: '🌐', default: 2,
+        key: 'language', label: 'Ngôn ngữ', default: 2,
         keys: ['language'],
         description: 'Lớp dạy bằng tiếng Việt / tiếng Anh'
     },
     {
-        key: 'density', label: 'Mật độ lịch', icon: '📊', default: 2,
+        key: 'density', label: 'Mật độ lịch', default: 2,
         keys: ['subjects_per_day', 'subjects_per_session', 'periods_per_day', 'study_days'],
         description: 'Số môn mỗi ngày / buổi, số tiết mỗi ngày, số ngày đi học'
     },
     {
-        key: 'gap', label: 'Khoảng nghỉ & học liên tục', icon: '☕', default: 1,
+        key: 'gap', label: 'Khoảng nghỉ & học liên tục', default: 1,
         keys: ['gap_periods', 'consecutive_periods'],
         description: 'Tiết trống giữa hai lớp, số tiết học liền không nghỉ'
     },
     {
-        key: 'place', label: 'Khu & phòng học', icon: '🏫', default: 1,
+        key: 'place', label: 'Khu & phòng học', default: 1,
         keys: ['area', 'room'],
         description: 'Khu học (K, V), phòng cụ thể'
     },
     {
-        key: 'duration', label: 'Thời lượng buổi học', icon: '⏱️', default: 1,
+        key: 'duration', label: 'Thời lượng buổi học', default: 1,
         keys: ['duration'],
         description: 'Số tiết của một buổi học'
     }
