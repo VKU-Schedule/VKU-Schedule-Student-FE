@@ -89,6 +89,80 @@ body {
     border-color: var(--vku-red-600) !important;
 }
 
+/* Khung trang (StudentLayout) */
+.ant-layout-header.sl-header {
+    padding: 0 24px;
+}
+
+.sl-header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.sl-header-title {
+    margin: 0;
+    color: #FFFFFF;
+    font-weight: 700;
+    font-size: 20px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ant-btn.sl-menu-btn {
+    width: 44px;
+    height: 44px;
+    color: #FFFFFF;
+    font-size: 18px;
+}
+
+.ant-btn.sl-menu-btn:hover {
+    color: #FFFFFF !important;
+    background: rgba(255, 255, 255, 0.12) !important;
+}
+
+.sl-user-name {
+    color: #FFFFFF;
+    font-weight: 500;
+}
+
+.ant-layout-content.sl-content {
+    margin: 24px 16px;
+    padding: 24px;
+    background: var(--bg-grey);
+    min-height: 280px;
+}
+
+.sl-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(0, 0, 0, 0.45);
+}
+
+@media (max-width: 991px) {
+    .ant-layout-header.sl-header {
+        padding: 0 12px 0 4px;
+    }
+
+    .sl-header-title {
+        font-size: 18px;
+    }
+
+    .ant-layout-content.sl-content {
+        margin: 0;
+        padding: 16px 12px;
+    }
+}
+
+@media (max-width: 575px) {
+    .sl-user-name {
+        display: none;
+    }
+}
+
 /* Nút tài khoản trên header */
 .sl-user-btn {
     display: inline-flex;

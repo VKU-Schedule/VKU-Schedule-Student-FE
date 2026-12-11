@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Outlet, useNavigate, useLocation } from 'react-router-dom'
-import { Layout, Menu, Avatar, Dropdown, Space, Badge } from 'antd'
+import { Layout, Menu, Avatar, Dropdown, Space, Badge, Button } from 'antd'
 import {
     HomeOutlined,
     BookOutlined,
@@ -9,7 +9,8 @@ import {
     UserOutlined,
     LogoutOutlined,
     CommentOutlined,
-    HistoryOutlined
+    HistoryOutlined,
+    MenuOutlined
 } from '@ant-design/icons'
 import { useAuth } from '../../contexts/AuthContext'
 import { SchedulingJobsProvider, useSchedulingJobs } from '../../contexts/SchedulingJobsContext'
@@ -18,6 +19,8 @@ const { Header, Sider, Content } = Layout
 
 const StudentLayoutContent = () => {
     const [collapsed, setCollapsed] = useState(false)
+    // Dưới 992px sidebar thành menu trượt đè lên nội dung, mở bằng nút trên header
+    const [isMobile, setIsMobile] = useState(false)
     const navigate = useNavigate()
     const location = useLocation()
     const { user, logout } = useAuth()
@@ -69,6 +72,7 @@ const StudentLayoutContent = () => {
 
     const handleMenuClick = ({ key }) => {
         navigate(key)
+        if (isMobile) setCollapsed(true)
     }
 
     const handleLogout = () => {
@@ -99,10 +103,18 @@ const StudentLayoutContent = () => {
                 collapsible
                 collapsed={collapsed}
                 onCollapse={setCollapsed}
+                breakpoint="lg"
+                onBreakpoint={(broken) => {
+                    setIsMobile(broken)
+                    setCollapsed(broken)
+                }}
+                collapsedWidth={isMobile ? 0 : 80}
+                trigger={isMobile ? null : undefined}
                 style={{
                     background: 'var(--vku-navy)',
-                    // Giữ sidebar đứng yên khi cuộn nội dung
-                    position: 'sticky',
+                    // Giữ sidebar đứng yên khi cuộn nội dung; trên màn hẹp thì đè lên nội dung
+                    position: isMobile ? 'fixed' : 'sticky',
+                    zIndex: isMobile ? 1001 : undefined,
                     top: 0,
                     insetInlineStart: 0,
                     height: '100vh',
@@ -133,24 +145,33 @@ const StudentLayoutContent = () => {
                     }}
                 />
             </Sider>
+            {isMobile && !collapsed && (
+                <div className="sl-backdrop" aria-hidden="true" onClick={() => setCollapsed(true)} />
+            )}
             {/* minWidth 0: nội dung rộng (bảng lịch) không được kéo cả trang cuộn ngang */}
             <Layout style={{ minWidth: 0 }}>
-                <Header style={{
-                    padding: '0 24px',
+                <Header className="sl-header" style={{
                     background: 'var(--vku-navy)',
                     borderBottom: '1px solid var(--vku-navy-700)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between'
                 }}>
-                    <h2 style={{
-                        margin: 0,
-                        color: 'white',
-                        fontWeight: 700,
-                        fontSize: 20
-                    }}>
-                        Hệ Thống Xếp Lịch Học VKU
-                    </h2>
+                    <div className="sl-header-left">
+                        {isMobile && (
+                            <Button
+                                type="text"
+                                className="sl-menu-btn"
+                                icon={<MenuOutlined />}
+                                aria-label={collapsed ? 'Mở menu' : 'Đóng menu'}
+                                aria-expanded={!collapsed}
+                                onClick={() => setCollapsed((value) => !value)}
+                            />
+                        )}
+                        <h2 className="sl-header-title">
+                            {isMobile ? 'VKU Schedule' : 'Hệ Thống Xếp Lịch Học VKU'}
+                        </h2>
+                    </div>
 
                     <Dropdown menu={{ items: userMenuItems }} placement="bottomRight" trigger={['click']}>
                         <button
@@ -166,18 +187,13 @@ const StudentLayoutContent = () => {
                                     color: 'var(--text-dark)'
                                 }}
                             />
-                            <span style={{ color: 'white', fontWeight: 500 }}>
+                            <span className="sl-user-name">
                                 {user?.name}
                             </span>
                         </button>
                     </Dropdown>
                 </Header>
-                <Content style={{
-                    margin: '24px 16px',
-                    padding: 24,
-                    background: 'var(--bg-grey)',
-                    minHeight: 280
-                }}>
+                <Content className="sl-content">
                     <Outlet />
                 </Content>
             </Layout>
