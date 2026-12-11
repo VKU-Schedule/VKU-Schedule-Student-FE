@@ -314,3 +314,53 @@ body {
         font-size: 22px;
     }
 }
+
+/* TẠM THỜI — thanh chọn phương án khi review UI V2 (xoá cùng VariantSwitch.jsx trước khi merge) */
+.variant-switch {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 1100;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    max-width: calc(100vw - 32px);
+    padding: 8px 10px;
+    border: 1px solid var(--divider);
+    border-radius: var(--radius-sm);
+    background: #FFFFFF;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    font-size: 13px;
+}
+
+.variant-switch__label {
+    font-weight: 600;
+    color: var(--text-dark);
+}
+
+.variant-switch__btn {
+    min-width: 32px;
+    height: 32px;
+    border: 1px solid var(--divider);
+    border-radius: var(--radius-xs);
+    background: #FFFFFF;
+    color: var(--text-dark);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.variant-switch__btn:hover {
+    border-color: var(--vku-navy);
+}
+
+.variant-switch__btn.is-active {
+    border-color: var(--vku-navy);
+    background: var(--vku-navy);
+    color: #FFFFFF;
+}
+
+.variant-switch__desc {
+    color: var(--text-medium);
+}

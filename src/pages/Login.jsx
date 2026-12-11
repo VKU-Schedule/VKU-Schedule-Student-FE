@@ -1,17 +1,55 @@
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Card, Typography, Space, message, Button } from 'antd'
+import { message, Button } from 'antd'
 import { GoogleLogin } from '@react-oauth/google'
 import { LoginOutlined } from '@ant-design/icons'
 import { useAuth } from '../contexts/AuthContext'
-
-const { Title, Text } = Typography
+import VariantSwitch, { useDesignVariant } from '../components/ui/VariantSwitch'
+import './Login.css'
 
 const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
+
+const VARIANT_DESCRIPTIONS = {
+    a: 'Nền xám, thẻ trắng có logo',
+    b: 'Nền navy phẳng, thẻ trắng có logo',
+    c: 'Chia đôi màn hình',
+}
+
+const Logo = ({ className = '' }) => (
+    <img src="/vku-mark.png" alt="Logo VKU" width="94" height="60" className={`login-logo ${className}`} />
+)
+
+const LoginBox = ({ showLogo = true, onGoogleSuccess, onGoogleError, onMockLogin }) => (
+    <div className="login-box">
+        {showLogo && <Logo />}
+        <h1 className="login-box__title">VKU Schedule</h1>
+        <p className="login-box__sub">Xếp lịch học cho sinh viên VKU</p>
+
+        <p className="login-box__hint">Đăng nhập bằng tài khoản VKU</p>
+        <div className="login-box__action">
+            {USE_MOCK ? (
+                <Button type="primary" size="large" icon={<LoginOutlined />} onClick={onMockLogin} block>
+                    Đăng nhập (Mock Mode)
+                </Button>
+            ) : (
+                <GoogleLogin
+                    onSuccess={onGoogleSuccess}
+                    onError={onGoogleError}
+                    useOneTap
+                    text="signin_with"
+                    shape="rectangular"
+                    size="large"
+                />
+            )}
+        </div>
+        <p className="login-box__note">Chỉ chấp nhận email có đuôi @vku.udn.vn</p>
+    </div>
+)
 
 const Login = () => {
     const navigate = useNavigate()
     const { login, isAuthenticated } = useAuth()
+    const [variant, setVariant] = useDesignVariant('login')
 
     useEffect(() => {
         if (isAuthenticated) {
@@ -43,57 +81,60 @@ const Login = () => {
         }
     }
 
+    const boxProps = {
+        onGoogleSuccess: handleSuccess,
+        onGoogleError: handleError,
+        onMockLogin: handleMockLogin,
+    }
+
     return (
-        <div style={{
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            minHeight: '100vh',
-            background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
-        }}>
-            <Card style={{ width: 400, textAlign: 'center' }}>
-                <Space direction="vertical" size="large" style={{ width: '100%' }}>
-                    <div>
-                        <Title level={2} style={{ marginBottom: 8 }}>
-                            VKU Schedule
-                        </Title>
-                        <Text type="secondary">
-                            Hệ thống xếp lịch học thông minh
-                        </Text>
+        <>
+            {variant === 'a' && (
+                <main className="login-page login-page--plain">
+                    <div className="login-card login-card--red-top">
+                        <LoginBox {...boxProps} />
                     </div>
+                </main>
+            )}
 
-                    <div>
-                        <Text>Đăng nhập bằng tài khoản VKU</Text>
-                        <div style={{ marginTop: 16, display: 'flex', justifyContent: 'center', flexDirection: 'column', gap: 12 }}>
-                            {USE_MOCK ? (
-                                <Button
-                                    type="primary"
-                                    size="large"
-                                    icon={<LoginOutlined />}
-                                    onClick={handleMockLogin}
-                                    block
-                                >
-                                    Đăng nhập (Mock Mode)
-                                </Button>
-                            ) : (
-                                <GoogleLogin
-                                    onSuccess={handleSuccess}
-                                    onError={handleError}
-                                    useOneTap
-                                    text="signin_with"
-                                    shape="rectangular"
-                                    size="large"
-                                />
-                            )}
+            {variant === 'b' && (
+                <main className="login-page login-page--navy">
+                    <div className="login-card login-card--yellow-top">
+                        <LoginBox {...boxProps} />
+                    </div>
+                </main>
+            )}
+
+            {variant === 'c' && (
+                <main className="login-split">
+                    <section className="login-split__intro" aria-label="Giới thiệu">
+                        <div className="login-split__logo-tile">
+                            <Logo />
                         </div>
-                    </div>
+                        <h2 className="login-split__title">VKU Schedule</h2>
+                        <p className="login-split__lead">
+                            Xếp lịch học cho sinh viên Trường Đại học Công nghệ Thông tin và Truyền thông Việt – Hàn.
+                        </p>
+                        <ul className="login-split__points">
+                            <li>Chọn môn, xếp lịch thủ công hoặc tự động theo yêu cầu</li>
+                            <li>Kiểm tra trùng lịch trước khi đăng ký học phần</li>
+                            <li>Xem đánh giá môn học và giảng viên từ sinh viên khác</li>
+                        </ul>
+                    </section>
+                    <section className="login-split__form">
+                        <Logo className="login-logo--mobile" />
+                        <LoginBox {...boxProps} showLogo={false} />
+                    </section>
+                </main>
+            )}
 
-                    <Text type="secondary" style={{ fontSize: 12 }}>
-                        Chỉ chấp nhận email có đuôi @vku.udn.vn
-                    </Text>
-                </Space>
-            </Card>
-        </div>
+            <VariantSwitch
+                label="Đăng nhập"
+                variant={variant}
+                onChange={setVariant}
+                descriptions={VARIANT_DESCRIPTIONS}
+            />
+        </>
     )
 }
 
