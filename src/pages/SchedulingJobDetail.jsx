@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Alert, Button, Card, Descriptions, Empty, Result, Segmented, Space, Spin, Tag, Typography } from 'antd'
-import { ArrowLeftOutlined, FileSearchOutlined, CalendarOutlined, SaveOutlined } from '@ant-design/icons'
+import { Alert, Button, Card, Descriptions, Empty, Result, Segmented, Space, Spin, Tag, Tooltip, Typography } from 'antd'
+import { ArrowLeftOutlined, FileSearchOutlined, CalendarOutlined, EditOutlined, SaveOutlined } from '@ant-design/icons'
 import { schedulingAPI } from '../services/api'
 import { getErrorMessage } from '../services/httpClient'
 import { useSchedulingJobs } from '../contexts/SchedulingJobsContext'
@@ -11,6 +11,7 @@ import { JobStatusTag, JobTypeTag } from '../components/Schedule/JobTags'
 import PromptAnalysis from '../components/Schedule/PromptAnalysis'
 import MyScheduleCalendar from '../components/Schedule/MyScheduleCalendar'
 import SaveScheduleModal from '../components/Schedule/SaveScheduleModal'
+import EditJobModal from '../components/Schedule/EditJobModal'
 import { mapScheduleOptions, scheduleAnalysis, schedulingErrorMessage } from '../utils/scheduleMapper'
 import {
     courseLabel,
@@ -29,6 +30,7 @@ const SchedulingJobDetail = () => {
     const [job, setJob] = useState(null)
     const [loadError, setLoadError] = useState(null)
     const [optionIndex, setOptionIndex] = useState(0)
+    const [editOpen, setEditOpen] = useState(false)
     const saveSchedule = useSaveSchedule({ onSaved: () => setTimeout(() => navigate('/my-schedules'), 1000) })
 
     useEffect(() => {
@@ -76,7 +78,18 @@ const SchedulingJobDetail = () => {
             <Button type="link" icon={<ArrowLeftOutlined />} onClick={() => navigate('/scheduling-history')} style={{ paddingLeft: 0 }}>
                 Lịch sử xếp lịch
             </Button>
-            <h1 style={{ color: 'var(--vku-navy)', fontWeight: 700 }}>Chi Tiết Lần Xếp Lịch</h1>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+                <h1 style={{ color: 'var(--vku-navy)', fontWeight: 700, margin: 0 }}>Chi Tiết Lần Xếp Lịch</h1>
+                <Tooltip title={isFinalStatus(job.status) ? '' : 'Đợi lần xếp lịch này chạy xong'}>
+                    <Button
+                        icon={<EditOutlined />}
+                        onClick={() => setEditOpen(true)}
+                        disabled={!isFinalStatus(job.status)}
+                    >
+                        Chỉnh sửa và xếp lại
+                    </Button>
+                </Tooltip>
+            </div>
 
             <Card style={{ marginTop: 16 }} className="vku-card">
                 <Descriptions column={{ xs: 1, md: 2, xl: 3 }} size="small">
@@ -206,6 +219,7 @@ const SchedulingJobDetail = () => {
             )}
 
             <SaveScheduleModal {...saveSchedule.modalProps} />
+            <EditJobModal job={job} open={editOpen} onClose={() => setEditOpen(false)} />
         </div>
     )
 }
