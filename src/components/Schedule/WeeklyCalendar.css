@@ -373,3 +373,95 @@
         font-size: 9px;
     }
 }
+
+/* Lớp chưa có thứ / tiết: không vẽ được lên lưới, liệt kê dưới lưới */
+.unscheduled-classes {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border: 1px solid #91caff;
+    border-radius: 8px;
+    background: #e6f4ff;
+}
+
+.unscheduled-head {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    color: rgba(0, 0, 0, 0.78);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.unscheduled-head .anticon {
+    color: #1677ff;
+    margin-top: 4px;
+}
+
+.unscheduled-list {
+    list-style: none;
+    margin: 10px 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 8px;
+}
+
+.unscheduled-item .unscheduled-body {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 10px;
+    border: 1px solid #d9d9d9;
+    border-radius: 6px;
+    background: #fff;
+    font: inherit;
+    text-align: left;
+}
+
+.unscheduled-item button.unscheduled-body {
+    cursor: pointer;
+}
+
+.unscheduled-item button.unscheduled-body:hover {
+    border-color: #1677ff;
+}
+
+.unscheduled-item.confirmed .unscheduled-body {
+    border-color: #52c41a;
+    box-shadow: inset 3px 0 0 #52c41a;
+}
+
+.unscheduled-item.failed .unscheduled-body {
+    border-color: #ff4d4f;
+}
+
+.unscheduled-item .course-swatch {
+    flex: none;
+    width: 10px;
+    height: 32px;
+    border-radius: 3px;
+}
+
+.unscheduled-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.unscheduled-name {
+    font-weight: 600;
+    color: rgba(0, 0, 0, 0.88);
+}
+
+.unscheduled-details {
+    font-size: 12px;
+    color: rgba(0, 0, 0, 0.6);
+}
+
+.unscheduled-badge {
+    margin-left: auto;
+    font-size: 12px;
+    color: #cf1322;
+}

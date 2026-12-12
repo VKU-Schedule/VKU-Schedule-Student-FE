@@ -218,7 +218,7 @@ const SelectCourses = () => {
 
     return (
         <div>
-            <h1 style={{ color: 'var(--vku-navy)', fontWeight: 700 }}>Chọn Môn Học</h1>
+            <h1 style={{ color: 'var(--vku-navy)', fontWeight: 700 }}>Xếp lịch tự động</h1>
 
             <Card style={{ marginTop: 24 }} className="vku-card">
                 <Tabs items={tabItems} />

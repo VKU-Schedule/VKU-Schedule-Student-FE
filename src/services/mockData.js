@@ -298,6 +298,23 @@ export const mockSchedules = [
     roomNumber: '208',
     weeks: '1-16',
     capacity: 45
+  },
+  // Lớp chưa có thứ / tiết (dữ liệu thật có dòng "Thứ _", periods rỗng): hiện dưới lưới, không vẽ lên lưới
+  {
+    id: 99,
+    courseName: 'Cơ sở dữ liệu',
+    classNumber: 9,
+    language: 'Tiếng Anh',
+    major: 'CNTT',
+    classGroup: '',
+    subtopic: null,
+    instructor: 'TS. Hồ Văn P',
+    dayOfWeek: 'Thứ _',
+    periods: '[]',
+    location: '(Chọn)',
+    roomNumber: '',
+    weeks: '1-16',
+    capacity: 20
   }
 ]
 

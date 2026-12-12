@@ -1,9 +1,29 @@
-import { CalendarOutlined } from '@ant-design/icons'
+import { CalendarOutlined, InfoCircleOutlined } from '@ant-design/icons'
 import './WeeklyCalendar.css'
 import { buildCalendarGrid, maxLanesForDay } from '../../utils/calendarLayout'
+import { parsePeriods } from '../../utils/courseUtils'
 
 export const DAYS = ['Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy', 'Chủ Nhật']
 export const PERIODS = Array.from({ length: 10 }, (_, i) => i + 1)
+
+// Lớp vẽ được lên lưới: có thứ trong tuần và ít nhất một tiết 1–10.
+// Lớp "Thứ _", không có tiết (đồ án, lớp ESIT…) hiện ở danh sách dưới lưới.
+export const isOnGrid = (schedule) => DAYS.includes(schedule?.dayOfWeek)
+    && parsePeriods(schedule?.periods).some((p) => p >= PERIODS[0] && p <= PERIODS[PERIODS.length - 1])
+
+// Thứ / tiết dạng chữ, kể cả lớp chưa có lịch ("Thứ _", tiết rỗng)
+export const classTimeText = (schedule) => (isOnGrid(schedule)
+    ? `${schedule.dayOfWeek}, tiết ${parsePeriods(schedule.periods).join(',')}`
+    : missingTime(schedule))
+
+function missingTime(schedule) {
+    const hasDay = DAYS.includes(schedule.dayOfWeek)
+    const hasPeriods = parsePeriods(schedule.periods).length > 0
+    if (hasDay && !hasPeriods) return `${schedule.dayOfWeek}, chưa có tiết`
+    if (!hasDay && hasPeriods) return `Tiết ${parsePeriods(schedule.periods).join(',')}, chưa có thứ`
+    if (hasDay) return `${schedule.dayOfWeek}, tiết ngoài khung 1–10`
+    return 'Chưa có thứ và tiết'
+}
 
 const ROW_HEIGHT = 70 // khớp với .calendar-table tbody td
 const LANE_MIN_WIDTH = 120
@@ -64,6 +84,49 @@ const TimetableGrid = ({ schedules, renderEvent }) => {
         )
     }
 
+    const unscheduled = schedules.filter((s) => !isOnGrid(s))
+
+    const unscheduledNotice = unscheduled.length > 0 && (
+        <section className="unscheduled-classes" aria-label="Lớp chưa có lịch học">
+            <div className="unscheduled-head">
+                <InfoCircleOutlined aria-hidden="true" />
+                <span>
+                    <strong>{unscheduled.length} lớp chưa có thứ hoặc tiết học</strong> nên không hiện trên lưới.
+                    Lịch cụ thể của các lớp này do khoa hoặc giảng viên thông báo sau.
+                </span>
+            </div>
+            <ul className="unscheduled-list">
+                {unscheduled.map((schedule, i) => {
+                    const { className = '', onClick, badge } = renderEvent(schedule)
+                    const details = [
+                        schedule.classNumber && `Lớp ${schedule.classNumber}`,
+                        schedule.instructor,
+                        missingTime(schedule)
+                    ].filter(Boolean).join(' · ')
+                    const content = (
+                        <>
+                            <span className={`course-swatch ${className.split(' ').filter((c) => c.startsWith('color-')).join(' ')}`} aria-hidden="true" />
+                            <span className="unscheduled-text">
+                                <span className="unscheduled-name">{schedule.courseName}</span>
+                                <span className="unscheduled-details">{details}</span>
+                            </span>
+                            {badge && <span className="unscheduled-badge">{badge}</span>}
+                        </>
+                    )
+                    return (
+                        <li key={schedule.uniqueKey || schedule.id || i} className={`unscheduled-item ${className}`}>
+                            {onClick ? (
+                                <button type="button" className="unscheduled-body" onClick={onClick}>{content}</button>
+                            ) : (
+                                <div className="unscheduled-body">{content}</div>
+                            )}
+                        </li>
+                    )
+                })}
+            </ul>
+        </section>
+    )
+
     if (schedules.length === 0) {
         return (
             <div className="empty-state">
@@ -75,6 +138,7 @@ const TimetableGrid = ({ schedules, renderEvent }) => {
     }
 
     return (
+        <>
         <div className="weekly-calendar">
             <table className="calendar-table">
                 <thead>
@@ -134,6 +198,8 @@ const TimetableGrid = ({ schedules, renderEvent }) => {
                 </tbody>
             </table>
         </div>
+        {unscheduledNotice}
+        </>
     )
 }
 
