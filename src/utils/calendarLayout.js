@@ -1,7 +1,7 @@
 import { parsePeriods } from './courseUtils'
 
 // Tách danh sách tiết thành các khoảng liên tiếp, vd. [1,2,3,6,7] -> [{1,3}, {6,7}]
-const toRanges = (periodList) => {
+export const toRanges = (periodList) => {
     const sorted = [...new Set(periodList)].sort((a, b) => a - b)
     if (sorted.length === 0) return []
 

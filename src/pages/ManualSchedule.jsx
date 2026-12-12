@@ -3,19 +3,17 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { Card, Tabs, Button, Space, message, List, Tag, Spin, Alert } from 'antd'
 import { SaveOutlined, DeleteOutlined, CheckCircleOutlined, WarningOutlined } from '@ant-design/icons'
 import { studentAPI } from '../services/api'
-import { useAuth } from '../contexts/AuthContext'
 import WeeklyCalendar from '../components/Schedule/WeeklyCalendar'
 import { classTimeText, isOnGrid } from '../components/Schedule/TimetableGrid'
 import CourseSelector from '../components/Course/CourseSelector'
 import CourseSearch from '../components/Course/CourseSearch'
 import SaveScheduleModal from '../components/Schedule/SaveScheduleModal'
 import { formatCourseName, findConflict } from '../utils/courseUtils'
-import { getErrorMessage } from '../services/httpClient'
+import { useSaveSchedule } from '../hooks/useSaveSchedule'
 
 const ManualSchedule = () => {
     const location = useLocation()
     const navigate = useNavigate()
-    const { user } = useAuth()
     const selectedCoursesFromPrev = location.state?.selectedCourses || []
 
     // Reschedule mode data
@@ -32,12 +30,8 @@ const ManualSchedule = () => {
     const [viewMode, setViewMode] = useState('selecting') // 'selecting' or 'final'
 
     // Save schedule modal
-    const [saveModalVisible, setSaveModalVisible] = useState(false)
-    const [saving, setSaving] = useState(false)
-    const [academicYears, setAcademicYears] = useState([])
-    const [semesters, setSemesters] = useState([])
-    const [selectedAcademicYear, setSelectedAcademicYear] = useState(null)
-    const [selectedSemester, setSelectedSemester] = useState(null)
+    // Lưu lịch (chọn năm học / học kỳ, có thể thêm luôn vào Google Calendar), xong chuyển sang Lịch của tôi
+    const saveSchedule = useSaveSchedule({ onSaved: () => setTimeout(() => navigate('/my-schedules'), 1000) })
 
     // Helper to normalize subtopic for comparison (null, undefined, 'null', '' all become null)
     const normalizeSubtopic = (val) => {
@@ -251,101 +245,13 @@ const ManualSchedule = () => {
         return findConflict(newSchedule, existingSchedules) !== null
     }
 
-    const handleSaveSchedule = async () => {
+    const handleSaveSchedule = () => {
         if (confirmedSchedules.length === 0) {
             message.warning('Chưa chọn lớp nào')
             return
         }
-
-        // Load academic years for modal
-        try {
-            const response = await studentAPI.getAcademicYears()
-            setAcademicYears(response.data)
-            setSaveModalVisible(true)
-        } catch (error) {
-            message.error('Không thể tải danh sách năm học')
-        }
-    }
-
-    const handleAcademicYearChange = async (value) => {
-        setSelectedAcademicYear(value)
-        setSelectedSemester(null)
-        setSemesters([])
-
-        if (!value) return
-
-        try {
-            const response = await studentAPI.getSemesters(value)
-            setSemesters(response.data)
-        } catch (error) {
-            message.error('Không thể tải danh sách học kỳ')
-        }
-    }
-
-    const handleConfirmSave = async () => {
-        if (!selectedSemester) {
-            message.warning('Vui lòng chọn học kỳ')
-            return
-        }
-
-        if (!user || !user.id) {
-            message.error('Không tìm thấy thông tin người dùng. Vui lòng đăng nhập lại.')
-            return
-        }
-
-        setSaving(true)
-        try {
-            // Convert Schedule entities to ScheduleDTO format
-            const scheduleDTOs = confirmedSchedules.map(schedule => ({
-                courseName: schedule.courseName,
-                classNumber: schedule.classNumber,
-                language: schedule.language,
-                major: schedule.major,
-                classGroup: schedule.classGroup,
-                subtopic: schedule.subtopic,
-                instructor: schedule.instructor,
-                dayOfWeek: schedule.dayOfWeek,
-                periods: schedule.periods,
-                location: schedule.location,
-                roomNumber: schedule.roomNumber,
-                weeks: schedule.weeks,
-                capacity: schedule.capacity
-            }))
-
-            const saveRequest = {
-                userId: user.id,
-                semesterId: selectedSemester,
-                schedules: scheduleDTOs,
-                parsedPrompt: null // Manual schedule, no prompt
-            }
-
-            await studentAPI.saveSchedule(saveRequest)
-
-            message.success({
-                content: 'Đã lưu lịch học thành công!',
-                duration: 3
-            })
-
-            setSaveModalVisible(false)
-            setSelectedAcademicYear(null)
-            setSelectedSemester(null)
-
-            // Navigate to my schedules page after 1 second
-            setTimeout(() => {
-                navigate('/my-schedules')
-            }, 1000)
-        } catch (error) {
-            message.error('Không thể lưu lịch học: ' + getErrorMessage(error))
-        } finally {
-            setSaving(false)
-        }
-    }
-
-    const handleCancelSave = () => {
-        setSaveModalVisible(false)
-        setSelectedAcademicYear(null)
-        setSelectedSemester(null)
-        setSemesters([])
+        // Lịch thủ công: không có prompt / parsedPrompt
+        saveSchedule.open({ scheduleData: confirmedSchedules, parsedPrompt: null })
     }
 
     const tabItems = [
@@ -619,19 +525,7 @@ const ManualSchedule = () => {
             )}
 
             {/* Save Schedule Modal */}
-            <SaveScheduleModal
-                visible={saveModalVisible}
-                onCancel={handleCancelSave}
-                onConfirm={handleConfirmSave}
-                loading={saving}
-                confirmedSchedules={confirmedSchedules}
-                academicYears={academicYears}
-                semesters={semesters}
-                selectedAcademicYear={selectedAcademicYear}
-                selectedSemester={selectedSemester}
-                onAcademicYearChange={handleAcademicYearChange}
-                onSemesterChange={setSelectedSemester}
-            />
+            <SaveScheduleModal {...saveSchedule.modalProps} />
         </div>
     )
 }

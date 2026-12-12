@@ -46,6 +46,15 @@ Web application cho sinh viên xếp lịch học thông minh.
    - Kiểm duyệt nội dung (Guardrail) trước khi gửi
    - Thống kê, tóm tắt, insight
 
+9. **Thêm lịch học vào Google Calendar**
+   - Nút "Thêm vào Google Calendar" ở Lịch của tôi, và "Lưu & thêm vào Google Calendar" trong popup Lưu lịch
+   - Sinh viên chọn ngày bắt đầu học kỳ + số tuần (lịch đã lưu chỉ có thứ + tiết); cột "Tuần học" của lớp, nếu có dạng `1-8,10-15`, được dùng thay số tuần
+   - Giờ tiết theo khung của Scheduling Service (`vocab.py`): tiết 1 7:30, tiết 6 13:00, mỗi tiết 50 phút
+   - Trình duyệt gọi thẳng Google Calendar API (không qua gateway) với scope `calendar.app.created`: tạo một lịch riêng "VKU · <học kỳ> · <năm học>" rồi thêm các buổi lặp hàng tuần. Token chỉ giữ trong bộ nhớ
+   - Lần thêm lại cùng một bộ lịch có thể thay thế (xoá) lịch Google cũ (id lưu trong localStorage `gcal:<userId>:<scheduleId>`)
+   - Dự phòng: tải file `.ics` rồi nhập vào Google Calendar
+   - Code: `src/utils/googleCalendar.js`, `src/services/googleCalendarService.js`, `src/components/Schedule/GoogleCalendarModal.jsx`
+
 ## Cài đặt
 
 ### 1. Install dependencies
@@ -227,6 +236,15 @@ Trong cả hệ thống, `docker-compose.yml` ở thư mục gốc build image n
 1. Kiểm tra `VITE_GOOGLE_CLIENT_ID` trong `.env`
 2. Kiểm tra redirect URI trong Google Cloud Console
 3. Đảm bảo domain được authorize
+
+### "Thêm vào Google Calendar" báo lỗi quyền / API chưa bật
+
+Dùng cùng OAuth client với đăng nhập (`VITE_GOOGLE_CLIENT_ID`). Trong Google Cloud Console của project đó:
+
+1. APIs & Services → Library → bật **Google Calendar API**
+2. OAuth consent screen → Data access / Scopes → thêm `https://www.googleapis.com/auth/calendar.app.created`
+3. App còn ở chế độ Testing: thêm tài khoản sinh viên vào **Test users** (hoặc publish app)
+4. Authorized JavaScript origins phải có origin của FE (giống đăng nhập Google)
 
 ### API không kết nối được
 
