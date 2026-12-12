@@ -3,6 +3,7 @@ import { message } from 'antd'
 import { studentAPI } from '../services/api'
 import { getErrorMessage } from '../services/httpClient'
 import { useAuth } from '../contexts/AuthContext'
+import { calendarNameFor } from '../utils/googleCalendar'
 
 // Dòng lịch hiển thị -> ScheduleDTO của User Service
 export const toScheduleDTOs = (rows) => rows.map((schedule) => ({
@@ -22,9 +23,10 @@ export const toScheduleDTOs = (rows) => rows.map((schedule) => ({
 }))
 
 /**
- * Lưu một phương án xếp lịch tự động vào "Lịch của tôi" (chọn năm học / học kỳ trong SaveScheduleModal).
+ * Lưu một bộ lịch vào "Lịch của tôi" (chọn năm học / học kỳ trong SaveScheduleModal).
  * open({scheduleData, prompt, parsedPrompt}) mở modal; truyền modalProps cho <SaveScheduleModal />.
- * onSaved() chạy sau khi lưu thành công.
+ * parsedPrompt: null = lịch xếp thủ công (không có yêu cầu).
+ * onSaved() chạy sau khi lưu thành công; với "Lưu & thêm vào Google Calendar" thì chạy khi đóng modal Calendar.
  */
 export const useSaveSchedule = ({ onSaved } = {}) => {
     const { user } = useAuth()
@@ -35,6 +37,7 @@ export const useSaveSchedule = ({ onSaved } = {}) => {
     const [semesters, setSemesters] = useState([])
     const [selectedAcademicYear, setSelectedAcademicYear] = useState(null)
     const [selectedSemester, setSelectedSemester] = useState(null)
+    const [calendar, setCalendar] = useState(null) // {classes, calendarName}: modal Google Calendar sau khi lưu
 
     const reset = () => {
         setVisible(false)
@@ -66,7 +69,7 @@ export const useSaveSchedule = ({ onSaved } = {}) => {
         }
     }
 
-    const handleSave = async () => {
+    const handleSave = async (withCalendar = false) => {
         if (!selectedSemester) {
             message.warning('Vui lòng chọn học kỳ')
             return
@@ -84,9 +87,17 @@ export const useSaveSchedule = ({ onSaved } = {}) => {
                 semesterId: selectedSemester,
                 schedules: toScheduleDTOs(pending.scheduleData || []),
                 prompt: pending.prompt, // prompt gốc
-                parsedPrompt: pending.parsedPrompt || {} // parsed_prompt (JSON v2) để xếp lại sau này
+                // parsed_prompt (JSON v2) để xếp lại sau này; null với lịch thủ công
+                parsedPrompt: pending.parsedPrompt === null ? null : (pending.parsedPrompt || {})
             })
             message.success({ content: 'Đã lưu lịch học thành công!', duration: 3 })
+            if (withCalendar) {
+                const semesterName = semesters.find((s) => s.id === selectedSemester)?.semesterName
+                const yearName = academicYears.find((y) => y.id === selectedAcademicYear)?.yearName
+                setCalendar({ classes: pending.scheduleData || [], calendarName: calendarNameFor(semesterName, yearName) })
+                reset()
+                return
+            }
             reset()
             onSaved?.()
         } catch (error) {
@@ -103,6 +114,15 @@ export const useSaveSchedule = ({ onSaved } = {}) => {
             visible,
             onCancel: reset,
             onConfirm: handleSave,
+            calendar: {
+                visible: !!calendar,
+                classes: calendar?.classes || [],
+                calendarName: calendar?.calendarName,
+                onClose: () => {
+                    setCalendar(null)
+                    onSaved?.()
+                }
+            },
             loading: saving,
             confirmedSchedules: pending?.scheduleData || [],
             academicYears,

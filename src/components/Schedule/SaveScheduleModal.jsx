@@ -1,4 +1,6 @@
-import { Modal, Space, Select } from 'antd'
+import { Button, Modal, Space, Select } from 'antd'
+import { GoogleOutlined } from '@ant-design/icons'
+import GoogleCalendarModal from './GoogleCalendarModal'
 import { formatCourseName } from '../../utils/courseUtils'
 import { classTimeText } from './TimetableGrid'
 
@@ -13,18 +15,25 @@ const SaveScheduleModal = ({
     selectedAcademicYear,
     selectedSemester,
     onAcademicYearChange,
-    onSemesterChange
+    onSemesterChange,
+    calendar // {visible, onClose, classes, calendarName}: modal Google Calendar mở sau "Lưu & thêm vào Google Calendar"
 }) => {
     return (
+        <>
         <Modal
             title="Lưu lịch học"
             open={visible}
-            onOk={onConfirm}
             onCancel={onCancel}
-            confirmLoading={loading}
-            okText="Lưu lịch"
-            cancelText="Hủy"
             width={500}
+            footer={[
+                <Button key="cancel" onClick={onCancel} disabled={loading}>Hủy</Button>,
+                <Button key="calendar" icon={<GoogleOutlined />} onClick={() => onConfirm(true)} loading={loading}>
+                    Lưu & thêm vào Google Calendar
+                </Button>,
+                <Button key="save" type="primary" onClick={() => onConfirm(false)} loading={loading}>
+                    Lưu lịch
+                </Button>
+            ]}
         >
             <Space direction="vertical" style={{ width: '100%' }} size="middle">
                 <div>
@@ -96,6 +105,16 @@ const SaveScheduleModal = ({
                 )}
             </Space>
         </Modal>
+
+        {calendar && (
+            <GoogleCalendarModal
+                visible={calendar.visible}
+                onClose={calendar.onClose}
+                classes={calendar.classes}
+                calendarName={calendar.calendarName}
+            />
+        )}
+        </>
     )
 }
 

@@ -1,5 +1,5 @@
 import { Button, Dropdown, Space } from 'antd'
-import { CheckOutlined, CloseOutlined, DeleteOutlined, EyeOutlined, MoreOutlined, MessageOutlined } from '@ant-design/icons'
+import { CheckOutlined, CloseOutlined, DeleteOutlined, EyeOutlined, GoogleOutlined, MoreOutlined, MessageOutlined } from '@ant-design/icons'
 import dayjs from 'dayjs'
 import { parsedPromptObject } from '../../utils/scheduleStats'
 import { describeSource, LEVEL_META } from '../../utils/schedulingJobs'
@@ -30,7 +30,7 @@ const ParsedPromptChips = ({ parsedPrompt }) => {
 }
 
 // Tiêu đề + hành động + yêu cầu đã dùng của lịch đang chọn
-const ScheduleSummary = ({ saved, onEdit, onDelete }) => {
+const ScheduleSummary = ({ saved, onEdit, onDelete, onAddToCalendar }) => {
     return (
         <div className="ms-summary">
             <div className="ms-summary-head">
@@ -44,7 +44,10 @@ const ScheduleSummary = ({ saved, onEdit, onDelete }) => {
                         <span>Tạo lúc {dayjs(saved.createdAt).format('HH:mm DD/MM/YYYY')}</span>
                     </Space>
                 </div>
-                <Space>
+                <Space wrap>
+                    <Button icon={<GoogleOutlined />} onClick={onAddToCalendar}>
+                        Thêm vào Google Calendar
+                    </Button>
                     <Button type="primary" icon={<EyeOutlined />} onClick={onEdit}>
                         Sửa lỗi đăng ký
                     </Button>

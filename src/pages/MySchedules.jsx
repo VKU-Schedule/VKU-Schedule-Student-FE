@@ -9,10 +9,12 @@ import { useAuth } from '../contexts/AuthContext'
 import MyScheduleCalendar from '../components/Schedule/MyScheduleCalendar'
 import OptimizationModal from '../components/Schedule/OptimizationModal'
 import EditScheduleModal from '../components/Schedule/EditScheduleModal'
+import GoogleCalendarModal from '../components/Schedule/GoogleCalendarModal'
 import SavedScheduleList from '../components/MySchedules/SavedScheduleList'
 import ScheduleSummary from '../components/MySchedules/ScheduleSummary'
 import ClassListTable from '../components/MySchedules/ClassListTable'
 import { parsedPromptObject } from '../utils/scheduleStats'
+import { calendarNameFor } from '../utils/googleCalendar'
 import './MySchedules.css'
 import { getErrorMessage } from '../services/httpClient'
 
@@ -37,6 +39,7 @@ const MySchedules = () => {
     const [optimizedParsedPrompt, setOptimizedParsedPrompt] = useState(null) // parsed_prompt của lần xếp lại
     const [useReviews, setUseReviews] = useState(true) // lọc giảng viên theo đánh giá (Review Service)
     const [jobProgress, setJobProgress] = useState(null) // trạng thái job xếp lại đang chờ
+    const [calendarVisible, setCalendarVisible] = useState(false) // modal thêm vào Google Calendar
     const { runJob } = useSchedulingJobs()
     // Huỷ việc chờ job khi đóng modal / rời trang (job vẫn chạy, xong sẽ có thông báo)
     const jobAbortRef = useRef(null)
@@ -503,6 +506,7 @@ const MySchedules = () => {
                                         saved={selectedSchedule}
                                         onEdit={handleOpenEditModal}
                                         onDelete={() => handleDeleteSchedule(selectedSchedule.id)}
+                                        onAddToCalendar={() => setCalendarVisible(true)}
                                     />
 
                                     <div className="ms-section-title"><CalendarOutlined /> Thời khoá biểu</div>
@@ -545,6 +549,15 @@ const MySchedules = () => {
                 onUseReviewsChange={setUseReviews}
                 failedClasses={failedClasses}
                 selectedSchedule={selectedSchedule}
+            />
+
+            {/* Thêm bộ lịch đang chọn vào Google Calendar */}
+            <GoogleCalendarModal
+                visible={calendarVisible && !!selectedSchedule}
+                onClose={() => setCalendarVisible(false)}
+                classes={selectedClasses}
+                calendarName={calendarNameFor(selectedSchedule?.semesterName, selectedSchedule?.academicYear)}
+                scheduleId={selectedSchedule?.id}
             />
 
             {/* Edit Schedule Modal */}
