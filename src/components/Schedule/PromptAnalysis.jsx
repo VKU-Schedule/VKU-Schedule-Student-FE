@@ -4,6 +4,7 @@ import { CheckCircleFilled, CloseCircleFilled, QuestionCircleOutlined } from '@a
 import ConstraintGuide from './ConstraintGuide'
 import { LLM_UNSUPPORTED_REASON } from '../../constants/constraintCatalog'
 import { describeConstraint, describeSource, LEVEL_META } from '../../utils/schedulingJobs'
+import { friendlyWarnings } from '../../utils/friendlyWarnings'
 import './PromptAnalysis.css'
 
 const reasonText = (reason) => (reason === LLM_UNSUPPORTED_REASON ? 'Hệ thống chưa hỗ trợ loại yêu cầu này' : reason)
@@ -31,6 +32,7 @@ const PromptAnalysis = ({ analysis, violations }) => {
     )
     if (!analysis) return null
     const { constraints = [], unsupported = [], warnings = [], infeasible = [] } = analysis
+    const notes = friendlyWarnings({ warnings, constraints, unsupported })
     const reasons = infeasible.map((i) => i.reason).filter(Boolean)
 
     return (
@@ -100,12 +102,12 @@ const PromptAnalysis = ({ analysis, violations }) => {
                 </Col>
             </Row>
 
-            {warnings.length > 0 && (
+            {notes.length > 0 && (
                 <Alert
                     type="info"
                     showIcon
                     message="Lưu ý"
-                    description={<ul className="pa-list">{warnings.map((w, i) => <li key={i}>{w}</li>)}</ul>}
+                    description={<ul className="pa-list">{notes.map((note) => <li key={note}>{note}</li>)}</ul>}
                 />
             )}
 
