@@ -21,15 +21,12 @@ import {
 import SummaryCard from '../components/review/SummaryCard'
 import ReviewCard from '../components/review/ReviewCard'
 import ReviewForm from '../components/review/ReviewForm'
-import InsightPanel from '../components/review/InsightPanel'
-import SentimentStatsPanel from '../components/review/SentimentStatsPanel'
 import {
     getReviews,
     getSummary,
     getAllSubjects,
     getLecturesBySubject,
     getAllLectures,
-    getStats,
 } from '../services/reviewService'
 
 const { Title, Text } = Typography
@@ -58,11 +55,6 @@ const ReviewPage = () => {
     const [summary, setSummary] = useState(null)
     const [totalReviews, setTotalReviews] = useState(0)
     const [loadingSummary, setLoadingSummary] = useState(false)
-
-    // ─── Stats ────────────────────────────────────────────────────────────────────
-    const [stats, setStats] = useState(null)
-    const [loadingStats, setLoadingStats] = useState(false)
-    const [statsError, setStatsError] = useState(null)
 
     // Tăng sau khi đăng đánh giá để tải lại danh sách môn / giảng viên ở thanh lọc
     const [optionsVersion, setOptionsVersion] = useState(0)
@@ -142,33 +134,12 @@ const ReviewPage = () => {
         }
     }, [])
 
-    // ─── Load stats ───────────────────────────────────────────────────────────────
-    const loadStats = useCallback(async (sub, lec) => {
-        setLoadingStats(true)
-        setStatsError(null)
-        try {
-            const res = await getStats(sub, lec)
-            setStats(res.data)
-        } catch (err) {
-            setStatsError(
-                err.response?.status === 503
-                    ? 'Dịch vụ thống kê hiện không khả dụng. Vui lòng thử lại sau.'
-                    : 'Không thể tải dữ liệu thống kê. Vui lòng thử lại.'
-            )
-        } finally {
-            setLoadingStats(false)
-        }
-    }, [])
-
-    // ─── Fetch all data when both filters are set (or stats when only subject) ────
+    // ─── Tải dữ liệu khi bộ lọc đổi ───────────────────────────────────────────────
     useEffect(() => {
-        // Stats luôn load khi filter thay đổi (kể cả khi chưa chọn gì = tổng quan)
-        loadStats(subject, lecture)
-
         // Danh sách: khi đã chọn ít nhất môn hoặc giảng viên; tóm tắt AI: chỉ khi chọn cả hai
         if (subject || lecture) loadReviews(subject, lecture, 1)
         if (subject && lecture) loadSummary(subject, lecture)
-    }, [subject, lecture, loadStats, loadReviews, loadSummary])
+    }, [subject, lecture, loadReviews, loadSummary])
 
     const handlePageChange = (page) => {
         loadReviews(subject, lecture, page)
@@ -176,13 +147,12 @@ const ReviewPage = () => {
 
     const handleReviewSuccess = () => {
         setOptionsVersion((v) => v + 1)
-        loadStats(subject, lecture)
         if (subject || lecture) loadReviews(subject, lecture, 1)
         if (subject && lecture) loadSummary(subject, lecture)
     }
 
     const handleRefresh = () => {
-        loadStats(subject, lecture)
+        setOptionsVersion((v) => v + 1)
         if (subject || lecture) loadReviews(subject, lecture, pagination.page)
         if (subject && lecture) loadSummary(subject, lecture)
     }
@@ -279,25 +249,11 @@ const ReviewPage = () => {
                         </div>
                     </Space>
 
-                    <Button icon={<ReloadOutlined />} onClick={handleRefresh} loading={loadingStats || loadingReviews}>
+                    <Button icon={<ReloadOutlined />} onClick={handleRefresh} loading={loadingReviews}>
                         Làm mới
                     </Button>
                 </Space>
             </Card>
-
-            {/* Stats + Insight — luôn hiển thị (tổng quan hoặc theo filter) */}
-            <Row gutter={[24, 24]} style={{ marginBottom: 24 }}>
-                <Col xs={24} lg={10}>
-                    <SentimentStatsPanel
-                        stats={stats}
-                        loading={loadingStats}
-                        error={statsError}
-                    />
-                </Col>
-                <Col xs={24} lg={14}>
-                    <InsightPanel subject={subject} lecture={lecture} />
-                </Col>
-            </Row>
 
             {/* Tóm tắt AI — khi đã chọn cả môn lẫn giảng viên */}
             {courseSelected && (
