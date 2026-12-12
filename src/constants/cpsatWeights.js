@@ -91,6 +91,13 @@ export const toWeightOverrides = (groupValues) => {
     return Object.keys(overrides).length ? overrides : undefined
 }
 
+// {khoá CP-SAT: giá trị} (job.weights) -> {nhóm: giá trị} cho thanh trượt; ngược với toWeightOverrides.
+// Mỗi nhóm lấy giá trị của khoá đầu tiên có trong weights, không có thì giá trị mặc định của nhóm.
+export const fromWeightOverrides = (weights) => Object.fromEntries(WEIGHT_GROUPS.map((group) => {
+    const key = weights && typeof weights === 'object' ? group.keys.find((k) => weights[k] != null) : undefined
+    return [group.key, key ? weights[key] : group.default]
+}))
+
 // {khoá CP-SAT: giá trị} (từ job) -> [{label, value, default}] theo nhóm, để hiển thị
 export const describeWeightOverrides = (weights) => {
     if (!weights || typeof weights !== 'object') return []

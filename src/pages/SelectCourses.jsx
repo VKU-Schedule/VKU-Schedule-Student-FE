@@ -5,6 +5,7 @@ import { DeleteOutlined, ScheduleOutlined, EditOutlined, CheckCircleOutlined } f
 import CourseSelector from '../components/Course/CourseSelector'
 import CourseSearch from '../components/Course/CourseSearch'
 import AutoScheduleModal from '../components/Schedule/AutoScheduleModal'
+import { appendTemplate } from '../constants/promptTemplates'
 import SaveScheduleModal from '../components/Schedule/SaveScheduleModal'
 import { formatCourseName } from '../utils/courseUtils'
 import { infeasibleReasons, mapScheduleOptions, scheduleAnalysis, schedulingErrorMessage, toSchedulingCourses } from '../utils/scheduleMapper'
@@ -94,18 +95,8 @@ const SelectCourses = () => {
         setAutoScheduleModalVisible(true)
     }
 
-    // Quick templates for prompt
-    const promptTemplates = [
-        { label: 'Học buổi sáng', text: 'tôi thích học buổi sáng' },
-        { label: 'Học buổi chiều', text: 'tôi thích học buổi chiều' },
-        { label: 'Không học cuối tuần', text: 'không học thứ bảy và chủ nhật' },
-        { label: 'Tập trung trong tuần', text: 'tôi muốn học tập trung từ thứ hai đến thứ sáu' },
-        { label: 'Không khoảng trống', text: 'tránh khoảng trống giữa các tiết học' }
-    ]
-
     const insertTemplate = (template) => {
-        const newPrompt = prompt ? `${prompt}, ${template}` : template
-        setPrompt(newPrompt)
+        setPrompt(appendTemplate(prompt, template))
     }
 
     const handleWeightChange = (key, value) => {
@@ -364,7 +355,6 @@ const SelectCourses = () => {
                 selectedCourses={selectedCourses}
                 prompt={prompt}
                 onPromptChange={setPrompt}
-                promptTemplates={promptTemplates}
                 onInsertTemplate={insertTemplate}
                 useReviews={useReviews}
                 onUseReviewsChange={setUseReviews}
