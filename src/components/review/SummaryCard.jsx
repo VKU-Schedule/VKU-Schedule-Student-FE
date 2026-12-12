@@ -1,10 +1,10 @@
 import { Card, Typography, Space, Tag } from 'antd'
-import { RobotOutlined, CommentOutlined } from '@ant-design/icons'
+import { FileTextOutlined, CommentOutlined } from '@ant-design/icons'
 
 const { Title, Paragraph, Text } = Typography
 
 /**
- * Card hiển thị tóm tắt AI của môn học
+ * Card hiển thị tóm tắt các đánh giá của môn học
  *
  * Props:
  *   summary      - Nội dung tóm tắt (string)
@@ -29,9 +29,9 @@ const SummaryCard = ({ summary, totalReviews, subject, lecture }) => {
             <Space direction="vertical" size={12} style={{ width: '100%' }}>
                 {/* Header */}
                 <Space align="center" size={8}>
-                    <RobotOutlined style={{ fontSize: 20, color: '#1890ff' }} />
+                    <FileTextOutlined aria-hidden="true" style={{ fontSize: 20, color: '#1890ff' }} />
                     <Title level={5} style={{ margin: 0, color: '#1890ff' }}>
-                        Tóm tắt AI
+                        Tóm tắt đánh giá
                     </Title>
                     {totalReviews > 0 && (
                         <Tag

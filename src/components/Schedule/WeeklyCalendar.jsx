@@ -31,7 +31,7 @@ const WeeklyCalendar = ({
                 conflict ? 'conflict' : ''
             ].filter(Boolean).join(' '),
             onClick: canClick ? () => onSelectSchedule(schedule) : undefined,
-            badge: conflict ? '⚠ Trùng lịch' : null
+            badge: conflict ? 'Trùng lịch' : null
         }
     }
 

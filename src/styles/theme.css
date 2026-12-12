@@ -72,14 +72,118 @@ body {
 }
 
 /* Override Ant Design primary color */
-.ant-btn-primary {
-    background-color: var(--vku-red) !important;
-    border-color: var(--vku-red) !important;
+.ant-btn-primary:not(.ant-btn-dangerous):not(:disabled) {
+    background-color: var(--vku-red);
+    border-color: var(--vku-red);
 }
 
-.ant-btn-primary:hover {
+.ant-btn-primary:not(.ant-btn-dangerous):not(:disabled):hover {
     background-color: var(--vku-red-600) !important;
     border-color: var(--vku-red-600) !important;
+}
+
+/* Focus thấy được khi dùng bàn phím */
+:focus-visible {
+    outline: 2px solid var(--vku-navy);
+    outline-offset: 2px;
+}
+
+/* Khung trang (StudentLayout) */
+.ant-layout-header.sl-header {
+    padding: 0 24px;
+}
+
+.sl-header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.sl-header-title {
+    margin: 0;
+    color: #FFFFFF;
+    font-weight: 700;
+    font-size: 20px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ant-btn.sl-menu-btn {
+    width: 44px;
+    height: 44px;
+    color: #FFFFFF;
+    font-size: 18px;
+}
+
+.ant-btn.sl-menu-btn:hover {
+    color: #FFFFFF !important;
+    background: rgba(255, 255, 255, 0.12) !important;
+}
+
+/* Nút tài khoản trên header */
+.sl-user-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 8px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    font: inherit;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.sl-user-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.sl-user-btn:focus-visible {
+    outline: 2px solid var(--vku-yellow);
+    outline-offset: 2px;
+}
+
+.sl-user-name {
+    color: #FFFFFF;
+    font-weight: 500;
+}
+
+.ant-layout-content.sl-content {
+    margin: 24px 16px;
+    padding: 24px;
+    background: var(--bg-grey);
+    min-height: 280px;
+}
+
+/* Dưới 992px sidebar thành menu trượt, nền mờ phía sau */
+.sl-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(0, 0, 0, 0.45);
+}
+
+@media (max-width: 991px) {
+    .ant-layout-header.sl-header {
+        padding: 0 12px 0 4px;
+    }
+
+    .sl-header-title {
+        font-size: 18px;
+    }
+
+    .ant-layout-content.sl-content {
+        margin: 0;
+        padding: 16px 12px;
+    }
+}
+
+@media (max-width: 575px) {
+    .sl-user-name {
+        display: none;
+    }
 }
 
 /* Calendar Styles */
@@ -102,7 +206,6 @@ body {
 }
 
 .calendar-cell-content:hover {
-    transform: translateY(-2px);
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
 }
 
@@ -200,7 +303,6 @@ body {
 }
 
 .course-chip:hover {
-    transform: translateY(-2px);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
@@ -225,7 +327,6 @@ body {
 }
 
 .btn-auto-schedule:hover {
-    transform: translateY(-2px);
     box-shadow: var(--shadow-lg);
 }
 
@@ -242,7 +343,6 @@ body {
 
 .btn-manual-schedule:hover {
     background: var(--vku-red-50);
-    transform: translateY(-2px);
 }
 
 /* Card Styles */
@@ -332,17 +432,15 @@ body {
     animation: fadeIn 0.3s ease-out;
 }
 
-@keyframes pulse {
-    0%, 100% {
-        transform: scale(1);
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
     }
-    50% {
-        transform: scale(1.05);
-    }
-}
-
-.pulse {
-    animation: pulse 2s ease-in-out infinite;
 }
 
 /* Responsive */

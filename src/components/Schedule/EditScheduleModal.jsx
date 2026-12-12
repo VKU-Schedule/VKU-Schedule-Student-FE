@@ -1,5 +1,5 @@
 import { Modal, Button, Space, Alert, Card, Checkbox, Tag, Collapse, Radio } from 'antd'
-import { WarningOutlined, CheckCircleOutlined, ThunderboltOutlined } from '@ant-design/icons'
+import { WarningOutlined, CheckCircleOutlined, ScheduleOutlined } from '@ant-design/icons'
 import MyScheduleCalendar from './MyScheduleCalendar'
 import WeeklyCalendar from './WeeklyCalendar'
 
@@ -166,7 +166,7 @@ const EditScheduleModal = ({
                     key="auto"
                     type="primary"
                     danger
-                    icon={<ThunderboltOutlined />}
+                    icon={<ScheduleOutlined />}
                     onClick={onAutoReschedule}
                 >
                     Xếp tự động

@@ -17,6 +17,9 @@ const vkuTheme = {
         colorPrimary: '#E31E24',
         colorSuccess: '#FFD100',
         colorInfo: '#2B3990',
+        // antd tự sinh nền info từ navy ra màu xám đục; đặt rõ theo token navy-50 / navy-100
+        colorInfoBg: '#E5E7F3',
+        colorInfoBorder: '#BFC3E1',
         colorWarning: '#FF9800',
         colorError: '#E31E24',
         borderRadius: 8,

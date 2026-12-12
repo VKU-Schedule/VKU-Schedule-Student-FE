@@ -6,7 +6,7 @@ import {
     CalendarOutlined,
     SaveOutlined,
     CommentOutlined,
-    RocketOutlined,
+    ArrowRightOutlined,
     CheckCircleOutlined,
 } from '@ant-design/icons'
 
@@ -90,7 +90,7 @@ const Home = () => {
             bg: '#e6f4ff',
             border: '#1677ff',
             title: 'Đánh giá môn học',
-            desc: 'Sau khi học xong, chia sẻ trải nghiệm của bạn về môn học và giảng viên. Xem thống kê cảm xúc và phân tích AI từ cộng đồng sinh viên.',
+            desc: 'Sau khi học xong, chia sẻ trải nghiệm của bạn về môn học và giảng viên. Xem thống kê cảm xúc và nhận xét tổng hợp từ cộng đồng sinh viên.',
         },
     ]
 
@@ -118,7 +118,7 @@ const Home = () => {
                             letterSpacing: 0.5,
                         }}
                     >
-                        Xin chào, {user.name || user.email} 👋
+                        Xin chào, {user.name || user.email}
                     </Text>
                 )}
                 <Title level={1} style={{ color: 'white', marginBottom: 12, fontWeight: 700, fontSize: 32 }}>
@@ -127,7 +127,7 @@ const Home = () => {
                 <Paragraph
                     style={{ fontSize: 16, color: 'rgba(255,255,255,0.88)', margin: '0 auto', maxWidth: 560 }}
                 >
-                    Hệ thống xếp lịch học thông minh — tối ưu hóa thời gian biểu, tránh xung đột lịch và chia sẻ trải nghiệm học tập cùng cộng đồng sinh viên VKU.
+                    Xếp lịch học cho sinh viên VKU — sắp xếp thời gian biểu, tránh trùng lịch và chia sẻ trải nghiệm học tập cùng cộng đồng sinh viên.
                 </Paragraph>
             </div>
 
@@ -142,15 +142,13 @@ const Home = () => {
                                 background: feature.background,
                                 border: `1px solid ${feature.borderColor}`,
                                 borderRadius: 12,
-                                transition: 'transform 0.2s, box-shadow 0.2s',
+                                transition: 'box-shadow 0.2s',
                             }}
                             bodyStyle={{ padding: '28px 24px', height: '100%' }}
                             onMouseEnter={(e) => {
-                                e.currentTarget.style.transform = 'translateY(-4px)'
                                 e.currentTarget.style.boxShadow = '0 8px 24px rgba(0,0,0,0.12)'
                             }}
                             onMouseLeave={(e) => {
-                                e.currentTarget.style.transform = 'translateY(0)'
                                 e.currentTarget.style.boxShadow = 'none'
                             }}
                         >
@@ -169,7 +167,8 @@ const Home = () => {
                                     size="middle"
                                     onClick={feature.action}
                                     style={{ ...feature.buttonStyle, marginTop: 'auto' }}
-                                    icon={<RocketOutlined />}
+                                    icon={<ArrowRightOutlined />}
+                                    iconPosition="end"
                                 >
                                     {feature.buttonText}
                                 </Button>

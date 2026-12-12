@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Card, Tabs, List, Button, Tag, Space, message } from 'antd'
-import { DeleteOutlined, ThunderboltOutlined, EditOutlined, CheckCircleOutlined } from '@ant-design/icons'
+import { DeleteOutlined, ScheduleOutlined, EditOutlined, CheckCircleOutlined } from '@ant-design/icons'
 import CourseSelector from '../components/Course/CourseSelector'
 import CourseSearch from '../components/Course/CourseSearch'
 import AutoScheduleModal from '../components/Schedule/AutoScheduleModal'
@@ -273,6 +273,7 @@ const SelectCourses = () => {
                                         type="text"
                                         size="small"
                                         icon={<DeleteOutlined />}
+                                        aria-label={`Bỏ môn ${course.courseName}`}
                                         onClick={() => handleRemoveCourse(course.id)}
                                         style={{
                                             marginLeft: 8,
@@ -326,7 +327,7 @@ const SelectCourses = () => {
                             <Button
                                 type="primary"
                                 size="large"
-                                icon={<ThunderboltOutlined />}
+                                icon={<ScheduleOutlined />}
                                 onClick={handleAutoSchedule}
                                 className="btn-auto-schedule"
                             >

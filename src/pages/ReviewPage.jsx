@@ -301,7 +301,7 @@ const ReviewPage = () => {
             {/* Reviews + Form — chỉ hiển thị khi đã chọn cả môn lẫn giảng viên */}
             {courseSelected ? (
                 <>
-                    {/* AI Summary */}
+                    {/* Tóm tắt đánh giá */}
                     {loadingSummary ? (
                         <Skeleton active paragraph={{ rows: 3 }} style={{ marginBottom: 24 }} />
                     ) : (

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Alert, Button, Card, Descriptions, Empty, Result, Segmented, Space, Spin, Tag, Typography } from 'antd'
-import { ArrowLeftOutlined, BulbOutlined, CalendarOutlined, SaveOutlined } from '@ant-design/icons'
+import { ArrowLeftOutlined, FileSearchOutlined, CalendarOutlined, SaveOutlined } from '@ant-design/icons'
 import { schedulingAPI } from '../services/api'
 import { getErrorMessage } from '../services/httpClient'
 import { useSchedulingJobs } from '../contexts/SchedulingJobsContext'
@@ -141,7 +141,7 @@ const SchedulingJobDetail = () => {
                 <>
                     <Card style={{ marginTop: 24 }} className="vku-card">
                         <div className="vku-card-header">
-                            <BulbOutlined style={{ fontSize: 24, color: 'var(--vku-red)' }} />
+                            <FileSearchOutlined aria-hidden="true" style={{ fontSize: 24, color: 'var(--vku-red)' }} />
                             <h2 className="vku-card-title">Phân tích yêu cầu</h2>
                             {selected && (
                                 <span style={{ marginLeft: 'auto', color: '#888', fontSize: 12 }}>

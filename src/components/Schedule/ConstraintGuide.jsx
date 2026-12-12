@@ -1,5 +1,5 @@
 import { Tabs, Tag, Tooltip } from 'antd'
-import { BulbOutlined, CheckCircleFilled, CloseCircleFilled, SafetyCertificateFilled } from '@ant-design/icons'
+import { QuestionCircleOutlined, CheckCircleFilled, CloseCircleFilled, SafetyCertificateFilled } from '@ant-design/icons'
 import {
     ALWAYS_APPLIED,
     LEVEL_KEYWORDS,
@@ -29,7 +29,7 @@ const SupportedTab = ({ onInsert }) => (
         {SUPPORTED_GROUPS.map((group) => (
             <section key={group.key} className="cg-group">
                 <div className="cg-group-title">
-                    <span aria-hidden>{group.icon}</span> {group.title}
+                    <group.icon aria-hidden="true" className="cg-group-icon" /> {group.title}
                 </div>
                 {group.items.map((item) => (
                     <div key={item.label} className="cg-item">
@@ -103,7 +103,7 @@ const TipsTab = ({ onInsert }) => (
 const ConstraintGuide = ({ onInsertExample, maxHeight = 420 }) => (
     <div className="cg-card">
         <div className="cg-header">
-            <BulbOutlined /> Hệ thống hiểu được những yêu cầu nào?
+            <QuestionCircleOutlined aria-hidden="true" /> Hệ thống hiểu được những yêu cầu nào?
         </div>
         <Tabs
             size="small"

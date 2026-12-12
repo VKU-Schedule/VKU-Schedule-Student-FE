@@ -185,7 +185,7 @@ const ManualSchedule = () => {
                     message.error({
                         content: (
                             <div>
-                                <strong>⚠️ Trùng lịch!</strong>
+                                <strong><WarningOutlined /> Trùng lịch!</strong>
                                 <div style={{ marginTop: 8 }}>
                                     Lớp này trùng với: <strong>{formatCourseName(conflictingSchedule.courseName, conflictingSchedule.subtopic)}</strong>
                                 </div>
@@ -433,7 +433,7 @@ const ManualSchedule = () => {
                     description={
                         <Space direction="vertical" size="small">
                             <div>
-                                <strong>✓ {successfulClasses.length} lớp đã đăng ký thành công</strong> (màu đậm - giữ nguyên)
+                                <CheckCircleOutlined style={{ color: '#389e0d' }} /> <strong>{successfulClasses.length} lớp đã đăng ký thành công</strong> (màu đậm - giữ nguyên)
                             </div>
                             <div>
                                 <WarningOutlined style={{ color: '#ff4d4f' }} /> <strong>{failedClasses.length} lớp bị lỗi</strong> - Cần chọn lớp thay thế
@@ -493,6 +493,7 @@ const ManualSchedule = () => {
                                         type="text"
                                         size="small"
                                         icon={<DeleteOutlined />}
+                                        aria-label={`Bỏ môn ${course.courseName}`}
                                         onClick={(e) => {
                                             e.stopPropagation()
                                             handleRemoveCourse(course.id)

@@ -63,6 +63,11 @@
     margin-bottom: 6px;
 }
 
+.cg-group-icon {
+    margin-right: 4px;
+    color: #389e0d;
+}
+
 .cg-item + .cg-item {
     margin-top: 8px;
     padding-top: 8px;

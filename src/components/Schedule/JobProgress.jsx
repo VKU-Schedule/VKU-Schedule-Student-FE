@@ -27,8 +27,8 @@ const JobProgress = ({ job, hint = true, extra }) => {
             />
 
             {hint && (
-                <div style={{ marginTop: 24, color: '#999', fontSize: 13 }}>
-                    💡 Có thể rời trang, kết quả sẽ nằm trong Lịch sử xếp lịch
+                <div style={{ marginTop: 24, color: 'var(--text-medium)', fontSize: 13 }}>
+                    Có thể rời trang, kết quả sẽ nằm trong Lịch sử xếp lịch
                 </div>
             )}
         </div>

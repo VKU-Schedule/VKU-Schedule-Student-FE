@@ -13,7 +13,7 @@ const MyScheduleCalendar = ({
         const failed = isFailed(schedule)
         return {
             className: `color-${getCourseColor(schedule.courseName)} ${failed ? 'failed' : 'confirmed'}`,
-            badge: failed ? '⚠ Lớp lỗi' : null
+            badge: failed ? 'Lớp lỗi' : null
         }
     }
 

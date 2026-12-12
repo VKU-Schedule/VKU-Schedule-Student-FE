@@ -58,7 +58,7 @@ const Login = () => {
                             VKU Schedule
                         </Title>
                         <Text type="secondary">
-                            Hệ thống xếp lịch học thông minh
+                            Hệ thống xếp lịch học cho sinh viên VKU
                         </Text>
                     </div>
 

@@ -3,12 +3,21 @@
 // và docs/specs/json_v2/llm-guide.md (câu mẫu, mức độ, các ý model chép vào `unsupported`).
 // Backend thêm thuộc tính / chỉ số / quan hệ mới thì sửa file này cho khớp.
 
+import {
+    CalendarOutlined,
+    ClockCircleOutlined,
+    EnvironmentOutlined,
+    LayoutOutlined,
+    LinkOutlined,
+    UserOutlined,
+} from '@ant-design/icons'
+
 // prefer / avoid theo 13 thuộc tính, limit theo 6 chỉ số, relation theo 3 loại
 export const SUPPORTED_GROUPS = [
     {
         key: 'day',
         title: 'Thứ & buổi',
-        icon: '📅',
+        icon: CalendarOutlined,
         items: [
             {
                 label: 'Thứ trong tuần',
@@ -25,7 +34,7 @@ export const SUPPORTED_GROUPS = [
     {
         key: 'time',
         title: 'Tiết & giờ',
-        icon: '⏰',
+        icon: ClockCircleOutlined,
         items: [
             {
                 label: 'Tiết học',
@@ -52,7 +61,7 @@ export const SUPPORTED_GROUPS = [
     {
         key: 'people',
         title: 'Giảng viên & lớp',
-        icon: '👨‍🏫',
+        icon: UserOutlined,
         items: [
             {
                 label: 'Giảng viên theo tên',
@@ -79,7 +88,7 @@ export const SUPPORTED_GROUPS = [
     {
         key: 'place',
         title: 'Địa điểm',
-        icon: '🏫',
+        icon: EnvironmentOutlined,
         items: [
             {
                 label: 'Khu học',
@@ -96,7 +105,7 @@ export const SUPPORTED_GROUPS = [
     {
         key: 'shape',
         title: 'Hình dạng lịch',
-        icon: '📐',
+        icon: LayoutOutlined,
         items: [
             {
                 label: 'Số môn mỗi ngày / mỗi buổi',
@@ -128,7 +137,7 @@ export const SUPPORTED_GROUPS = [
     {
         key: 'relation',
         title: 'Quan hệ giữa các môn',
-        icon: '🔗',
+        icon: LinkOutlined,
         items: [
             {
                 label: 'Học cùng ngày / khác ngày',

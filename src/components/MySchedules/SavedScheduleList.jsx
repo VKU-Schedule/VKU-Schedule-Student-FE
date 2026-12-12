@@ -1,11 +1,11 @@
 import { Card, Skeleton, Tag } from 'antd'
-import { ThunderboltOutlined, EditOutlined, ClockCircleOutlined } from '@ant-design/icons'
+import { ScheduleOutlined, EditOutlined, ClockCircleOutlined } from '@ant-design/icons'
 import dayjs from 'dayjs'
 import { isAutoSchedule, parseSavedClasses, summarizeSchedule } from '../../utils/scheduleStats'
 
 export const ScheduleKindTag = ({ saved }) => (
     isAutoSchedule(saved)
-        ? <Tag color="purple" icon={<ThunderboltOutlined />}>Tự động</Tag>
+        ? <Tag color="purple" icon={<ScheduleOutlined />}>Tự động</Tag>
         : <Tag color="gold" icon={<EditOutlined />}>Thủ công</Tag>
 )
 
