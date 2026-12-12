@@ -19,7 +19,7 @@ const Home = () => {
     const features = [
         {
             icon: <BookOutlined style={{ fontSize: 40, color: 'var(--vku-red, #E31E24)' }} />,
-            title: 'Chọn môn học',
+            title: 'Xếp lịch tự động',
             description: 'Tìm kiếm và chọn môn học muốn đăng ký. Hỗ trợ tối ưu lịch tự động theo yêu cầu bằng tiếng Việt.',
             action: () => navigate('/select-courses'),
             buttonText: 'Bắt đầu chọn',

@@ -5,6 +5,7 @@ import { SaveOutlined, DeleteOutlined, CheckCircleOutlined, WarningOutlined } fr
 import { studentAPI } from '../services/api'
 import { useAuth } from '../contexts/AuthContext'
 import WeeklyCalendar from '../components/Schedule/WeeklyCalendar'
+import { classTimeText, isOnGrid } from '../components/Schedule/TimetableGrid'
 import CourseSelector from '../components/Course/CourseSelector'
 import CourseSearch from '../components/Course/CourseSearch'
 import SaveScheduleModal from '../components/Schedule/SaveScheduleModal'
@@ -601,9 +602,8 @@ const ManualSchedule = () => {
                                     description={
                                         <Space direction="vertical" size="small">
                                             <div>
-                                                <Tag>{schedule.dayOfWeek}</Tag>
-                                                <Tag>Tiết {schedule.periods}</Tag>
-                                                <Tag>{schedule.location}.{schedule.roomNumber}</Tag>
+                                                <Tag color={isOnGrid(schedule) ? undefined : 'gold'}>{classTimeText(schedule)}</Tag>
+                                                {schedule.roomNumber && <Tag>{schedule.location}.{schedule.roomNumber}</Tag>}
                                             </div>
                                             <div>Giảng viên: {schedule.instructor}</div>
                                             {schedule.classGroup && (

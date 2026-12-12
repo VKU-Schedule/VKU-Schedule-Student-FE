@@ -1,11 +1,11 @@
 import { parsePeriods } from './courseUtils'
-import { DAYS } from '../components/Schedule/TimetableGrid'
+import { DAYS, isOnGrid } from '../components/Schedule/TimetableGrid'
 
 const courseKey = (s) => `${s.courseName}|${s.subtopic ?? ''}`
 
 // Tóm tắt một lịch: số môn, số buổi, tổng tiết/tuần, các ngày có học (theo thứ tự trong tuần)
 export const summarizeSchedule = (scheduleData = []) => {
-    const days = new Set(scheduleData.map((s) => s.dayOfWeek))
+    const days = new Set(scheduleData.filter(isOnGrid).map((s) => s.dayOfWeek))
     return {
         courseCount: new Set(scheduleData.map(courseKey)).size,
         sessionCount: scheduleData.length,

@@ -40,7 +40,7 @@ const StudentLayoutContent = () => {
         {
             key: '/select-courses',
             icon: <BookOutlined />,
-            label: 'Chọn môn học'
+            label: 'Xếp lịch tự động'
         },
         {
             key: '/manual-schedule',

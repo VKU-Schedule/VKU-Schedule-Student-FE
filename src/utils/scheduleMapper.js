@@ -1,4 +1,5 @@
 import { getErrorMessage } from '../services/httpClient'
+import { isOnGrid } from '../components/Schedule/TimetableGrid'
 
 // Chuyển dữ liệu giữa FE và API xếp lịch v2 (Text Processing Service qua API Gateway).
 // Response: schedules[].classes (snake_case), penalty (càng thấp càng tốt), unsupported, warnings, infeasible.
@@ -69,7 +70,7 @@ export const mapScheduleOptions = (data) => (data?.schedules || []).map((option,
         violations: option.violations || [],
         scheduleData,
         totalClasses: scheduleData.length,
-        daysPerWeek: new Set(scheduleData.map((s) => s.dayOfWeek)).size,
+        daysPerWeek: new Set(scheduleData.filter(isOnGrid).map((s) => s.dayOfWeek)).size,
         subjects: [...new Set(scheduleData.map((s) => s.courseName))]
     }
 })

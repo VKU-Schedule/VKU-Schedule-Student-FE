@@ -1,5 +1,6 @@
 import { Modal, Space, Select } from 'antd'
 import { formatCourseName } from '../../utils/courseUtils'
+import { classTimeText } from './TimetableGrid'
 
 const SaveScheduleModal = ({
     visible,
@@ -87,7 +88,7 @@ const SaveScheduleModal = ({
                                 • {formatCourseName(schedule.courseName, schedule.subtopic)}
                                 {schedule.classNumber && ` (Lớp ${schedule.classNumber})`}
                                 <span style={{ color: '#666', marginLeft: 8 }}>
-                                    - {schedule.dayOfWeek}, Tiết {schedule.periods}
+                                    - {classTimeText(schedule)}
                                 </span>
                             </div>
                         ))}

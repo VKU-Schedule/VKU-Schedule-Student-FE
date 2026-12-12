@@ -2,6 +2,7 @@ import { Modal, Button, Space, Alert, Card, Checkbox, Tag, Collapse, Radio } fro
 import { WarningOutlined, CheckCircleOutlined, ScheduleOutlined } from '@ant-design/icons'
 import MyScheduleCalendar from './MyScheduleCalendar'
 import WeeklyCalendar from './WeeklyCalendar'
+import { classTimeText } from './TimetableGrid'
 
 const { Panel } = Collapse
 
@@ -219,7 +220,7 @@ const EditScheduleModal = ({
                                                 </Tag>
                                                 <span>Lớp {schedule.classNumber}</span>
                                                 <span>-</span>
-                                                <span>{schedule.dayOfWeek}, Tiết {schedule.periods}</span>
+                                                <span>{classTimeText(schedule)}</span>
                                             </Space>
                                         </Checkbox>
                                     ))}
@@ -304,8 +305,7 @@ const EditScheduleModal = ({
                                                                         <Space direction="vertical" size="small">
                                                                             <div>
                                                                                 <Tag color="blue">Lớp {replacement.classNumber}</Tag>
-                                                                                <Tag>{replacement.dayOfWeek}</Tag>
-                                                                                <Tag>Tiết {replacement.periods}</Tag>
+                                                                                <Tag>{classTimeText(replacement)}</Tag>
                                                                                 {isSameClass && (
                                                                                     <Tag color="warning">Lớp đang bị lỗi</Tag>
                                                                                 )}

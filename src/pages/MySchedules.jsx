@@ -456,7 +456,7 @@ const MySchedules = () => {
                     <div className="ms-hero-sub">
                         {schedules.length > 0
                             ? `${schedules.length} lịch đã lưu · chọn một lịch để xem thời khoá biểu và danh sách lớp`
-                            : 'Các lịch bạn lưu từ Chọn môn học hoặc Xếp lịch thủ công sẽ hiện ở đây'}
+                            : 'Các lịch bạn lưu từ Xếp lịch tự động hoặc Xếp lịch thủ công sẽ hiện ở đây'}
                     </div>
                 </div>
                 <Button className="ms-hero-btn" size="large" icon={<PlusOutlined />} onClick={() => navigate('/select-courses')}>
