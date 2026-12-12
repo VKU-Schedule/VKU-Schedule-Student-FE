@@ -7,7 +7,8 @@ import {
   mockCourses,
   mockSchedules,
   mockSearchResults,
-  mockUserSchedules
+  mockUserSchedules,
+  mockReviewTargets
 } from './mockData'
 import { createMockSchedulingAPI } from './mockScheduling'
 
@@ -29,6 +30,11 @@ export const mockAuthAPI = {
 
 // Mock Student APIs
 export const mockStudentAPI = {
+  getReviewTargets: async () => {
+    await delay()
+    return { data: mockReviewTargets }
+  },
+
   getAcademicYears: async () => {
     await delay()
     return { data: mockAcademicYears }

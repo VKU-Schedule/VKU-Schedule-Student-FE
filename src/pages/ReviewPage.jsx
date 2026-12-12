@@ -64,14 +64,17 @@ const ReviewPage = () => {
     const [loadingStats, setLoadingStats] = useState(false)
     const [statsError, setStatsError] = useState(null)
 
-    // ─── Load subjects on mount ───────────────────────────────────────────────────
+    // Tăng sau khi đăng đánh giá để tải lại danh sách môn / giảng viên ở thanh lọc
+    const [optionsVersion, setOptionsVersion] = useState(0)
+
+    // ─── Load subjects ────────────────────────────────────────────────────────────
     useEffect(() => {
         setLoadingSubjects(true)
         getAllSubjects()
             .then((res) => setSubjectOptions(res.data || []))
             .catch(() => setSubjectOptions([]))
             .finally(() => setLoadingSubjects(false))
-    }, [])
+    }, [optionsVersion])
 
     // ─── Load lectures (cascading: theo môn nếu đã chọn, ngược lại tất cả) ────────
     useEffect(() => {
@@ -81,7 +84,7 @@ const ReviewPage = () => {
             .then((res) => setLectureOptions(res.data || []))
             .catch(() => setLectureOptions([]))
             .finally(() => setLoadingLectures(false))
-    }, [subject])
+    }, [subject, optionsVersion])
 
     // ─── Handle subject change ────────────────────────────────────────────────────
     const handleSubjectChange = (value) => {
@@ -104,7 +107,7 @@ const ReviewPage = () => {
 
     // ─── Load reviews ─────────────────────────────────────────────────────────────
     const loadReviews = useCallback(async (sub, lec, page = 1) => {
-        if (!sub || !lec) return
+        if (!sub && !lec) return
         setLoadingReviews(true)
         setReviewsError(null)
         try {
@@ -162,11 +165,9 @@ const ReviewPage = () => {
         // Stats luôn load khi filter thay đổi (kể cả khi chưa chọn gì = tổng quan)
         loadStats(subject, lecture)
 
-        // Reviews + Summary chỉ load khi đã chọn cả môn lẫn giảng viên
-        if (subject && lecture) {
-            loadReviews(subject, lecture, 1)
-            loadSummary(subject, lecture)
-        }
+        // Danh sách: khi đã chọn ít nhất môn hoặc giảng viên; tóm tắt AI: chỉ khi chọn cả hai
+        if (subject || lecture) loadReviews(subject, lecture, 1)
+        if (subject && lecture) loadSummary(subject, lecture)
     }, [subject, lecture, loadStats, loadReviews, loadSummary])
 
     const handlePageChange = (page) => {
@@ -174,19 +175,19 @@ const ReviewPage = () => {
     }
 
     const handleReviewSuccess = () => {
-        loadReviews(subject, lecture, 1)
-        loadSummary(subject, lecture)
+        setOptionsVersion((v) => v + 1)
         loadStats(subject, lecture)
+        if (subject || lecture) loadReviews(subject, lecture, 1)
+        if (subject && lecture) loadSummary(subject, lecture)
     }
 
     const handleRefresh = () => {
         loadStats(subject, lecture)
-        if (subject && lecture) {
-            loadReviews(subject, lecture, pagination.page)
-            loadSummary(subject, lecture)
-        }
+        if (subject || lecture) loadReviews(subject, lecture, pagination.page)
+        if (subject && lecture) loadSummary(subject, lecture)
     }
 
+    const anySelected = !!subject || !!lecture
     const courseSelected = !!subject && !!lecture
 
     return (
@@ -298,111 +299,110 @@ const ReviewPage = () => {
                 </Col>
             </Row>
 
-            {/* Reviews + Form — chỉ hiển thị khi đã chọn cả môn lẫn giảng viên */}
-            {courseSelected ? (
-                <>
-                    {/* Tóm tắt đánh giá */}
-                    {loadingSummary ? (
-                        <Skeleton active paragraph={{ rows: 3 }} style={{ marginBottom: 24 }} />
-                    ) : (
-                        <SummaryCard
-                            summary={summary}
-                            totalReviews={totalReviews}
-                            subject={subject}
-                            lecture={lecture}
-                        />
-                    )}
-
-                    <Row gutter={[24, 24]}>
-                        {/* Review list */}
-                        <Col xs={24} lg={14}>
-                            <Card
-                                style={{ borderRadius: 12 }}
-                                bodyStyle={{ padding: '20px 24px' }}
-                                title={
-                                    <Space>
-                                        <CommentOutlined />
-                                        <span>Danh sách đánh giá</span>
-                                        {pagination.total > 0 && (
-                                            <Text type="secondary" style={{ fontWeight: 400, fontSize: 13 }}>
-                                                ({pagination.total} đánh giá)
-                                            </Text>
-                                        )}
-                                    </Space>
-                                }
-                            >
-                                {reviewsError && (
-                                    <Alert
-                                        message={reviewsError}
-                                        type="error"
-                                        showIcon
-                                        style={{ marginBottom: 16 }}
-                                    />
-                                )}
-
-                                {loadingReviews ? (
-                                    <>
-                                        <Skeleton active paragraph={{ rows: 4 }} style={{ marginBottom: 12 }} />
-                                        <Skeleton active paragraph={{ rows: 4 }} style={{ marginBottom: 12 }} />
-                                        <Skeleton active paragraph={{ rows: 4 }} />
-                                    </>
-                                ) : reviews.length === 0 ? (
-                                    <Empty
-                                        description="Chưa có đánh giá nào cho môn học này"
-                                        image={Empty.PRESENTED_IMAGE_SIMPLE}
-                                    />
-                                ) : (
-                                    <>
-                                        {reviews.map((review) => (
-                                            <ReviewCard key={review.id} review={review} />
-                                        ))}
-
-                                        {pagination.total > PAGE_SIZE && (
-                                            <>
-                                                <Divider style={{ margin: '16px 0' }} />
-                                                <div style={{ textAlign: 'center' }}>
-                                                    <Pagination
-                                                        current={pagination.page}
-                                                        pageSize={pagination.size}
-                                                        total={pagination.total}
-                                                        onChange={handlePageChange}
-                                                        showSizeChanger={false}
-                                                        showTotal={(total) => `Tổng ${total} đánh giá`}
-                                                    />
-                                                </div>
-                                            </>
-                                        )}
-                                    </>
-                                )}
-                            </Card>
-                        </Col>
-
-                        {/* Review form */}
-                        <Col xs={24} lg={10}>
-                            <ReviewForm
-                                subject={subject}
-                                lecture={lecture}
-                                onSuccess={handleReviewSuccess}
-                            />
-                        </Col>
-                    </Row>
-                </>
-            ) : (
-                <Card
-                    style={{ borderRadius: 12, textAlign: 'center' }}
-                    bodyStyle={{ padding: '40px 24px' }}
-                >
-                    <Empty
-                        image={<CommentOutlined style={{ fontSize: 56, color: '#d9d9d9' }} />}
-                        imageStyle={{ height: 72 }}
-                        description={
-                            <Text type="secondary">
-                                Chọn <Text strong>môn học</Text> và <Text strong>giảng viên</Text> ở trên để xem danh sách đánh giá và viết đánh giá
-                            </Text>
-                        }
+            {/* Tóm tắt AI — khi đã chọn cả môn lẫn giảng viên */}
+            {courseSelected && (
+                loadingSummary ? (
+                    <Skeleton active paragraph={{ rows: 3 }} style={{ marginBottom: 24 }} />
+                ) : (
+                    <SummaryCard
+                        summary={summary}
+                        totalReviews={totalReviews}
+                        subject={subject}
+                        lecture={lecture}
                     />
-                </Card>
+                )
             )}
+
+            <Row gutter={[24, 24]}>
+                {/* Danh sách đánh giá — khi đã chọn ít nhất môn hoặc giảng viên */}
+                <Col xs={24} lg={14}>
+                    {anySelected ? (
+                        <Card
+                            style={{ borderRadius: 12 }}
+                            bodyStyle={{ padding: '20px 24px' }}
+                            title={
+                                <Space>
+                                    <CommentOutlined />
+                                    <span>Danh sách đánh giá</span>
+                                    {pagination.total > 0 && (
+                                        <Text type="secondary" style={{ fontWeight: 400, fontSize: 13 }}>
+                                            ({pagination.total} đánh giá)
+                                        </Text>
+                                    )}
+                                </Space>
+                            }
+                        >
+                            {reviewsError && (
+                                <Alert
+                                    message={reviewsError}
+                                    type="error"
+                                    showIcon
+                                    style={{ marginBottom: 16 }}
+                                />
+                            )}
+
+                            {loadingReviews ? (
+                                <>
+                                    <Skeleton active paragraph={{ rows: 4 }} style={{ marginBottom: 12 }} />
+                                    <Skeleton active paragraph={{ rows: 4 }} style={{ marginBottom: 12 }} />
+                                    <Skeleton active paragraph={{ rows: 4 }} />
+                                </>
+                            ) : reviews.length === 0 ? (
+                                <Empty
+                                    description="Chưa có đánh giá nào khớp bộ lọc"
+                                    image={Empty.PRESENTED_IMAGE_SIMPLE}
+                                />
+                            ) : (
+                                <>
+                                    {reviews.map((review) => (
+                                        <ReviewCard key={review.id} review={review} />
+                                    ))}
+
+                                    {pagination.total > PAGE_SIZE && (
+                                        <>
+                                            <Divider style={{ margin: '16px 0' }} />
+                                            <div style={{ textAlign: 'center' }}>
+                                                <Pagination
+                                                    current={pagination.page}
+                                                    pageSize={pagination.size}
+                                                    total={pagination.total}
+                                                    onChange={handlePageChange}
+                                                    showSizeChanger={false}
+                                                    showTotal={(total) => `Tổng ${total} đánh giá`}
+                                                />
+                                            </div>
+                                        </>
+                                    )}
+                                </>
+                            )}
+                        </Card>
+                    ) : (
+                        <Card
+                            style={{ borderRadius: 12, textAlign: 'center' }}
+                            bodyStyle={{ padding: '40px 24px' }}
+                        >
+                            <Empty
+                                image={<CommentOutlined style={{ fontSize: 56, color: '#d9d9d9' }} />}
+                                imageStyle={{ height: 72 }}
+                                description={
+                                    <Text type="secondary">
+                                        Chọn <Text strong>môn học</Text> hoặc <Text strong>giảng viên</Text> ở trên để xem danh sách đánh giá
+                                    </Text>
+                                }
+                            />
+                        </Card>
+                    )}
+                </Col>
+
+                {/* Form viết đánh giá — luôn hiển thị, tự chọn môn / giảng viên */}
+                <Col xs={24} lg={10}>
+                    <ReviewForm
+                        subject={subject}
+                        lecture={lecture}
+                        onSuccess={handleReviewSuccess}
+                    />
+                </Col>
+            </Row>
         </div>
     )
 }
