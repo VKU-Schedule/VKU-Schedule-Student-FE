@@ -14,10 +14,11 @@ const { Text, Paragraph } = Typography
  * Card hiển thị một review
  *
  * Props:
- *   review - { id, text, sentiment, aspect, Subject, Lecture, createdAt }
+ *   review - { id, text, sentiment, aspect, Subject, Lecture, createdAt } (Subject hoặc Lecture có thể trống)
  */
 const ReviewCard = ({ review }) => {
-    const { text, sentiment, aspect, createdAt } = review
+    const { text, sentiment, aspect, createdAt, Subject, Lecture } = review
+    const target = [Subject, Lecture].filter(Boolean).join(' · ')
 
     const sentimentColor = SENTIMENT_COLORS[sentiment] || 'default'
     const sentimentLabel = SENTIMENT_LABELS[sentiment] || sentiment
@@ -39,6 +40,13 @@ const ReviewCard = ({ review }) => {
             bodyStyle={{ padding: '12px 16px' }}
         >
             <Space direction="vertical" size={8} style={{ width: '100%' }}>
+                {/* Môn học · giảng viên được đánh giá */}
+                {target && (
+                    <Text type="secondary" style={{ fontSize: 12 }}>
+                        {target}
+                    </Text>
+                )}
+
                 {/* Nội dung review */}
                 <Paragraph
                     style={{ margin: 0, fontSize: 14, color: 'var(--text-dark, #262626)' }}

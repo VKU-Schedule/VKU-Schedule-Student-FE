@@ -28,6 +28,12 @@ export const authAPI = {
 
 // Student APIs
 export const studentAPI = {
+  // Môn học + giảng viên theo thời khoá biểu, cho form viết đánh giá: [{ courseName, instructors: [] }]
+  getReviewTargets: () => useMockOrReal(
+    () => mockStudentAPI.getReviewTargets(),
+    () => api.get('/api/student/review-targets')
+  )(),
+
   // Get academic years
   getAcademicYears: () => useMockOrReal(
     () => mockStudentAPI.getAcademicYears(),

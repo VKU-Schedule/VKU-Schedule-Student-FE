@@ -389,3 +389,12 @@ export const mockUserSchedules = [
     createdAt: '2025-11-22T14:15:00'
   }
 ]
+
+// Môn + giảng viên từ thời khoá biểu, cho form viết đánh giá (GET /api/student/review-targets)
+export const mockReviewTargets = [
+  { courseName: 'Bảo mật và An toàn hệ thống thông tin', instructors: ['TS.Hoàng Hữu Đức', 'TS.Đặng Quang Hiển'] },
+  { courseName: 'Chủ nghĩa xã hội khoa học', instructors: ['ThS.Trần Văn Thái'] },
+  { courseName: 'Lập trình mạng', instructors: ['ThS.Nguyễn Thanh Cẩm', 'TS.Hoàng Hữu Đức'] },
+  { courseName: 'Quản trị dự án phần mềm', instructors: ['TS.Nguyễn Quang Vũ', 'TS.Nguyễn Thanh Tuấn'] },
+  { courseName: 'Thực tập tốt nghiệp', instructors: [] },
+]
